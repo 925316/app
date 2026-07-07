@@ -19,6 +19,8 @@ use App\Services\NonceGuardService;
 use App\Services\PackageService;
 use Illuminate\Auth\AuthManager;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -27,6 +29,12 @@ use Throwable;
 class ClientLicenseController extends Controller
 {
     use ApiResponse;
+
+    private const STALE_CLIENT_SESSION_CLEANUP_CACHE_KEY = 'api:license:check:stale-client-session-cleanup';
+
+    private const STALE_CLIENT_SESSION_CLEANUP_THROTTLE_SECONDS = 3600;
+
+    private const STALE_CLIENT_SESSION_CLEANUP_STALE_MINUTES = 1440;
 
     public function __construct(
         private readonly NonceGuardService $nonceGuardService,
@@ -274,11 +282,41 @@ class ClientLicenseController extends Controller
                 'client_version' => $this->resolveLatestStableVersion($session->client_version),
             ])->save();
 
+            $this->cleanupStaleClientSessionsIfDue($currentTime);
+
             return $this->successResponse($data, true);
         } catch (Throwable $throwable) {
             report($throwable);
 
             return $this->errorResponse(500, ApiErrorCode::SERVER_ERROR, 'Internal server error.', true);
+        }
+    }
+
+    private function cleanupStaleClientSessionsIfDue(Carbon $currentTime): void
+    {
+        try {
+            $shouldRun = Cache::add(
+                self::STALE_CLIENT_SESSION_CLEANUP_CACHE_KEY,
+                '1',
+                $currentTime->copy()->addSeconds(self::STALE_CLIENT_SESSION_CLEANUP_THROTTLE_SECONDS),
+            );
+
+            if (! $shouldRun) {
+                return;
+            }
+
+            $cutoff = $currentTime->copy()->subMinutes(self::STALE_CLIENT_SESSION_CLEANUP_STALE_MINUTES);
+
+            ClientSession::query()
+                ->where(function ($query) use ($cutoff): void {
+                    $query->where(function ($nested) use ($cutoff): void {
+                        $nested->whereNull('last_heartbeat_at')
+                            ->where('created_at', '<=', $cutoff);
+                    })->orWhere('last_heartbeat_at', '<=', $cutoff);
+                })
+                ->delete();
+        } catch (Throwable $throwable) {
+            report($throwable);
         }
     }
 

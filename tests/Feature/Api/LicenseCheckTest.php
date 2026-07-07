@@ -9,6 +9,7 @@ use App\Models\License;
 use App\Models\PackageRelease;
 use App\Services\CryptoService;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
 
 use function Pest\Laravel\actingAs;
 use function Pest\Laravel\postJson;
@@ -318,6 +319,92 @@ it('updates heartbeat session version to latest stable release version', functio
     assertApiOk($response);
 
     expect($context['session']->fresh()->client_version)->toBe($stableVersion);
+});
+
+it('cleans stale client sessions after a successful heartbeat', function () {
+    Cache::forget('api:license:check:stale-client-session-cleanup');
+    $context = seedValidApiContext();
+
+    $staleSession = ClientSession::factory()->create([
+        'last_heartbeat_at' => now()->subMinutes(1500),
+    ]);
+    $oldNeverHeartbeatSession = ClientSession::factory()->create([
+        'created_at' => now()->subMinutes(1500),
+        'last_heartbeat_at' => null,
+    ]);
+    $activeSession = ClientSession::factory()->create([
+        'last_heartbeat_at' => now()->subMinutes(30),
+    ]);
+    $recentNeverHeartbeatSession = ClientSession::factory()->create([
+        'created_at' => now()->subMinutes(30),
+        'last_heartbeat_at' => null,
+    ]);
+
+    $response = postJson('/api/license/check', apiPayload([
+        'nonce' => 'nonce-cleanup-success',
+    ]));
+
+    assertApiOk($response);
+
+    expect(ClientSession::query()->whereKey($staleSession)->exists())->toBeFalse()
+        ->and(ClientSession::query()->whereKey($oldNeverHeartbeatSession)->exists())->toBeFalse()
+        ->and(ClientSession::query()->whereKey($activeSession)->exists())->toBeTrue()
+        ->and(ClientSession::query()->whereKey($recentNeverHeartbeatSession)->exists())->toBeTrue()
+        ->and(ClientSession::query()->whereKey($context['session'])->exists())->toBeTrue();
+});
+
+it('throttles stale client session cleanup across repeated heartbeats', function () {
+    Cache::forget('api:license:check:stale-client-session-cleanup');
+    seedValidApiContext();
+
+    $firstStaleSession = ClientSession::factory()->create([
+        'last_heartbeat_at' => now()->subMinutes(1500),
+    ]);
+
+    $firstResponse = postJson('/api/license/check', apiPayload([
+        'nonce' => 'nonce-cleanup-first',
+    ]));
+
+    assertApiOk($firstResponse);
+
+    expect(ClientSession::query()->whereKey($firstStaleSession)->exists())->toBeFalse();
+
+    $secondStaleSession = ClientSession::factory()->create([
+        'last_heartbeat_at' => now()->subMinutes(1500),
+    ]);
+
+    $secondResponse = postJson('/api/license/check', apiPayload([
+        'nonce' => 'nonce-cleanup-second',
+    ]));
+
+    assertApiOk($secondResponse);
+
+    expect(ClientSession::query()->whereKey($secondStaleSession)->exists())->toBeTrue();
+});
+
+it('does not clean stale client sessions after a failed heartbeat', function () {
+    Cache::forget('api:license:check:stale-client-session-cleanup');
+    seedValidApiContext();
+
+    $staleSession = ClientSession::factory()->create([
+        'last_heartbeat_at' => now()->subMinutes(1500),
+    ]);
+
+    postJson('/api/license/check', apiPayload([
+        'license_key' => 'ZZZZZ-12ABC-ABCDE-ABCDE-ABCDE',
+        'nonce' => 'nonce-cleanup-failed',
+    ]))->assertUnprocessable()
+        ->assertJsonPath('error_code', 'LICENSE_INVALID');
+
+    expect(ClientSession::query()->whereKey($staleSession)->exists())->toBeTrue();
+
+    $validResponse = postJson('/api/license/check', apiPayload([
+        'nonce' => 'nonce-cleanup-after-failure',
+    ]));
+
+    assertApiOk($validResponse);
+
+    expect(ClientSession::query()->whereKey($staleSession)->exists())->toBeFalse();
 });
 
 it('keeps existing session version when no package releases exist during heartbeat', function () {
