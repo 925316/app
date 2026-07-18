@@ -1,4 +1,4 @@
-@php use App\Models\License; @endphp
+﻿@php use App\Models\License; @endphp
 
 <x-app-sidebar-layout>
     <x-slot name="header">
@@ -6,7 +6,7 @@
     </x-slot>
 
     <x-slot name="subheader">
-        {{ __('Monitor accounts, activity, and infrastructure health from one place.') }}
+        {{ __('System overview') }}
     </x-slot>
 
     @php
@@ -16,206 +16,152 @@
         $connectionUsage = min($databaseStatus['connections']['usage_percent'] ?? 0, 100);
     @endphp
 
-    <div class="atelier-command-deck" data-page="dashboard-admin" data-atelier-command-deck>
-        <section class="atelier-spotlight" data-dashboard-summary data-atelier-spotlight>
-            <div class="card-shell atelier-spotlight__hero" data-dashboard-section-title-group>
-                <p class="section-kicker">{{ __('Operations snapshot') }}</p>
-                <h2 class="dashboard-section-title text-3xl font-semibold sm:text-4xl">{{ __('Administrative overview') }}</h2>
-                <p class="dashboard-meta-text max-w-3xl text-sm">
-                    {{ __('Track account health, recent platform activity, and core service status without changing any existing data contracts.') }}
-                </p>
-            </div>
+    <div class="ops-page dash-deck" data-page="dashboard-admin">
+        <section class="ops-metrics" aria-label="{{ __('Dashboard statistics') }}" data-dashboard-stat-grid>
+            <x-ops-metric :label="__('Accounts')" :value="$stats['total_accounts'] ?? 0" />
+            <x-ops-metric :label="__('Active licenses')" :value="$stats['active_licenses'] ?? 0" />
+            <x-ops-metric :label="__('Suspended')" :value="$stats['suspended_accounts'] ?? 0" />
+            <x-ops-metric :label="__('Expired licenses')" :value="$stats['expired_licenses'] ?? 0" />
+        </section>
 
-            <div class="atelier-metric-rail" aria-label="{{ __('Dashboard statistics') }}" data-dashboard-stat-grid data-dashboard-grid="metrics" data-atelier-metric-rail>
-                <x-stat-card :title="__('Total Accounts')" :value="$stats['total_accounts'] ?? 0" icon="users" iconColor="icon-blue" />
-                <x-stat-card :title="__('Active Licenses')" :value="$stats['active_licenses'] ?? 0" icon="success" iconColor="icon-green" />
-                <x-stat-card :title="__('Suspended Accounts')" :value="$stats['suspended_accounts'] ?? 0" icon="warning" iconColor="icon-red" />
-                <x-stat-card :title="__('Expired Licenses')" :value="$stats['expired_licenses'] ?? 0" icon="error" iconColor="icon-yellow" />
-            </div>
+        <section class="ops-signals">
+            <article class="ops-signal">
+                <span class="ops-signal__label">{{ __('Active license ratio') }}</span>
+                <div class="ops-signal__value">
+                    <span>{{ $activeRatio }}%</span>
+                    <x-status-badge :status="$activeRatio >= 70 ? 'stable' : ($activeRatio >= 40 ? 'warning' : 'inactive')" :text="$activeRatio >= 70 ? __('Healthy') : ($activeRatio >= 40 ? __('Watch') : __('Critical'))" />
+                </div>
+            </article>
+            <article class="ops-signal">
+                <span class="ops-signal__label">{{ __('Unverified accounts') }}</span>
+                <div class="ops-signal__value">{{ $stats['unverified_accounts'] ?? 0 }}</div>
+            </article>
+            <article class="ops-signal">
+                <span class="ops-signal__label">{{ __('Last updated') }}</span>
+                <div class="ops-signal__value" style="font-size: 0.9375rem; font-weight: 500;">{{ now()->format('M d, Y H:i') }}</div>
+            </article>
+        </section>
 
-            <div class="card-shell-muted atelier-spotlight__stamp" data-dashboard-summary-chip>
-                <span class="card-icon-container icon-indigo h-11 w-11 shrink-0">
-                    <x-icon name="server" class="h-6 w-6" />
-                </span>
+        <section class="ops-split" data-dashboard-panels>
+            <article class="ops-panel" data-dashboard-card="recent-activity">
+                <header class="ops-panel__head">
+                    <h3 class="ops-panel__title">{{ __('Recent activity') }}</h3>
+                    <p class="ops-panel__meta">{{ __('Last 7 days') }}</p>
+                </header>
 
                 <div>
-                    <p class="section-kicker">{{ __('Last updated') }}</p>
-                    <p class="dashboard-meta-text text-sm font-medium">{{ now()->format('M d, Y H:i') }}</p>
+                    <div class="ops-kv">
+                        <span class="ops-kv__label">{{ __('New accounts') }}</span>
+                        <span class="ops-kv__value">{{ $recentActivity['new_accounts'] ?? 0 }}</span>
+                    </div>
+                    <div class="ops-kv">
+                        <span class="ops-kv__label">{{ __('Active sessions') }}</span>
+                        <span class="ops-kv__value">{{ $recentActivity['active_sessions'] ?? 0 }}</span>
+                    </div>
+                    <div class="ops-kv">
+                        <span class="ops-kv__label">{{ __('Login events') }}</span>
+                        <span class="ops-kv__value">{{ $recentActivity['login_events'] ?? 0 }}</span>
+                    </div>
                 </div>
-            </div>
-        </section>
-
-        <section class="atelier-operations-matrix" data-dashboard-panels data-atelier-operations-matrix>
-            <article class="card-shell atelier-panel-tall" data-dashboard-card="recent-activity">
-                <header class="flex items-start gap-4">
-                    <span class="card-icon-container icon-blue shrink-0">
-                        <x-icon name="lightning" class="h-6 w-6" />
-                    </span>
-
-                    <div class="space-y-1">
-                        <p class="section-kicker">{{ __('Last 7 days') }}</p>
-                        <h3 class="dashboard-section-title text-lg font-semibold">{{ __('Recent Activity') }}</h3>
-                    </div>
-                </header>
-
-                <dl class="space-y-3">
-                    <div class="card-shell-muted flex items-center justify-between gap-4">
-                        <dt class="dashboard-metric-label text-sm">{{ __('New Accounts') }}</dt>
-                        <dd class="dashboard-stat-number text-lg font-semibold">{{ $recentActivity['new_accounts'] ?? 0 }}</dd>
-                    </div>
-                    <div class="card-shell-muted flex items-center justify-between gap-4">
-                        <dt class="dashboard-metric-label text-sm">{{ __('Active Sessions') }}</dt>
-                        <dd class="dashboard-stat-number text-lg font-semibold">{{ $recentActivity['active_sessions'] ?? 0 }}</dd>
-                    </div>
-                    <div class="card-shell-muted flex items-center justify-between gap-4">
-                        <dt class="dashboard-metric-label text-sm">{{ __('Login Events') }}</dt>
-                        <dd class="dashboard-stat-number text-lg font-semibold">{{ $recentActivity['login_events'] ?? 0 }}</dd>
-                    </div>
-                </dl>
             </article>
 
-            <article class="card-shell atelier-panel-tall" data-dashboard-card="system-health">
-                <header class="flex items-start gap-4">
-                    <span class="card-icon-container icon-purple shrink-0">
-                        <x-icon name="shield" class="h-6 w-6" />
-                    </span>
-
-                    <div class="space-y-1">
-                        <p class="section-kicker">{{ __('System health') }}</p>
-                        <h3 class="dashboard-section-title text-lg font-semibold">{{ __('Operational posture') }}</h3>
-                    </div>
+            <article class="ops-panel" data-dashboard-card="system-health">
+                <header class="ops-panel__head">
+                    <h3 class="ops-panel__title">{{ __('Operational posture') }}</h3>
+                    <p class="ops-panel__meta">{{ __('System health') }}</p>
                 </header>
 
-                <dl class="space-y-3">
-                    <div class="card-shell-muted flex items-center justify-between gap-4">
-                        <dt class="dashboard-metric-label text-sm">{{ __('Unverified Accounts') }}</dt>
-                        <dd class="dashboard-stat-number text-lg font-semibold">{{ $stats['unverified_accounts'] ?? 0 }}</dd>
+                <div>
+                    <div class="ops-kv">
+                        <span class="ops-kv__label">{{ __('Total users') }}</span>
+                        <span class="ops-kv__value">{{ $stats['total_accounts'] ?? 0 }}</span>
                     </div>
-                    <div class="card-shell-muted flex items-center justify-between gap-4">
-                        <dt class="dashboard-metric-label text-sm">{{ __('Total System Users') }}</dt>
-                        <dd class="dashboard-stat-number text-lg font-semibold">{{ $stats['total_accounts'] ?? 0 }}</dd>
+                    <div class="ops-kv">
+                        <span class="ops-kv__label">{{ __('Unverified') }}</span>
+                        <span class="ops-kv__value">{{ $stats['unverified_accounts'] ?? 0 }}</span>
                     </div>
-                    <div class="card-shell-muted flex items-center justify-between gap-4">
-                        <dt class="dashboard-metric-label text-sm">{{ __('Active License Ratio') }}</dt>
-                        <dd class="dashboard-stat-number flex items-center gap-2 text-lg font-semibold">
+                    <div class="ops-kv">
+                        <span class="ops-kv__label">{{ __('Active license ratio') }}</span>
+                        <span class="ops-kv__value">
                             <x-status-badge :status="$activeRatio >= 70 ? 'stable' : ($activeRatio >= 40 ? 'warning' : 'inactive')" :text="$activeRatio.'%'" />
-                        </dd>
+                        </span>
                     </div>
-                </dl>
+                </div>
             </article>
         </section>
 
-        <section class="atelier-database-map" data-dashboard-database>
-            <div class="card-shell atelier-database-map__intro" data-dashboard-section-title-group>
-                <p class="section-kicker">{{ __('Infrastructure') }}</p>
-                <h2 class="dashboard-section-title text-xl font-semibold">{{ __('Database system status') }}</h2>
+        <section class="dash-infra" data-dashboard-database>
+            <div class="ops-panel__head" style="padding-inline: 0.125rem;">
+                <h2 class="ops-panel__title">{{ __('Infrastructure') }}</h2>
+                <p class="ops-panel__meta">{{ __('Database and runtime') }}</p>
             </div>
 
             @if (isset($databaseStatus['error']))
-                <div class="card-shell" data-dashboard-error>
-                    <div class="flex items-start gap-3">
-                        <span class="card-icon-container icon-red h-11 w-11 shrink-0">
-                            <x-icon name="error" class="h-6 w-6" />
-                        </span>
-
-                        <div class="space-y-1">
-                            <p class="section-kicker">{{ __('Attention') }}</p>
-                            <p class="font-medium">{{ $databaseStatus['error'] }}</p>
-                        </div>
-                    </div>
+                <div class="ops-panel" data-dashboard-error>
+                    <p class="ops-panel__meta">{{ __('Attention') }}</p>
+                    <p class="ops-panel__title">{{ $databaseStatus['error'] }}</p>
                 </div>
             @endif
 
-            <div class="atelier-operations-matrix atelier-operations-matrix--dense">
-                <article class="card-shell atelier-panel-tall" data-dashboard-card="database-info">
-                    <header class="flex items-start gap-4">
-                        <span class="card-icon-container icon-blue shrink-0">
-                            <x-icon name="server" class="h-6 w-6" />
-                        </span>
-
-                        <div class="space-y-1">
-                            <p class="section-kicker">{{ __('Database info') }}</p>
-                            <h3 class="dashboard-section-title text-lg font-semibold">{{ __('Connection details') }}</h3>
-                        </div>
+            <div class="dash-infra-grid">
+                <article class="ops-panel" data-dashboard-card="database-info">
+                    <header class="ops-panel__head">
+                        <h3 class="ops-panel__title">{{ __('Database') }}</h3>
+                        <p class="ops-panel__meta">{{ __('Connection details') }}</p>
                     </header>
-
-                    <dl class="space-y-3">
-                        <div class="card-shell-muted flex items-center justify-between gap-4"><dt class="dashboard-metric-label text-sm">{{ __('Name') }}</dt><dd class="dashboard-stat-number text-sm font-semibold">{{ $databaseStatus['database']['name'] ?? __('Unknown') }}</dd></div>
-                        <div class="card-shell-muted flex items-center justify-between gap-4"><dt class="dashboard-metric-label text-sm">{{ __('Version') }}</dt><dd class="dashboard-stat-number text-sm font-semibold">{{ $databaseStatus['database']['version'] ?? __('Unknown') }}</dd></div>
-                        <div class="card-shell-muted flex items-center justify-between gap-4"><dt class="dashboard-metric-label text-sm">{{ __('Size') }}</dt><dd class="dashboard-stat-number text-sm font-semibold">{{ number_format($databaseStatus['database']['size_mb'] ?? 0, 2) }} {{ __('MB') }}</dd></div>
-                        <div class="card-shell-muted flex items-center justify-between gap-4"><dt class="dashboard-metric-label text-sm">{{ __('Connection') }}</dt><dd class="dashboard-stat-number text-sm font-semibold">{{ $databaseStatus['database']['connection'] ?? __('Unknown') }}</dd></div>
-                        <div class="card-shell-muted flex items-center justify-between gap-4"><dt class="dashboard-metric-label text-sm">{{ __('Driver') }}</dt><dd class="dashboard-stat-number text-sm font-semibold">{{ $databaseStatus['database']['driver'] ?? __('Unknown') }}</dd></div>
-                    </dl>
+                    <div>
+                        <div class="ops-kv"><span class="ops-kv__label">{{ __('Name') }}</span><span class="ops-kv__value">{{ $databaseStatus['database']['name'] ?? __('Unknown') }}</span></div>
+                        <div class="ops-kv"><span class="ops-kv__label">{{ __('Version') }}</span><span class="ops-kv__value">{{ $databaseStatus['database']['version'] ?? __('Unknown') }}</span></div>
+                        <div class="ops-kv"><span class="ops-kv__label">{{ __('Size') }}</span><span class="ops-kv__value">{{ number_format($databaseStatus['database']['size_mb'] ?? 0, 2) }} {{ __('MB') }}</span></div>
+                        <div class="ops-kv"><span class="ops-kv__label">{{ __('Driver') }}</span><span class="ops-kv__value">{{ $databaseStatus['database']['driver'] ?? __('Unknown') }}</span></div>
+                    </div>
                 </article>
 
-                <article class="card-shell atelier-panel-tall" data-dashboard-card="connection-pool">
-                    <header class="flex items-start gap-4">
-                        <span class="card-icon-container icon-purple shrink-0">
-                            <x-icon name="lightning" class="h-6 w-6" />
-                        </span>
-
-                        <div class="space-y-1">
-                            <p class="section-kicker">{{ __('Connections') }}</p>
-                            <h3 class="dashboard-section-title text-lg font-semibold">{{ __('Connection pool') }}</h3>
-                        </div>
+                <article class="ops-panel" data-dashboard-card="connection-pool">
+                    <header class="ops-panel__head">
+                        <h3 class="ops-panel__title">{{ __('Connections') }}</h3>
+                        <p class="ops-panel__meta">{{ __('Pool usage') }}</p>
                     </header>
-
-                    <dl class="space-y-3">
-                        <div class="card-shell-muted flex items-center justify-between gap-4"><dt class="dashboard-metric-label text-sm">{{ __('Max Connections') }}</dt><dd class="dashboard-stat-number text-sm font-semibold">{{ $databaseStatus['connections']['max_connections'] ?? 0 }}</dd></div>
-                        <div class="card-shell-muted flex items-center justify-between gap-4"><dt class="dashboard-metric-label text-sm">{{ __('Threads Connected') }}</dt><dd class="dashboard-stat-number text-sm font-semibold">{{ $databaseStatus['connections']['threads_connected'] ?? 0 }}</dd></div>
-                        <div class="card-shell-muted flex items-center justify-between gap-4"><dt class="dashboard-metric-label text-sm">{{ __('Threads Running') }}</dt><dd class="dashboard-stat-number text-sm font-semibold">{{ $databaseStatus['connections']['threads_running'] ?? 0 }}</dd></div>
-                        <div class="card-shell-muted flex items-center justify-between gap-4"><dt class="dashboard-metric-label text-sm">{{ __('Usage') }}</dt><dd><x-status-badge :status="$connectionUsage > 80 ? 'warning' : 'info'" :text="$connectionUsage.'%'" /></dd></div>
-                    </dl>
-
-                    <div class="space-y-2">
-                        <div class="dashboard-metric-label flex items-center justify-between text-xs uppercase tracking-wide">
+                    <div>
+                        <div class="ops-kv"><span class="ops-kv__label">{{ __('Max') }}</span><span class="ops-kv__value">{{ $databaseStatus['connections']['max_connections'] ?? 0 }}</span></div>
+                        <div class="ops-kv"><span class="ops-kv__label">{{ __('Connected') }}</span><span class="ops-kv__value">{{ $databaseStatus['connections']['threads_connected'] ?? 0 }}</span></div>
+                        <div class="ops-kv"><span class="ops-kv__label">{{ __('Running') }}</span><span class="ops-kv__value">{{ $databaseStatus['connections']['threads_running'] ?? 0 }}</span></div>
+                        <div class="ops-kv"><span class="ops-kv__label">{{ __('Usage') }}</span><span class="ops-kv__value"><x-status-badge :status="$connectionUsage > 80 ? 'warning' : 'info'" :text="$connectionUsage.'%'" /></span></div>
+                    </div>
+                    <div class="dash-progress">
+                        <div class="dashboard-metric-label flex items-center justify-between text-xs">
                             <span>{{ __('Utilization') }}</span>
                             <span>{{ $connectionUsage }}%</span>
                         </div>
-                        <div class="app-shell-chip h-2 overflow-hidden rounded-full p-0">
-                            <div class="h-full w-[var(--usage-width)] rounded-full bg-yellow-500 transition-all duration-300"
-                                style="--usage-width: {{ $connectionUsage }}%"></div>
+                        <div class="dash-progress__track">
+                            <div class="dash-progress__fill" style="width: {{ $connectionUsage }}%"></div>
                         </div>
                     </div>
                 </article>
 
-                <article class="card-shell atelier-panel-tall" data-dashboard-card="queue-jobs">
-                    <header class="flex items-start gap-4">
-                        <span class="card-icon-container icon-orange shrink-0">
-                            <x-icon name="document" class="h-6 w-6" />
-                        </span>
-
-                        <div class="space-y-1">
-                            <p class="section-kicker">{{ __('Queues') }}</p>
-                            <h3 class="dashboard-section-title text-lg font-semibold">{{ __('Queue jobs') }}</h3>
-                        </div>
+                <article class="ops-panel" data-dashboard-card="queue-jobs">
+                    <header class="ops-panel__head">
+                        <h3 class="ops-panel__title">{{ __('Queues') }}</h3>
+                        <p class="ops-panel__meta">{{ __('Jobs') }}</p>
                     </header>
-
-                    <dl class="space-y-3">
-                        <div class="card-shell-muted flex items-center justify-between gap-4"><dt class="dashboard-metric-label text-sm">{{ __('Pending Jobs') }}</dt><dd class="dashboard-stat-number text-sm font-semibold">{{ $databaseStatus['queues']['pending_jobs'] ?? 0 }}</dd></div>
-                        <div class="card-shell-muted flex items-center justify-between gap-4"><dt class="dashboard-metric-label text-sm">{{ __('Failed Jobs') }}</dt><dd class="dashboard-stat-number text-sm font-semibold">{{ $databaseStatus['queues']['failed_jobs'] ?? 0 }}</dd></div>
-                    </dl>
+                    <div>
+                        <div class="ops-kv"><span class="ops-kv__label">{{ __('Pending') }}</span><span class="ops-kv__value">{{ $databaseStatus['queues']['pending_jobs'] ?? 0 }}</span></div>
+                        <div class="ops-kv"><span class="ops-kv__label">{{ __('Failed') }}</span><span class="ops-kv__value">{{ $databaseStatus['queues']['failed_jobs'] ?? 0 }}</span></div>
+                    </div>
                 </article>
 
-                <article class="card-shell atelier-panel-tall" data-dashboard-card="system-status">
-                    <header class="flex items-start gap-4">
-                        <span class="card-icon-container icon-green shrink-0">
-                            <x-icon name="success" class="h-6 w-6" />
-                        </span>
-
-                        <div class="space-y-1">
-                            <p class="section-kicker">{{ __('Availability') }}</p>
-                            <h3 class="dashboard-section-title text-lg font-semibold">{{ __('System status') }}</h3>
-                        </div>
+                <article class="ops-panel" data-dashboard-card="system-status">
+                    <header class="ops-panel__head">
+                        <h3 class="ops-panel__title">{{ __('Availability') }}</h3>
+                        <p class="ops-panel__meta">{{ __('Runtime') }}</p>
                     </header>
-
-                    <dl class="space-y-3">
-                        <div class="card-shell-muted flex items-center justify-between gap-4"><dt class="dashboard-metric-label text-sm">{{ __('Database Uptime') }}</dt><dd class="dashboard-stat-number text-sm font-semibold">{{ $databaseStatus['uptime']['formatted'] ?? __('Unknown') }}</dd></div>
-                        <div class="card-shell-muted flex items-center justify-between gap-4"><dt class="dashboard-metric-label text-sm">{{ __('Cache').' ('.($databaseStatus['cache']['type'] ?? __('Unknown')).')' }}</dt><dd><x-status-badge :status="$cacheConnected ? 'active' : 'inactive'" :text="$cacheConnected ? __('Connected') : __('Disconnected')" /></dd></div>
+                    <div>
+                        <div class="ops-kv"><span class="ops-kv__label">{{ __('DB uptime') }}</span><span class="ops-kv__value">{{ $databaseStatus['uptime']['formatted'] ?? __('Unknown') }}</span></div>
+                        <div class="ops-kv"><span class="ops-kv__label">{{ __('Cache') }} ({{ $databaseStatus['cache']['type'] ?? __('Unknown') }})</span><span class="ops-kv__value"><x-status-badge :status="$cacheConnected ? 'active' : 'inactive'" :text="$cacheConnected ? __('Connected') : __('Disconnected')" /></span></div>
                         @if (isset($databaseStatus['cache']['db_size']))
-                            <div class="card-shell-muted flex items-center justify-between gap-4"><dt class="dashboard-metric-label text-sm">{{ __('Cache Keys') }}</dt><dd class="dashboard-stat-number text-sm font-semibold">{{ $databaseStatus['cache']['db_size'] ?? 0 }}</dd></div>
+                            <div class="ops-kv"><span class="ops-kv__label">{{ __('Cache keys') }}</span><span class="ops-kv__value">{{ $databaseStatus['cache']['db_size'] ?? 0 }}</span></div>
                         @endif
-                    </dl>
+                    </div>
                 </article>
             </div>
         </section>

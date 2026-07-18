@@ -2,8 +2,8 @@
     :data-collapsed-desktop="(isDesktop && !$store.sidebar.open).toString()"
     class="sidebar h-screen fixed inset-y-0 left-0 z-50 transform transition-all duration-300 lg:z-40"
     :class="isDesktop
-        ? 'translate-x-0 ' + ($store.sidebar.open ? 'w-72' : 'w-16')
-        : (mobileSidebarOpen ? 'translate-x-0 w-72' : 'w-72 -translate-x-full')"
+        ? 'translate-x-0 ' + ($store.sidebar.open ? 'w-60' : 'w-16')
+        : (mobileSidebarOpen ? 'translate-x-0 w-60' : 'w-60 -translate-x-full')"
     :role="(!isDesktop && mobileSidebarOpen) ? 'dialog' : null"
     :aria-modal="(!isDesktop && mobileSidebarOpen) ? 'true' : null"
     aria-label="{{ __('Primary navigation') }}"
@@ -11,14 +11,13 @@
 
     <!-- Logo and Toggle -->
     <div class="sidebar-header">
-        <!-- Logo Container -->
         <div class="sidebar-logo" :class="mobileSidebarOpen || $store.sidebar.open ? 'sidebar-content-visible' : 'sidebar-content-hidden'">
             <a href="{{ route('dashboard') }}" class="sidebar-brand-mark shrink-0" aria-label="{{ __('Go to dashboard') }}">
                 <x-application-logo class="block h-8 w-auto fill-current" />
             </a>
             <div class="sidebar-brand-lockup">
-                <span class="sidebar-brand-kicker">{{ __('Atelier OS') }}</span>
-                <span id="app-sidebar-title" class="sidebar-brand-text truncate text-lg font-semibold">
+                <span class="sidebar-brand-kicker">{{ __('Control') }}</span>
+                <span id="app-sidebar-title" class="sidebar-brand-text truncate text-base font-semibold">
                     {{ config('app.name', 'Laravel') }}
                 </span>
             </div>
@@ -49,48 +48,41 @@
         aria-label="{{ __('Primary navigation') }}">
         <div class="sidebar-nav-panel sidebar-nav-section space-y-1.5" data-sidebar-nav-panel>
             <p class="sidebar-nav-heading" x-cloak x-show="isDesktop ? $store.sidebar.open : mobileSidebarOpen">
-                {{ __('Workspace') }}
+                {{ __('Navigate') }}
             </p>
 
-            <!-- Dashboard -->
             <x-sidebar-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')" :icon="'home'" @click="closeMobileSidebar()">
                 {{ __('Dashboard') }}
             </x-sidebar-nav-link>
 
-            <!-- Accounts -->
             @if (Auth::user()->hasPrivilege(7))
                 <x-sidebar-nav-link :href="route('accounts.index')" :active="request()->routeIs('accounts.*')" :icon="'users'" @click="closeMobileSidebar()">
                     {{ __('Accounts') }}
                 </x-sidebar-nav-link>
             @endif
 
-            <!-- Licenses -->
             <x-sidebar-nav-link :href="route('licenses.index')" :active="request()->routeIs('licenses.*')" :icon="'key'" @click="closeMobileSidebar()">
                 {{ __('Licenses') }}
             </x-sidebar-nav-link>
 
-            <!-- Devices -->
             @if (Auth::user()->hasPrivilege(1))
                 <x-sidebar-nav-link :href="route('devices.index')" :active="request()->routeIs('devices.*')" :icon="'desktop'" @click="closeMobileSidebar()">
                     {{ __('Devices') }}
                 </x-sidebar-nav-link>
             @endif
 
-            <!-- Packages -->
             @if (Auth::user()->hasPrivilege(1))
                 <x-sidebar-nav-link :href="route('packages.index')" :active="request()->routeIs('packages.*')" :icon="'package'" @click="closeMobileSidebar()">
                     {{ __('Packages') }}
                 </x-sidebar-nav-link>
             @endif
 
-            <!-- Sessions -->
             @if (Auth::user()->hasPrivilege(7))
                 <x-sidebar-nav-link :href="route('sessions.index')" :active="request()->routeIs('sessions.*')" :icon="'server'" @click="closeMobileSidebar()">
                     {{ __('Sessions') }}
                 </x-sidebar-nav-link>
             @endif
 
-            <!-- Logs -->
             @if (Auth::user()->hasPrivilege(7))
                 <x-sidebar-nav-link :href="route('logs.index')" :active="request()->routeIs('logs.*')" :icon="'document-text'" @click="closeMobileSidebar()">
                     {{ __('Logs') }}

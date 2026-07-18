@@ -1,4 +1,4 @@
-import defaultTheme from 'tailwindcss/defaultTheme';
+﻿import defaultTheme from 'tailwindcss/defaultTheme';
 import forms from '@tailwindcss/forms';
 
 /** @type {import('tailwindcss').Config} */
@@ -9,73 +9,89 @@ export default {
         './resources/views/**/*.blade.php',
     ],
 
+    darkMode: 'class',
+
     theme: {
         extend: {
             fontFamily: {
-                sans: ['Figtree', ...defaultTheme.fontFamily.sans],
+                sans: ['Inter', ...defaultTheme.fontFamily.sans],
+                mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'Liberation Mono', 'Courier New', 'monospace'],
             },
             colors: {
+                brand: {
+                    DEFAULT: 'rgb(var(--color-brand) / <alpha-value>)',
+                    hover: 'rgb(var(--color-brand-hover) / <alpha-value>)',
+                    soft: 'rgb(var(--color-brand-soft) / <alpha-value>)',
+                },
+                surface: {
+                    page: 'rgb(var(--color-surface-page) / <alpha-value>)',
+                    'page-alt': 'rgb(var(--color-surface-page-alt) / <alpha-value>)',
+                    card: 'rgb(var(--color-surface-card) / <alpha-value>)',
+                    muted: 'rgb(var(--color-surface-card-muted) / <alpha-value>)',
+                    elevated: 'rgb(var(--color-surface-elevated) / <alpha-value>)',
+                },
+                ink: {
+                    DEFAULT: 'rgb(var(--color-text-primary) / <alpha-value>)',
+                    secondary: 'rgb(var(--color-text-secondary) / <alpha-value>)',
+                    muted: 'rgb(var(--color-text-muted) / <alpha-value>)',
+                },
+                line: {
+                    DEFAULT: 'rgb(var(--color-border-subtle) / <alpha-value>)',
+                    strong: 'rgb(var(--color-border-strong) / <alpha-value>)',
+                },
+                // Keep existing palette aliases used in Blade for compatibility
                 primary: {
-                    50: '#f0f9ff',
-                    100: '#e0f2fe',
-                    200: '#bae6fd',
-                    300: '#7dd3fc',
-                    400: '#38bdf8',
-                    500: '#0ea5e9',
-                    600: '#0284c7',
-                    700: '#0369a1',
-                    800: '#075985',
-                    900: '#0c4a6e',
+                    50: '#eef0ff',
+                    100: '#e0e3ff',
+                    200: '#c7cbff',
+                    300: '#a5a9ff',
+                    400: '#828fff',
+                    500: '#7170ff',
+                    600: '#5e6ad2',
+                    700: '#4c56b0',
+                    800: '#3f4790',
+                    900: '#363d75',
                 },
                 cool: {
-                    50: '#f3f4f6',
-                    100: '#e5e7eb',
-                    200: '#d1d5db',
-                    300: '#9ca3af',
-                    400: '#6b7280',
-                    500: '#4b5563',
-                    600: '#374151',
-                    700: '#1f2937',
-                    800: '#111827',
-                    900: '#0a0f1a',
+                    50: '#f7f8f8',
+                    100: '#f0f1f2',
+                    200: '#e2e4e7',
+                    300: '#c8ccd2',
+                    400: '#8a8f98',
+                    500: '#62666d',
+                    600: '#3e3e44',
+                    700: '#28282c',
+                    800: '#191a1b',
+                    900: '#0f1011',
+                    950: '#08090a',
                 },
-                accent: {
-                    50: '#fdf2f8',
-                    100: '#fce7f3',
-                    200: '#fbcfe8',
-                    300: '#f9a8d4',
-                    400: '#f472b6',
-                    500: '#ec4899',
-                    600: '#db2777',
-                    700: '#be185d',
-                    800: '#9d174d',
-                    900: '#831843',
-                },
+            },
+            borderRadius: {
+                sm: 'var(--radius-sm)',
+                DEFAULT: 'var(--radius-md)',
+                md: 'var(--radius-md)',
+                lg: 'var(--radius-lg)',
+                xl: 'var(--radius-xl)',
             },
             boxShadow: {
-                'soft': '0 2px 15px -3px rgba(0, 0, 0, 0.07), 0 10px 20px -2px rgba(0, 0, 0, 0.04)',
-                'soft-dark': '0 2px 15px -3px rgba(0, 0, 0, 0.3), 0 10px 20px -2px rgba(0, 0, 0, 0.2)',
-                'glow': '0 0 20px -5px rgba(59, 130, 246, 0.3)',
-                'glow-dark': '0 0 20px -5px rgba(2, 132, 199, 0.3)',
+                sm: 'var(--shadow-sm)',
+                DEFAULT: 'var(--shadow-sm)',
+                md: 'var(--shadow-md)',
+                lg: 'var(--shadow-lg)',
             },
-            animation: {
-                'fade-in': 'fadeIn 0.3s ease-in-out',
-                'slide-in': 'slideIn 0.3s ease-in-out',
+            maxWidth: {
+                content: 'var(--layout-content-max)',
+                auth: 'var(--layout-auth-max)',
             },
-            keyframes: {
-                fadeIn: {
-                    '0%': { opacity: '0' },
-                    '100%': { opacity: '1' },
-                },
-                slideIn: {
-                    '0%': { transform: 'translateY(-10px)', opacity: '0' },
-                    '100%': { transform: 'translateY(0)', opacity: '1' },
-                },
+            transitionTimingFunction: {
+                out: 'var(--ease-out)',
+            },
+            transitionDuration: {
+                fast: 'var(--duration-fast)',
+                normal: 'var(--duration-normal)',
             },
         },
     },
-
-    darkMode: 'class',
 
     plugins: [forms],
 };

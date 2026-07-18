@@ -1,22 +1,23 @@
-/* Badge Status Styles */
-/* Extracted from status-badge.blade.php */
+﻿/* Badge Styles — Minimal Dark SaaS */
 
-/* Base badge style */
 .badge {
-    @apply inline-flex items-center px-2 py-0.5 rounded text-xs font-medium;
-    border-radius: var(--radius-sm);
+    @apply inline-flex items-center gap-1.5 px-2 py-0.5 text-xs font-medium;
+    border-radius: 9999px;
+    border: 1px solid transparent;
+    letter-spacing: 0.01em;
+    line-height: 1.25rem;
 }
 
-/* Success/Active states */
 .badge-success,
 .badge-active,
 .badge-verified,
 .badge-bound,
 .badge-stable {
-    @apply bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300;
+    color: rgb(var(--color-success));
+    background: rgb(var(--color-success) / 0.12);
+    border-color: rgb(var(--color-success) / 0.22);
 }
 
-/* Danger/Error states */
 .badge-danger,
 .badge-error,
 .badge-inactive,
@@ -24,49 +25,49 @@
 .badge-expired,
 .badge-tester,
 .badge-staff {
-    @apply bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300;
+    color: rgb(var(--color-danger));
+    background: rgb(var(--color-danger) / 0.12);
+    border-color: rgb(var(--color-danger) / 0.22);
 }
 
-/* Warning/Pending states */
 .badge-warning,
 .badge-pending,
 .badge-unverified {
-    @apply bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300;
+    color: rgb(var(--color-warning));
+    background: rgb(var(--color-warning) / 0.12);
+    border-color: rgb(var(--color-warning) / 0.22);
 }
 
-/* Info/Standard states */
 .badge-info,
 .badge-standard,
 .badge-latest {
-    @apply bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300;
+    color: rgb(var(--color-brand));
+    background: rgb(var(--color-brand) / 0.12);
+    border-color: rgb(var(--color-brand) / 0.22);
 }
 
-/* Premium/Upgrade states */
 .badge-premium,
 .badge-upgrade,
 .badge-dev,
-.badge-development {
-    @apply bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-300;
-}
-
-/* Ultimate state */
+.badge-development,
 .badge-ultimate {
-    @apply bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-300;
+    color: rgb(var(--color-brand-hover));
+    background: rgb(var(--color-brand) / 0.14);
+    border-color: rgb(var(--color-brand) / 0.28);
 }
 
-/* Historical/Default state */
 .badge-historical,
 .badge-default {
-    @apply bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300;
+    color: rgb(var(--color-text-muted));
+    background: rgb(var(--color-surface-card-muted));
+    border-color: rgb(var(--color-border-subtle));
 }
 
 [data-shell-theme='atelier'] .badge {
-    border: 1px solid rgb(var(--shell-line) / 0.4);
     border-radius: 9999px;
-    padding-inline: 0.625rem;
-    padding-block: 0.25rem;
-    box-shadow: var(--shell-shadow-sm);
-    letter-spacing: 0.02em;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    text-transform: none;
 }
 
 [data-shell-theme='atelier'] .badge-success,
@@ -74,8 +75,9 @@
 [data-shell-theme='atelier'] .badge-verified,
 [data-shell-theme='atelier'] .badge-bound,
 [data-shell-theme='atelier'] .badge-stable {
-    background: rgb(var(--shell-accent) / 0.16);
-    color: rgb(var(--shell-accent));
+    color: rgb(var(--color-success));
+    background: rgb(var(--color-success) / 0.12);
+    border-color: rgb(var(--color-success) / 0.22);
 }
 
 [data-shell-theme='atelier'] .badge-danger,
@@ -85,16 +87,18 @@
 [data-shell-theme='atelier'] .badge-expired,
 [data-shell-theme='atelier'] .badge-tester,
 [data-shell-theme='atelier'] .badge-staff {
-    background: rgb(var(--shell-brand) / 0.16);
-    color: rgb(var(--shell-brand));
+    color: rgb(var(--color-danger));
+    background: rgb(var(--color-danger) / 0.12);
+    border-color: rgb(var(--color-danger) / 0.22);
 }
 
 [data-shell-theme='atelier'] .badge-warning,
 [data-shell-theme='atelier'] .badge-pending,
 [data-shell-theme='atelier'] .badge-unverified,
 [data-shell-theme='atelier'] .badge-ultimate {
-    background: rgb(var(--shell-glow) / 0.16);
-    color: rgb(var(--shell-glow));
+    color: rgb(var(--color-warning));
+    background: rgb(var(--color-warning) / 0.12);
+    border-color: rgb(var(--color-warning) / 0.22);
 }
 
 [data-shell-theme='atelier'] .badge-info,
@@ -104,12 +108,14 @@
 [data-shell-theme='atelier'] .badge-upgrade,
 [data-shell-theme='atelier'] .badge-dev,
 [data-shell-theme='atelier'] .badge-development {
-    background: rgb(var(--shell-line-strong) / 0.18);
-    color: rgb(var(--shell-ink));
+    color: rgb(var(--shell-brand));
+    background: rgb(var(--shell-brand) / 0.12);
+    border-color: rgb(var(--shell-brand) / 0.22);
 }
 
 [data-shell-theme='atelier'] .badge-historical,
 [data-shell-theme='atelier'] .badge-default {
-    background: rgb(var(--shell-surface-soft) / 0.86);
     color: rgb(var(--shell-muted));
+    background: rgb(var(--shell-surface-soft) / 0.8);
+    border-color: rgb(var(--shell-line));
 }

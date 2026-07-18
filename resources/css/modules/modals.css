@@ -1,81 +1,97 @@
-/* Modal Styles */ /* Extracted from modal.blade.php, modal-confirm.blade.php, dropdown.blade.php */ /* Modal overlay/backdrop */
+﻿/* Modal / Dropdown Styles — Minimal Dark SaaS */
+
 .modal-backdrop {
-    @apply fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full;
-} /* Modal container */
+    @apply fixed inset-0 overflow-y-auto h-full w-full;
+    background: rgb(0 0 0 / 0.65);
+    backdrop-filter: blur(4px);
+}
+
 .modal-container {
     @apply fixed inset-0 overflow-y-auto px-4 py-6 sm:px-0 z-50;
-} /* Modal content */
+}
+
 .modal-content {
-    @apply relative bg-white dark:bg-gray-800 rounded-lg shadow-xl;
-} /* Modal sizes */
-.modal-sm {
-    @apply max-w-sm mx-auto;
+    @apply relative rounded-lg shadow-xl;
+    background-color: rgb(var(--color-surface-card));
+    border: 1px solid rgb(var(--color-border-subtle));
+    color: rgb(var(--color-text-primary));
+    box-shadow: var(--shadow-lg);
 }
-.modal-md {
-    @apply max-w-md mx-auto;
-}
-.modal-lg {
-    @apply max-w-lg mx-auto;
-}
-.modal-xl {
-    @apply max-w-xl mx-auto;
-}
-.modal-2xl {
-    @apply max-w-2xl mx-auto;
-} /* Modal header */
+
+.modal-sm { @apply max-w-sm mx-auto; }
+.modal-md { @apply max-w-md mx-auto; }
+.modal-lg { @apply max-w-lg mx-auto; }
+.modal-xl { @apply max-w-xl mx-auto; }
+.modal-2xl { @apply max-w-2xl mx-auto; }
+
 .modal-header {
-    @apply px-6 py-4 border-b border-gray-200 dark:border-gray-700;
-} /* Modal body */
+    @apply flex items-center justify-between gap-3 px-5 py-4;
+    border-bottom: 1px solid rgb(var(--color-border-subtle));
+}
+
 .modal-body {
-    @apply px-6 py-4;
-} /* Modal footer */
+    @apply px-5 py-4;
+}
+
 .modal-footer {
-    @apply px-6 py-4 border-t border-gray-200 dark:border-gray-700 flex justify-end space-x-3;
-} /* Dropdown menu */
+    @apply flex items-center justify-end gap-3 px-5 py-4;
+    border-top: 1px solid rgb(var(--color-border-subtle));
+}
+
+.modal-title {
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: rgb(var(--color-text-primary));
+}
+
 .dropdown-menu {
-    @apply absolute z-[300] mt-2 rounded-md shadow-lg ring-1 ring-black ring-opacity-5;
-} /* Dropdown content */
-.dropdown-content {
-    @apply rounded-md bg-white dark:bg-gray-800;
-} /* Dropdown link */
-.dropdown-link {
-    @apply block w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors duration-150;
-} /* Modal transition */
-.modal-enter {
-    @apply transform transition-all;
-}
-.modal-leave {
-    @apply transform transition-all;
-} /* High z-index for nested modals */
-.modal-high-z {
-    z-index: 9999;
+    @apply absolute z-50 mt-2 rounded-lg py-1;
+    min-width: 12rem;
+    border: 1px solid rgb(var(--color-border-subtle));
+    background: rgb(var(--color-surface-elevated) / 0.98);
+    box-shadow: var(--shadow-lg);
+    backdrop-filter: blur(12px);
 }
 
-[data-shell-theme='atelier'] .modal-backdrop {
-    background: rgb(18 12 28 / 0.54);
-    backdrop-filter: blur(8px);
+.dropdown-item {
+    @apply flex w-full items-center gap-2 px-3 py-2 text-sm text-left;
+    color: rgb(var(--color-text-secondary));
+    transition: background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
 }
 
-[data-shell-theme='atelier'] .modal-panel,
-[data-shell-theme='atelier'] .dropdown-content {
-    border: 1px solid rgb(var(--shell-line) / 0.52);
-    background:
-        linear-gradient(145deg, rgb(var(--shell-surface) / 0.96), rgb(var(--shell-surface-soft) / 0.92));
-    box-shadow: var(--shell-shadow-lg);
+.dropdown-item:hover {
+    background: rgb(var(--color-surface-card-muted));
+    color: rgb(var(--color-text-primary));
 }
 
 [data-shell-theme='atelier'] .modal-content {
-    border-radius: 1.5rem;
+    border-color: rgb(var(--shell-line));
+    background: rgb(var(--shell-surface));
+    box-shadow: var(--shell-shadow-lg);
+}
+
+[data-shell-theme='atelier'] .modal-header,
+[data-shell-theme='atelier'] .modal-footer {
+    border-color: rgb(var(--shell-line));
+}
+
+[data-shell-theme='atelier'] .modal-title {
+    color: rgb(var(--shell-ink));
+    font-family: inherit;
 }
 
 [data-shell-theme='atelier'] .dropdown-menu {
-    border-radius: 1rem;
+    border-color: rgb(var(--shell-line));
+    background: rgb(var(--shell-surface) / 0.98);
+    box-shadow: var(--shell-shadow-md);
 }
 
-[data-shell-theme='atelier'] .dropdown-link {
+[data-shell-theme='atelier'] .dropdown-item {
+    color: rgb(var(--shell-muted));
+}
+
+[data-shell-theme='atelier'] .dropdown-item:hover {
+    background: rgb(var(--shell-surface-soft));
     color: rgb(var(--shell-ink));
-}
-
-[data-shell-theme='atelier'] .dropdown-link:hover {
-    background: rgb(var(--shell-surface-soft) / 0.84);
 }

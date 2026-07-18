@@ -1,176 +1,82 @@
-<x-app-sidebar-layout>
+﻿<x-app-sidebar-layout>
     <x-slot name="header">
         {{ __('Dashboard') }}
     </x-slot>
 
     <x-slot name="subheader">
-        {{ __('Stay on top of your license access, devices, and usage history.') }}
+        {{ __('Your access and devices') }}
     </x-slot>
 
-    <div class="atelier-command-deck" data-page="dashboard-user" data-atelier-command-deck>
-        <section class="atelier-spotlight" data-dashboard-summary data-atelier-spotlight>
-            <div class="card-shell atelier-spotlight__hero" data-dashboard-section-title-group>
-                <p class="section-kicker">{{ __('Account overview') }}</p>
-                <h2 class="dashboard-section-title text-3xl font-semibold sm:text-4xl">{{ __('Your current access') }}</h2>
-                <p class="dashboard-meta-text max-w-3xl text-sm">
-                    {{ __('Review your active license posture, device readiness, and the usage signals that matter most.') }}
-                </p>
-            </div>
-
-            <div class="card-shell-muted atelier-spotlight__stamp" data-dashboard-summary-chip>
-                <span class="card-icon-container icon-indigo h-11 w-11 shrink-0">
-                    <x-icon name="document" class="h-6 w-6" />
-                </span>
-
-                <div>
-                    <p class="section-kicker">{{ __('Last updated') }}</p>
-                    <p class="dashboard-meta-text text-sm font-medium">{{ now()->format('M d, Y H:i') }}</p>
-                </div>
-            </div>
+    <div class="ops-page dash-deck" data-page="dashboard-user">
+        <section class="ops-metrics" data-dashboard-summary>
+            <x-ops-metric :label="__('Bound devices')" :value="$boundDevices" />
+            <x-ops-metric :label="__('Usage')" :value="$usageTimeFormatted" />
+            <x-ops-metric :label="__('Logins')" :value="$userStats['login_count'] ?? 0" />
+            <x-ops-metric
+                :label="__('License')"
+                :value="$activeLicense ? $activeLicense->getStatusTextAttribute() : __('None')"
+            />
         </section>
 
-        <section class="atelier-license-spotlight" data-dashboard-section="license-status" data-atelier-license-spotlight>
-            @if ($activeLicense)
-                <article class="card-shell atelier-license-card" data-license-state="active">
-                    <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-                        <div class="space-y-4">
-                            <div class="flex flex-wrap gap-2">
-                                <x-status-badge status="active" :text="$activeLicense->getStatusTextAttribute()" />
-                                <x-status-badge status="upgrade" :text="$activeLicense->getPrivilegeTextAttribute()" />
-                            </div>
-
-                            <div>
-                                <p class="section-kicker">{{ __('License key') }}</p>
-                                <p class="app-shell-chip app-shell-chip-strong mt-2 rounded-xl px-4 py-3 font-mono text-lg font-semibold">
-                                    {{ $activeLicense->key }}
-                                </p>
-                            </div>
-                        </div>
-
-                        <span class="card-icon-container icon-green h-14 w-14 shrink-0">
-                            <x-icon name="success" class="h-7 w-7" />
-                        </span>
-                    </div>
-
-                    <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
-                        <div class="card-shell-muted">
-                            <p class="section-kicker">{{ __('Expires') }}</p>
-                            <p class="dashboard-stat-number mt-2 text-lg font-semibold">{{ $activeLicense->expires_at->format('Y-m-d') }}</p>
-                        </div>
-                        <div class="card-shell-muted">
-                            <p class="section-kicker">{{ __('Days remaining') }}</p>
-                            <p class="dashboard-stat-number mt-2 text-lg font-semibold">{{ $activeLicense->daysUntilExpiry() }} {{ __('days') }}</p>
-                        </div>
-                    </div>
-                </article>
-            @else
-                <article class="card-shell atelier-license-card" data-license-state="inactive">
-                    <div class="flex items-start gap-4">
-                        <span class="card-icon-container icon-yellow h-12 w-12 shrink-0">
-                            <x-icon name="warning" class="h-6 w-6" />
-                        </span>
-
-                        <div class="space-y-2">
-                            <h3 class="dashboard-section-title text-lg font-semibold">{{ __('No Active License') }}</h3>
-                            <p class="dashboard-metric-label text-sm">
-                                {{ __('You do not have an active license. Please contact support or purchase a license to access premium features.') }}
-                            </p>
-                        </div>
-                    </div>
-
-                    <div>
-                        <a href="{{ route('licenses.index') }}" class="btn btn-primary btn-sm gap-2">
-                            <x-icon name="plus" class="h-4 w-4" />
-                            {{ __('View Available Licenses') }}
-                        </a>
-                    </div>
-                </article>
-            @endif
-        </section>
-
-        <section class="atelier-operations-matrix" data-dashboard-details data-atelier-operations-matrix>
-            <article class="card-shell atelier-panel-tall" data-dashboard-card="device-status">
-                <header class="flex items-start gap-4">
-                    <span class="card-icon-container icon-blue shrink-0">
-                        <x-icon name="desktop" class="h-6 w-6" />
-                    </span>
-
-                    <div class="space-y-1">
-                        <p class="section-kicker">{{ __('Devices') }}</p>
-                        <h3 class="dashboard-section-title text-lg font-semibold">{{ __('Device status') }}</h3>
-                    </div>
+        <section class="ops-split" data-dashboard-details>
+            <article class="ops-panel" data-dashboard-card="license-status">
+                <header class="ops-panel__head">
+                    <h3 class="ops-panel__title">{{ __('License') }}</h3>
+                    <p class="ops-panel__meta">{{ __('Current access') }}</p>
                 </header>
 
-                @if ($boundDevices > 0)
-                    <div class="space-y-4">
-                        <div class="card-shell-muted flex items-center justify-between gap-4">
-                            <div>
-                                <p class="section-kicker">{{ __('Bound devices') }}</p>
-                                <p class="dashboard-stat-number mt-2 text-lg font-semibold">{{ $boundDevices }} {{ __('Device(s) Bound') }}</p>
-                            </div>
-
-                            <x-status-badge status="bound" :text="__('Ready')" />
-                        </div>
-
-                        <p class="dashboard-metric-label text-sm">
-                            {{ __('Your devices are successfully bound to your account and can access licensed software.') }}
-                        </p>
-
-                        <div>
-                            <a href="{{ route('devices.manage') }}" class="btn btn-primary btn-sm gap-2">
-                                <x-icon name="edit" class="h-4 w-4" />
-                                {{ __('Manage Devices') }}
-                            </a>
-                        </div>
+                @if ($activeLicense)
+                    <div class="flex flex-wrap gap-2 mb-3">
+                        <x-status-badge status="active" :text="$activeLicense->getStatusTextAttribute()" />
+                        <x-status-badge status="upgrade" :text="$activeLicense->getPrivilegeTextAttribute()" />
+                    </div>
+                    <div class="ops-kv">
+                        <span class="ops-kv__label">{{ __('Key') }}</span>
+                        <span class="ops-kv__value table-code" style="font-size: 0.75rem;">{{ $activeLicense->key }}</span>
+                    </div>
+                    <div class="ops-kv">
+                        <span class="ops-kv__label">{{ __('Expires') }}</span>
+                        <span class="ops-kv__value">{{ $activeLicense->expires_at->format('Y-m-d') }}</span>
+                    </div>
+                    <div class="ops-kv">
+                        <span class="ops-kv__label">{{ __('Remaining') }}</span>
+                        <span class="ops-kv__value">{{ $activeLicense->daysUntilExpiry() }} {{ __('days') }}</span>
                     </div>
                 @else
-                    <div class="space-y-4">
-                        <div class="card-shell-muted flex items-center justify-between gap-4">
-                            <div>
-                                <p class="section-kicker">{{ __('Bound devices') }}</p>
-                                <p class="dashboard-stat-number mt-2 text-lg font-semibold">{{ __('No Bound Device') }}</p>
-                            </div>
-
-                            <x-status-badge status="default" :text="__('Needs setup')" />
-                        </div>
-
-                        <p class="dashboard-metric-label text-sm">
-                            {{ __('You have not bound any device to your account yet. Bind a device to start using licensed software.') }}
-                        </p>
-
-                        <div>
-                            <a href="{{ route('devices.manage') }}" class="btn btn-primary btn-sm gap-2">
-                                <x-icon name="plus" class="h-4 w-4" />
-                                {{ __('Bind a Device') }}
-                            </a>
-                        </div>
-                    </div>
+                    <p class="ops-panel__meta mb-3">
+                        {{ __('No active license. Activate a key to unlock premium features.') }}
+                    </p>
+                    <a href="{{ route('licenses.index') }}" class="btn btn-primary btn-sm gap-2 self-start">
+                        <x-icon name="plus" class="h-4 w-4" />
+                        {{ __('Licenses') }}
+                    </a>
                 @endif
             </article>
 
-            <article class="card-shell atelier-panel-tall" data-dashboard-card="usage-statistics">
-                <header class="flex items-start gap-4">
-                    <span class="card-icon-container icon-purple shrink-0">
-                        <x-icon name="lightning" class="h-6 w-6" />
-                    </span>
-
-                    <div class="space-y-1">
-                        <p class="section-kicker">{{ __('Usage') }}</p>
-                        <h3 class="dashboard-section-title text-lg font-semibold">{{ __('Usage statistics') }}</h3>
-                    </div>
+            <article class="ops-panel" data-dashboard-card="device-status">
+                <header class="ops-panel__head">
+                    <h3 class="ops-panel__title">{{ __('Devices') }}</h3>
+                    <p class="ops-panel__meta">{{ __('Bound hardware') }}</p>
                 </header>
 
-                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <div class="card-shell-muted space-y-2">
-                        <p class="section-kicker">{{ __('Total usage time') }}</p>
-                        <p class="dashboard-stat-number text-3xl font-bold">{{ $usageTimeFormatted }}</p>
+                @if ($boundDevices > 0)
+                    <div class="ops-kv">
+                        <span class="ops-kv__label">{{ __('Bound') }}</span>
+                        <span class="ops-kv__value">{{ $boundDevices }}</span>
                     </div>
-
-                    <div class="card-shell-muted space-y-2">
-                        <p class="section-kicker">{{ __('Login count') }}</p>
-                        <p class="dashboard-stat-number text-3xl font-bold">{{ $userStats['login_count'] ?? 0 }}</p>
-                    </div>
-                </div>
+                    <a href="{{ route('devices.manage') }}" class="btn btn-secondary btn-sm gap-2 self-start mt-2">
+                        <x-icon name="edit" class="h-4 w-4" />
+                        {{ __('Manage') }}
+                    </a>
+                @else
+                    <p class="ops-panel__meta mb-3">
+                        {{ __('No devices bound yet.') }}
+                    </p>
+                    <a href="{{ route('devices.manage') }}" class="btn btn-primary btn-sm gap-2 self-start">
+                        <x-icon name="plus" class="h-4 w-4" />
+                        {{ __('Bind device') }}
+                    </a>
+                @endif
             </article>
         </section>
     </div>

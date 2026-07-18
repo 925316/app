@@ -1,96 +1,69 @@
-<x-app-sidebar-layout>
+﻿<x-app-sidebar-layout>
     <x-slot name="header">
         {{ __('Licenses') }}
     </x-slot>
 
     <x-slot name="subheader">
-        {{ __('Review license status, ownership, and activation from the shared command surface.') }}
+        {{ $isAdmin ?? false ? __('Status, ownership, and activation') : __('Your assigned keys') }}
     </x-slot>
+
+    @if ($isAdmin ?? false)
+        <x-slot name="actions">
+            <a href="{{ route('licenses.create') }}" class="btn btn-primary btn-sm gap-2">
+                <x-icon name="plus" class="h-4 w-4" />
+                {{ __('Create') }}
+            </a>
+        </x-slot>
+    @endif
 
     @php
         $hasAdminFilters = request()->filled('status') || request()->filled('privilege') || request()->filled('search');
-        $pageTitle = $isAdmin ?? false ? __('License directory') : __('My licenses');
-        $pageSubtitle = $isAdmin ?? false
-            ? __('Review license status, expiry, and account ownership in one place without changing filters or routes.')
-            : __('Activate a key, review your assigned licenses, and keep the same ownership and activation semantics.');
     @endphp
 
-    <div class="atelier-data-workbench" data-page="licenses-index" data-atelier-data-workbench>
+    <div class="ops-page list-deck" data-page="licenses-index">
         @if (Auth::user()->hasPrivilege(7))
-            <aside class="atelier-data-rail" aria-label="{{ __('License statistics') }}" data-atelier-data-rail>
-                <x-stat-card :title="__('Total Licenses')" :value="$statistics['total']" icon="document" iconColor="icon-blue" />
-                <x-stat-card :title="__('Active')" :value="$statistics['active']" icon="success" iconColor="icon-green" />
-                <x-stat-card :title="__('Expired')" :value="$statistics['expired']" icon="error" iconColor="icon-red" />
-                <x-stat-card :title="__('Unassigned')" :value="$statistics['unassigned']" icon="warning" iconColor="icon-yellow" />
-            </aside>
+            <section class="ops-metrics" aria-label="{{ __('License statistics') }}">
+                <x-ops-metric :label="__('Total')" :value="$statistics['total']" />
+                <x-ops-metric :label="__('Active')" :value="$statistics['active']" />
+                <x-ops-metric :label="__('Expired')" :value="$statistics['expired']" />
+                <x-ops-metric :label="__('Unassigned')" :value="$statistics['unassigned']" />
+            </section>
         @endif
 
-        <section class="card-shell atelier-data-plane" data-licenses-panel data-atelier-data-plane>
-            <div class="app-toolbar" data-licenses-toolbar>
-                <div>
-                    <p class="section-kicker">{{ $isAdmin ?? false ? __('Directory') : __('Activation') }}</p>
-                    <h2 class="app-toolbar-title">{{ $pageTitle }}</h2>
-                    <p class="app-toolbar-subtitle">{{ $pageSubtitle }}</p>
-                </div>
-
-                @if ($isAdmin ?? false)
-                    <div class="app-toolbar-actions">
-                        <a href="{{ route('licenses.create') }}" class="btn btn-primary btn-sm gap-2">
-                            <x-icon name="plus" class="h-4 w-4" />
-                            {{ __('Create License') }}
-                        </a>
-                    </div>
-                @endif
-            </div>
-
-            @if (!$isAdmin ?? false)
-                <div class="card-shell-muted space-y-6" data-license-activation-panel>
-                    <div class="flex flex-col gap-4 md:flex-row md:items-start">
-                        <span class="card-icon-container icon-blue shrink-0" aria-hidden="true">
-                            <x-icon name="shield" class="h-6 w-6" />
-                        </span>
-
-                        <div class="space-y-2">
-                            <p class="section-kicker">{{ __('License Redeem') }}</p>
-                            <h3 class="card-form-title text-lg font-semibold">{{ __('Activate License') }}</h3>
-                            <p class="card-form-copy max-w-3xl">
-                                {{ __('Enter your license key to activate premium features. Keys follow the format XXXXX-XXXXX-XXXXX-XXXXX-XXXXX.') }}
-                            </p>
-                        </div>
+        <section class="ops-workspace list-plane" data-licenses-panel>
+            @if (! ($isAdmin ?? false))
+                <div class="card-shell-muted space-y-4 m-4" data-license-activation-panel>
+                    <div class="space-y-1">
+                        <h3 class="card-form-title text-base font-semibold">{{ __('Activate license') }}</h3>
+                        <p class="card-form-copy max-w-3xl text-sm">
+                            {{ __('Enter your license key (XXXXX-XXXXX-XXXXX-XXXXX-XXXXX).') }}
+                        </p>
                     </div>
 
                     <form method="POST" action="{{ route('licenses.activate-by-key') }}" class="space-y-4">
                         @csrf
 
                         <div class="space-y-2">
-                            <label for="license_key" class="form-label">{{ __('License Key') }}</label>
+                            <label for="license_key" class="form-label">{{ __('License key') }}</label>
                             <input
                                 type="text"
                                 id="license_key"
                                 name="license_key"
                                 value="{{ old('license_key') }}"
                                 placeholder="{{ __('XXXXX-XXXXX-XXXXX-XXXXX-XXXXX') }}"
-                                class="form-input table-code text-center text-sm uppercase tracking-[0.3em] sm:text-base @error('license_key') border-red-500 @enderror"
+                                class="form-input table-code text-center text-sm uppercase tracking-[0.2em] sm:text-base @error('license_key') border-red-500 @enderror"
                                 maxlength="29"
                                 required
-                                title="{{ __('License key must be in the format: XXXXX-XXXXX-XXXXX-XXXXX-XXXXX') }}"
                             >
                             @error('license_key')
                                 <p class="form-error">{{ $message }}</p>
                             @enderror
                         </div>
 
-                        <div class="form-panel rounded-2xl px-4 py-3 text-sm">
-                            <p class="card-label-strong font-medium">{{ __('Terms Reminder') }}</p>
-                            <p class="mt-1 card-form-copy">
-                                {{ __('By activating a key, you agree that license usage is device-bound and subject to account suspension rules on abuse.') }}
-                            </p>
-                        </div>
-
                         <div class="flex justify-end">
-                            <button type="submit" class="btn btn-primary gap-2">
+                            <button type="submit" class="btn btn-primary btn-sm gap-2">
                                 <x-icon name="shield" class="h-4 w-4" />
-                                {{ __('Activate License') }}
+                                {{ __('Activate') }}
                             </button>
                         </div>
                     </form>
@@ -98,32 +71,49 @@
             @endif
 
             @if ($isAdmin ?? false)
-                <x-filter-box :action="route('licenses.index')" :totalCount="$licenses->total()" :title="__('Filter licenses')">
-                    <div class="grid grid-cols-1 items-end gap-4 md:grid-cols-12">
-                        <div class="space-y-2 md:col-span-8 xl:col-span-6">
+                <x-filter-box
+                    class="ops-bar"
+                    :action="route('licenses.index')"
+                    :totalCount="$licenses->total()"
+                    :showTotal="true"
+                    :title="__('Query')"
+                >
+                    <div class="grid grid-cols-1 items-end gap-3 md:grid-cols-12">
+                        <div class="space-y-1 md:col-span-5 xl:col-span-5">
                             <label for="search" class="form-label">{{ __('Search') }}</label>
                             <x-input-with-icon id="search" name="search" type="text" :value="request('search', '')"
-                                :placeholder="__('Search by key or username...')" icon="search" />
+                                :placeholder="__('Key or username…')" icon="search" />
                         </div>
 
-                        <div class="md:col-span-4 xl:col-span-3">
+                        <div class="md:col-span-3 xl:col-span-2">
                             <x-filter-dropdown
                                 id="status"
                                 name="status"
                                 :label="__('Status')"
                                 :value="request('status', '')"
-                                :options="['' => __('All Statuses')] + collect($statusOptions)
+                                :options="['' => __('All')] + collect($statusOptions)
                                     ->mapWithKeys(fn ($optionLabel, $optionValue) => [(string) $optionValue => ucfirst($optionLabel)])
                                     ->all()"
                             />
                         </div>
 
-                        <div class="space-y-2 md:col-span-12 xl:col-span-3 filter-box-actions">
-                            <span class="form-label text-transparent">{{ __('Actions') }}</span>
+                        <div class="md:col-span-4 xl:col-span-2">
+                            <x-filter-dropdown
+                                id="privilege"
+                                name="privilege"
+                                :label="__('Privilege')"
+                                :value="request('privilege', '')"
+                                :options="['' => __('All')] + collect($privilegeOptions)
+                                    ->mapWithKeys(fn ($optionLabel, $optionValue) => [(string) $optionValue => ucfirst($optionLabel)])
+                                    ->all()"
+                            />
+                        </div>
+
+                        <div class="filter-box-actions md:col-span-12 xl:col-span-3">
                             <div class="form-actions-cluster">
-                                <button type="submit" class="btn btn-primary btn-sm flex-1 justify-center gap-2 xl:flex-none">
+                                <button type="submit" class="btn btn-primary btn-sm justify-center gap-2">
                                     <x-icon name="search" class="h-4 w-4" />
-                                    {{ __('Filter') }}
+                                    {{ __('Apply') }}
                                 </button>
                                 <a href="{{ route('licenses.index') }}" class="btn btn-secondary btn-sm justify-center gap-2">
                                     <x-icon name="reset" class="h-4 w-4" />
@@ -133,29 +123,14 @@
                         </div>
                     </div>
 
-                    <div class="form-divider grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-                        <div class="xl:max-w-sm">
-                            <x-filter-dropdown
-                                id="privilege"
-                                name="privilege"
-                                :label="__('Privilege')"
-                                :value="request('privilege', '')"
-                                :options="['' => __('All Privileges')] + collect($privilegeOptions)
-                                    ->mapWithKeys(fn ($optionLabel, $optionValue) => [(string) $optionValue => ucfirst($optionLabel)])
-                                    ->all()"
-                            />
-                        </div>
-                    </div>
-
                     @if ($hasAdminFilters)
                         <div class="active-filters" data-active-filters>
                             <div class="active-filters__header">
                                 <div class="active-filters__copy">
-                                    <p class="active-filters__title">{{ __('Active Filters') }}</p>
-                                    <p class="active-filters__subtitle">{{ __('Remove a single filter or clear the license query without changing admin access or pagination behavior.') }}</p>
+                                    <p class="active-filters__title">{{ __('Active filters') }}</p>
                                 </div>
                                 <a href="{{ route('licenses.index') }}" class="active-filters__clear">
-                                    {{ __('Clear All') }}
+                                    {{ __('Clear all') }}
                                 </a>
                             </div>
 
@@ -206,7 +181,6 @@
                         <td class="table-cell-primary">
                             <div class="table-stack table-stack-tight">
                                 <span class="table-title table-code table-truncate table-truncate-lg" title="{{ $license->key }}">{{ $license->key }}</span>
-                                <span class="table-meta">{{ __('ID:') }} {{ $license->id }}</span>
                             </div>
                         </td>
                         @if ($isAdmin ?? false)
@@ -217,10 +191,7 @@
                                         <span class="table-meta table-truncate table-truncate-md" title="{{ $license->account->email }}">{{ $license->account->email }}</span>
                                     </div>
                                 @else
-                                    <div class="table-stack table-stack-tight">
-                                        <span class="table-title text-sm">{{ __('Unassigned') }}</span>
-                                        <span class="table-meta">{{ __('No account owner yet') }}</span>
-                                    </div>
+                                    <span class="table-meta">{{ __('Unassigned') }}</span>
                                 @endif
                             </td>
                         @endif
@@ -235,7 +206,7 @@
                                 <span title="{{ $license->expires_at->format('Y-m-d H:i:s') }}">
                                     {{ $license->expires_at->format('Y-m-d') }}
                                 </span>
-                                @if ($license->isActive() && !$license->isExpired())
+                                @if ($license->isActive() && ! $license->isExpired())
                                     <span class="table-meta">{{ __('In :days days', ['days' => $license->daysUntilExpiry()]) }}</span>
                                 @elseif ($license->isExpired())
                                     <span class="table-meta">{{ __('Expired') }}</span>
@@ -256,19 +227,15 @@
                             <div class="table-empty-state">
                                 <x-icon name="document" class="table-empty-icon" />
                                 <p class="table-empty-title">{{ __('No licenses found.') }}</p>
-                                <p class="table-empty-copy">
-                                    {{ $isAdmin ?? false ? __('Try broadening the filters or creating a new license.') : __('Activate a license key to start building your license history here.') }}
-                                </p>
                             </div>
                         </td>
                     </tr>
                 @endforelse
             </x-table>
 
-            <div>
+            <div class="ops-foot">
                 <x-pagination :paginator="$licenses" />
             </div>
         </section>
     </div>
-
 </x-app-sidebar-layout>

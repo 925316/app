@@ -1,250 +1,327 @@
-/* Dashboard atelier theme overrides */
+ï»¿/* Dashboard layout â€” modern SaaS command surface */
 
-[data-shell-theme='atelier'] [data-page='dashboard-admin'] .card-shell,
-[data-shell-theme='atelier'] [data-page='dashboard-user'] .card-shell,
-[data-shell-theme='atelier'] [data-dashboard-panels] .card-shell,
-[data-shell-theme='atelier'] [data-dashboard-database] .card-shell,
-[data-shell-theme='atelier'] [data-dashboard-summary] {
-    position: relative;
-    overflow: hidden;
-    background:
-        linear-gradient(180deg, rgb(var(--shell-line) / 0.08), transparent 18%),
-        linear-gradient(155deg, rgb(var(--shell-surface) / 0.97), rgb(var(--shell-surface-soft) / 0.88));
-    border-color: rgb(var(--shell-line) / 0.78);
-    box-shadow: var(--shell-shadow-sm);
-}
-
-[data-shell-theme='atelier'] [data-dashboard-summary] {
-    gap: 1.5rem;
-}
-
-[data-shell-theme='atelier'] [data-dashboard-summary-chip] {
-    min-width: min(100%, 16rem);
-}
-
-[data-shell-theme='atelier'] [data-dashboard-section-title-group] {
+.dash-deck,
+.atelier-command-deck {
     display: flex;
     flex-direction: column;
-    gap: 0.4rem;
+    gap: 1.25rem;
 }
 
-[data-shell-theme='atelier'] [data-dashboard-grid='metrics'] {
-    gap: 1rem;
+/* KPI strip: 4 cards horizontal */
+.dash-kpi-strip {
+    display: grid;
+    gap: 0.875rem;
+    grid-template-columns: repeat(1, minmax(0, 1fr));
 }
 
-@media (min-width: 768px) {
-    [data-shell-theme='atelier'] [data-dashboard-grid='metrics'] {
-        gap: 1.25rem;
+@media (min-width: 640px) {
+    .dash-kpi-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
 
-[data-shell-theme='atelier'] [data-dashboard-summary]::before,
-[data-shell-theme='atelier'] [data-dashboard-card]::before,
-[data-shell-theme='atelier'] [data-page='dashboard-user'] [data-license-state]::before {
-    content: '';
-    position: absolute;
-    inset: 0 auto auto 0;
-    height: 1px;
-    width: 100%;
-    background: linear-gradient(90deg, rgb(var(--shell-brand) / 0.55), rgb(var(--shell-accent) / 0.18), transparent 72%);
+@media (min-width: 1100px) {
+    .dash-kpi-strip {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
 }
 
-[data-shell-theme='atelier'] [data-dashboard-summary-chip],
-[data-shell-theme='atelier'] [data-page='dashboard-user'] [data-license-state] .card-shell-muted,
-[data-shell-theme='atelier'] [data-dashboard-card] .card-shell-muted,
-[data-shell-theme='atelier'] [data-dashboard-database] .card-shell-muted {
-    border-color: rgb(var(--shell-line) / 0.46);
-    background: linear-gradient(145deg, rgb(var(--shell-surface-panel) / 0.86), rgb(var(--shell-surface-panel-soft) / 0.72));
-    box-shadow: inset 0 1px 0 rgb(var(--shell-line) / 0.08);
+.dash-kpi-strip .card-stat {
+    margin: 0;
 }
 
-[data-shell-theme='atelier'] [data-dashboard-stat-grid] .card-stat {
-    position: relative;
-    overflow: hidden;
-    border-color: rgb(var(--shell-line) / 0.7);
-    background:
-        linear-gradient(180deg, rgb(var(--shell-line) / 0.07), transparent 24%),
-        linear-gradient(155deg, rgb(var(--shell-surface) / 0.96), rgb(var(--shell-surface-soft) / 0.84));
-    box-shadow: var(--shell-shadow-sm);
+.dash-kpi-strip .stat-card-shell {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
 }
 
-[data-shell-theme='atelier'] [data-dashboard-stat-grid] .card-stat::before {
-    content: '';
-    position: absolute;
-    inset: 0 auto auto 0;
-    height: 1px;
-    width: 100%;
-    background: linear-gradient(90deg, rgb(var(--shell-glow) / 0.42), transparent 76%);
-}
-
-[data-shell-theme='atelier'] [data-dashboard-stat-grid] .stat-card-label {
-    color: rgb(var(--shell-muted));
-}
-
-[data-shell-theme='atelier'] [data-dashboard-stat-grid] .stat-card-value {
-    color: rgb(var(--shell-ink));
-}
-
-[data-shell-theme='atelier'] .dashboard-section-title {
-    color: rgb(var(--shell-ink));
-    letter-spacing: 0.01em;
-    line-height: 1.05;
-    text-wrap: balance;
-}
-
-[data-shell-theme='atelier'] .dashboard-metric-label {
-    color: rgb(var(--shell-muted));
-    line-height: 1.6;
-}
-
-[data-shell-theme='atelier'] .dashboard-stat-number {
-    color: rgb(var(--shell-ink));
+.dash-kpi-strip .stat-card-value {
+    font-size: 1.5rem;
+    font-weight: 600;
     letter-spacing: -0.03em;
+    line-height: 1.1;
 }
 
-[data-shell-theme='atelier'] .dashboard-meta-text {
-    color: rgb(var(--shell-muted));
-    line-height: 1.7;
-}
-
-/* Usage stat big numbers â€?override purple/indigo Tailwind colors in atelier mode */
-[data-shell-theme='atelier'] [data-dashboard-card='usage-statistics'] .text-3xl {
-    color: rgb(var(--shell-brand));
-}
-
-/* sessions/logs pages â€?card inner text */
-[data-shell-theme='atelier'] [data-page='dashboard-admin'] .card-shell .text-gray-900,
-[data-shell-theme='atelier'] [data-page='dashboard-admin'] .card-shell .dark\:text-gray-100,
-[data-shell-theme='atelier'] [data-page='dashboard-user'] .card-shell .text-gray-900,
-[data-shell-theme='atelier'] [data-page='dashboard-user'] .card-shell .dark\:text-gray-100 {
-    color: rgb(var(--shell-ink));
-}
-
-[data-shell-theme='atelier'] [data-page='dashboard-admin'] .card-shell .text-gray-600,
-[data-shell-theme='atelier'] [data-page='dashboard-admin'] .card-shell .dark\:text-gray-300,
-[data-shell-theme='atelier'] [data-page='dashboard-user'] .card-shell .text-gray-600,
-[data-shell-theme='atelier'] [data-page='dashboard-user'] .card-shell .dark\:text-gray-300 {
-    color: rgb(var(--shell-muted));
-}
-
-[data-shell-theme='atelier'] [data-page='dashboard-admin'] .card-shell .text-gray-700,
-[data-shell-theme='atelier'] [data-page='dashboard-admin'] .card-shell .dark\:text-gray-200,
-[data-shell-theme='atelier'] [data-page='dashboard-user'] .card-shell .text-gray-700,
-[data-shell-theme='atelier'] [data-page='dashboard-user'] .card-shell .dark\:text-gray-200 {
-    color: rgb(var(--shell-ink) / 0.85);
-}
-
-[data-shell-theme='atelier'] [data-page='dashboard-admin'] .card-shell-muted .text-gray-600,
-[data-shell-theme='atelier'] [data-page='dashboard-admin'] .card-shell-muted .dark\:text-gray-300,
-[data-shell-theme='atelier'] [data-page='dashboard-user'] .card-shell-muted .text-gray-600,
-[data-shell-theme='atelier'] [data-page='dashboard-user'] .card-shell-muted .dark\:text-gray-300 {
-    color: rgb(var(--shell-muted));
-}
-
-[data-shell-theme='atelier'] [data-dashboard-card] .text-blue-600,
-[data-shell-theme='atelier'] [data-dashboard-card] .dark\:text-blue-300,
-[data-shell-theme='atelier'] [data-dashboard-card] .text-indigo-700,
-[data-shell-theme='atelier'] [data-dashboard-card] .dark\:text-indigo-300,
-[data-shell-theme='atelier'] [data-dashboard-card] .text-purple-700,
-[data-shell-theme='atelier'] [data-dashboard-card] .dark\:text-purple-300,
-[data-shell-theme='atelier'] [data-dashboard-card] .text-green-600,
-[data-shell-theme='atelier'] [data-dashboard-card] .dark\:text-green-300 {
-    color: rgb(var(--shell-brand));
-}
-
-[data-shell-theme='atelier'] [data-dashboard-card] .text-yellow-500 {
-    background: linear-gradient(90deg, rgb(var(--shell-brand)), rgb(var(--shell-glow)), rgb(var(--shell-accent)));
-}
-
-/* Structural atelier dashboard redesign */
-[data-shell-theme='atelier'] .atelier-command-deck {
+/* Compact signal chips under KPI */
+.dash-signal-row {
     display: grid;
-    gap: clamp(1.25rem, 2vw, 2rem);
+    gap: 0.875rem;
+    grid-template-columns: repeat(1, minmax(0, 1fr));
 }
 
-[data-shell-theme='atelier'] .atelier-spotlight {
+@media (min-width: 768px) {
+    .dash-signal-row {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+.dash-signal {
+    padding: 1rem 1.125rem;
+}
+
+.dash-signal__value {
+    margin-top: 0.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.625rem;
+}
+
+/* Two-column content */
+.dash-split {
     display: grid;
-    gap: 1rem;
+    gap: 0.875rem;
     grid-template-columns: minmax(0, 1fr);
 }
 
-@media (min-width: 1024px) {
-    [data-shell-theme='atelier'] .atelier-spotlight {
-        grid-template-columns: minmax(0, 1.35fr) minmax(18rem, 0.95fr);
+@media (min-width: 900px) {
+    .dash-split {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.dash-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    min-height: 0;
+    padding: 1.125rem 1.25rem;
+}
+
+.dash-panel__header {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+}
+
+.dash-kv-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.dash-kv {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    border-radius: var(--radius-lg);
+    border: 1px solid rgb(var(--color-border-subtle));
+    background: rgb(var(--color-surface-card-muted) / 0.55);
+    padding: 0.75rem 0.875rem;
+}
+
+.dash-kv .dashboard-stat-number {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: rgb(var(--color-text-primary));
+}
+
+.dash-kv .dashboard-metric-label {
+    font-size: 0.8125rem;
+    color: rgb(var(--color-text-muted));
+}
+
+/* Infrastructure */
+.dash-infra {
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+}
+
+.dash-section-head {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding-inline: 0.125rem;
+}
+
+.dash-infra-grid {
+    display: grid;
+    gap: 0.875rem;
+    grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 900px) {
+    .dash-infra-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.dash-progress {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.dash-progress__track {
+    height: 0.375rem;
+    overflow: hidden;
+    border-radius: 9999px;
+    background: rgb(var(--color-border-subtle));
+}
+
+.dash-progress__fill {
+    height: 100%;
+    border-radius: 9999px;
+    background: rgb(var(--color-brand));
+    transition: width var(--duration-normal) var(--ease-out);
+}
+
+/* Typography helpers used by dashboard blades */
+.dashboard-section-title {
+    color: rgb(var(--color-text-primary));
+    letter-spacing: -0.025em;
+    line-height: 1.25;
+}
+
+.dashboard-metric-label {
+    color: rgb(var(--color-text-muted));
+    line-height: 1.45;
+}
+
+.dashboard-stat-number {
+    color: rgb(var(--color-text-primary));
+    letter-spacing: -0.025em;
+}
+
+.dashboard-meta-text {
+    color: rgb(var(--color-text-muted));
+    line-height: 1.5;
+}
+
+/* User dashboard layout */
+.dash-user-hero {
+    display: grid;
+    gap: 0.875rem;
+    grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 900px) {
+    .dash-user-hero {
+        grid-template-columns: minmax(0, 1.4fr) minmax(14rem, 0.7fr);
         align-items: stretch;
     }
 }
 
-[data-shell-theme='atelier'] .atelier-spotlight__hero {
-    min-height: 17rem;
-    display: flex;
-    flex-direction: column;
-    justify-content: end;
-    padding: clamp(1.5rem, 3vw, 3rem);
+.dash-user-license {
+    display: grid;
+    gap: 0.875rem;
 }
 
-[data-shell-theme='atelier'] .atelier-spotlight__stamp {
-    align-self: start;
-    display: flex;
+/* Legacy class bridges â€” force old layout classes into new system */
+[data-shell-theme='atelier'] .atelier-spotlight {
+    display: grid;
     gap: 0.875rem;
-    align-items: center;
+    grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 1100px) {
+    [data-shell-theme='atelier'] .atelier-spotlight {
+        grid-template-columns: minmax(0, 1fr);
+    }
 }
 
 [data-shell-theme='atelier'] .atelier-metric-rail {
     display: grid;
-    gap: 0.75rem;
+    gap: 0.875rem;
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-column: auto;
+    grid-row: auto;
 }
 
-@media (min-width: 1024px) {
+@media (min-width: 1100px) {
     [data-shell-theme='atelier'] .atelier-metric-rail {
-        grid-column: 2;
-        grid-row: 1 / span 2;
-        grid-template-columns: 1fr;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-column: auto;
+        grid-row: auto;
     }
+}
+
+[data-shell-theme='atelier'] .atelier-spotlight__hero {
+    min-height: 0;
+    justify-content: flex-start;
+    padding: 1.25rem;
+}
+
+[data-shell-theme='atelier'] .atelier-panel-tall {
+    min-height: 0;
+    gap: 1rem;
 }
 
 [data-shell-theme='atelier'] .atelier-operations-matrix {
     display: grid;
-    gap: 1rem;
+    gap: 0.875rem;
     grid-template-columns: minmax(0, 1fr);
 }
 
-@media (min-width: 1024px) {
+@media (min-width: 900px) {
     [data-shell-theme='atelier'] .atelier-operations-matrix {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
 
-@media (min-width: 1280px) {
+[data-shell-theme='atelier'] .atelier-operations-matrix--dense {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 900px) {
     [data-shell-theme='atelier'] .atelier-operations-matrix--dense {
-        grid-template-columns: 1.15fr 0.85fr;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
 
-[data-shell-theme='atelier'] .atelier-panel-tall {
-    min-height: 18rem;
+[data-shell-theme='atelier'] .card-shell,
+[data-shell-theme='atelier'] .card-stat {
+    border-color: rgb(var(--shell-line));
+    background: rgb(var(--shell-surface));
+    box-shadow: none;
+}
+
+[data-shell-theme='atelier'] .dash-kv,
+[data-shell-theme='atelier'] .card-shell-muted {
+    border-color: rgb(var(--shell-line));
+    background: rgb(var(--shell-surface-soft) / 0.55);
+    box-shadow: none;
+}
+
+[data-shell-theme='atelier'] .dashboard-section-title,
+[data-shell-theme='atelier'] .dashboard-stat-number {
+    color: rgb(var(--shell-ink));
+}
+
+[data-shell-theme='atelier'] .dashboard-metric-label,
+[data-shell-theme='atelier'] .dashboard-meta-text {
+    color: rgb(var(--shell-muted));
+}
+
+[data-shell-theme='atelier'] .dash-progress__track {
+    background: rgb(var(--shell-line));
+}
+
+[data-shell-theme='atelier'] .dash-progress__fill {
+    background: rgb(var(--shell-brand));
+}
+
+/* Kill leftover decorative top bars / huge empty heroes */
+[data-shell-theme='atelier'] [data-dashboard-summary]::before,
+[data-shell-theme='atelier'] [data-dashboard-card]::before,
+[data-shell-theme='atelier'] [data-page='dashboard-user'] [data-license-state]::before,
+[data-shell-theme='atelier'] [data-dashboard-stat-grid] .card-stat::before {
+    display: none;
+}
+
+/* Shared with list pages */
+.list-deck {
     display: flex;
     flex-direction: column;
-    gap: 1.5rem;
-}
-
-[data-shell-theme='atelier'] .atelier-database-map {
-    display: grid;
     gap: 1rem;
 }
 
-[data-shell-theme='atelier'] .atelier-database-map__intro {
-    padding: 1.25rem 1.5rem;
-}
-
-[data-shell-theme='atelier'] .atelier-license-spotlight {
-    display: grid;
+.list-plane {
+    display: flex;
+    flex-direction: column;
     gap: 1rem;
-}
-
-[data-shell-theme='atelier'] .atelier-license-card {
-    display: grid;
-    gap: 1.5rem;
-    padding: clamp(1.25rem, 2vw, 2rem);
 }

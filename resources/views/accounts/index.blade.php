@@ -1,71 +1,112 @@
-<x-app-sidebar-layout>
-    <x-slot name="header">{{ __('Account Management') }}</x-slot>
+﻿<x-app-sidebar-layout>
+    <x-slot name="header">{{ __('Accounts') }}</x-slot>
 
     <x-slot name="subheader">
-        {{ __('Review account health, filter the list precisely, and keep destructive actions intact.') }}
+        {{ __('Directory health and access control') }}
+    </x-slot>
+
+    <x-slot name="actions">
+        <a href="{{ route('accounts.create') }}" class="btn btn-primary btn-sm gap-2">
+            <x-icon name="plus" class="h-4 w-4" />
+            {{ __('Create') }}
+        </a>
     </x-slot>
 
     @php
         $hasFilters = $currentFilters['status'] || $currentFilters['privilege'] || $currentFilters['license_count'] || $currentFilters['search'] || $currentFilters['sort'] !== 'created_at_desc';
     @endphp
 
-    <div class="atelier-data-workbench" data-page="accounts-index" data-atelier-data-workbench>
-        <aside class="atelier-data-rail" aria-label="{{ __('Account statistics') }}" data-atelier-data-rail>
-            <x-stat-card :title="__('Total Accounts')" :value="$statistics['total']" icon="users" iconColor="icon-blue" />
-            <x-stat-card :title="__('Active Accounts')" :value="$statistics['active']" icon="success" iconColor="icon-green" />
-            <x-stat-card :title="__('Suspended')" :value="$statistics['suspended']" icon="warning" iconColor="icon-red" />
-            <x-stat-card :title="__('Verified')" :value="$statistics['verified']" icon="shield" iconColor="icon-purple" />
-        </aside>
+    <div class="ops-page list-deck" data-page="accounts-index">
+        <section class="ops-metrics" aria-label="{{ __('Account statistics') }}">
+            <x-ops-metric :label="__('Total')" :value="$statistics['total']" />
+            <x-ops-metric :label="__('Active')" :value="$statistics['active']" />
+            <x-ops-metric :label="__('Suspended')" :value="$statistics['suspended']" />
+            <x-ops-metric :label="__('Verified')" :value="$statistics['verified']" />
+        </section>
 
-        <section class="card-shell atelier-data-plane" data-accounts-panel data-atelier-data-plane>
-            <div class="app-toolbar" data-accounts-toolbar>
-                <div>
-                    <p class="section-kicker">{{ __('Directory') }}</p>
-                    <h2 class="app-toolbar-title">{{ __('Account directory') }}</h2>
-                    <p class="app-toolbar-subtitle">{{ __('Scan account state, usage, and recent access without changing routes, semantics, or query behavior.') }}</p>
-                </div>
-
-                <div class="app-toolbar-actions">
-                    <a href="{{ route('accounts.create') }}" class="btn btn-primary btn-sm gap-2">
-                        <x-icon name="plus" class="h-4 w-4" />
-                        {{ __('Create Account') }}
-                    </a>
-                </div>
-            </div>
-
-            <x-filter-box :action="route('accounts.index')" :totalCount="$statistics['total']" :title="__('Filter accounts')">
-                <div class="grid grid-cols-1 items-end gap-4 md:grid-cols-12">
-                    <div class="space-y-2 md:col-span-7 xl:col-span-6">
+        <section class="ops-workspace list-plane" data-accounts-panel>
+            <x-filter-box
+                class="ops-bar"
+                :action="route('accounts.index')"
+                :totalCount="$statistics['total']"
+                :showTotal="true"
+                :title="__('Query')"
+            >
+                <div class="grid grid-cols-1 items-end gap-3 md:grid-cols-12">
+                    <div class="space-y-1 md:col-span-5 xl:col-span-5">
                         <label for="search" class="form-label">{{ __('Search') }}</label>
                         <x-input-with-icon id="search" name="search" type="text" :value="$currentFilters['search']"
-                            :placeholder="__('Search by username, email, or license key...')" icon="search" />
+                            :placeholder="__('Username, email, or license…')" icon="search" />
                     </div>
 
-                    <div class="md:col-span-5 xl:col-span-3">
+                    <div class="md:col-span-3 xl:col-span-2">
                         <x-filter-dropdown
-                            id="sort"
-                            name="sort"
-                            :label="__('Sort By')"
-                            :value="$currentFilters['sort']"
+                            id="status"
+                            name="status"
+                            :label="__('Status')"
+                            :value="$currentFilters['status']"
                             :options="[
-                                'created_at_desc' => __('Created (Newest First)'),
-                                'created_at_asc' => __('Created (Oldest First)'),
-                                'username_asc' => __('Username (A-Z)'),
-                                'username_desc' => __('Username (Z-A)'),
-                                'email_asc' => __('Email (A-Z)'),
-                                'email_desc' => __('Email (Z-A)'),
-                                'last_login_at_desc' => __('Last Login (Recent First)'),
-                                'last_login_at_asc' => __('Last Login (Oldest First)'),
+                                '' => __('All'),
+                                'active' => __('Active'),
+                                'suspended' => __('Suspended'),
+                                'verified' => __('Verified'),
+                                'unverified' => __('Unverified'),
+                                '2fa-enabled' => __('2FA'),
                             ]"
                         />
                     </div>
 
-                    <div class="space-y-2 md:col-span-12 xl:col-span-3 filter-box-actions">
-                        <span class="form-label text-transparent">{{ __('Actions') }}</span>
+                    <div class="md:col-span-4 xl:col-span-2">
+                        <x-filter-dropdown
+                            id="privilege"
+                            name="privilege"
+                            :label="__('Privilege')"
+                            :value="$currentFilters['privilege']"
+                            :options="['' => __('All')] + collect($privilegeOptions)
+                                ->reject(fn ($optionLabel, $optionValue) => (string) $optionValue === '')
+                                ->mapWithKeys(fn ($optionLabel, $optionValue) => [(string) $optionValue => $optionLabel])
+                                ->all()"
+                        />
+                    </div>
+
+                    <div class="md:col-span-4 xl:col-span-2">
+                        <x-filter-dropdown
+                            id="license_count"
+                            name="license_count"
+                            :label="__('Licenses')"
+                            :value="$currentFilters['license_count']"
+                            :options="[
+                                '' => __('Any'),
+                                'none' => __('None'),
+                                'has' => __('Has'),
+                            ]"
+                        />
+                    </div>
+
+                    <div class="md:col-span-4 xl:col-span-1">
+                        <x-filter-dropdown
+                            id="sort"
+                            name="sort"
+                            :label="__('Sort')"
+                            :value="$currentFilters['sort']"
+                            :options="[
+                                'created_at_desc' => __('Newest'),
+                                'created_at_asc' => __('Oldest'),
+                                'username_asc' => __('Name A–Z'),
+                                'username_desc' => __('Name Z–A'),
+                                'email_asc' => __('Email A–Z'),
+                                'email_desc' => __('Email Z–A'),
+                                'last_login_at_desc' => __('Login recent'),
+                                'last_login_at_asc' => __('Login oldest'),
+                            ]"
+                        />
+                    </div>
+
+                    <div class="filter-box-actions md:col-span-12 xl:col-span-12">
                         <div class="form-actions-cluster">
-                            <button type="submit" class="btn btn-primary btn-sm flex-1 justify-center gap-2 xl:flex-none">
+                            <button type="submit" class="btn btn-primary btn-sm justify-center gap-2">
                                 <x-icon name="search" class="h-4 w-4" />
-                                {{ __('Filter') }}
+                                {{ __('Apply') }}
                             </button>
                             <a href="{{ route('accounts.index') }}" class="btn btn-secondary btn-sm justify-center gap-2">
                                 <x-icon name="reset" class="h-4 w-4" />
@@ -75,61 +116,14 @@
                     </div>
                 </div>
 
-                <div class="form-divider grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-                    <div>
-                        <x-filter-dropdown
-                            id="status"
-                            name="status"
-                            :label="__('Account Status')"
-                            :value="$currentFilters['status']"
-                            :options="[
-                                '' => __('All Statuses'),
-                                'active' => __('Active'),
-                                'suspended' => __('Suspended'),
-                                'verified' => __('Verified'),
-                                'unverified' => __('Unverified'),
-                                '2fa-enabled' => __('2FA Enabled'),
-                            ]"
-                        />
-                    </div>
-
-                    <div>
-                        <x-filter-dropdown
-                            id="privilege"
-                            name="privilege"
-                            :label="__('License Privilege')"
-                            :value="$currentFilters['privilege']"
-                            :options="['' => __('All Privileges')] + collect($privilegeOptions)
-                                ->reject(fn ($optionLabel, $optionValue) => (string) $optionValue === '')
-                                ->mapWithKeys(fn ($optionLabel, $optionValue) => [(string) $optionValue => $optionLabel])
-                                ->all()"
-                        />
-                    </div>
-
-                    <div>
-                        <x-filter-dropdown
-                            id="license_count"
-                            name="license_count"
-                            :label="__('License Count')"
-                            :value="$currentFilters['license_count']"
-                            :options="[
-                                '' => __('Any'),
-                                'none' => __('No Licenses'),
-                                'has' => __('Has Licenses'),
-                            ]"
-                        />
-                    </div>
-                </div>
-
                 @if ($hasFilters)
                     <div class="active-filters" data-active-filters>
                         <div class="active-filters__header">
                             <div class="active-filters__copy">
-                                <p class="active-filters__title">{{ __('Active Filters') }}</p>
-                                <p class="active-filters__subtitle">{{ __('Remove a single filter or clear the current query.') }}</p>
+                                <p class="active-filters__title">{{ __('Active filters') }}</p>
                             </div>
                             <a href="{{ route('accounts.index') }}" class="active-filters__clear">
-                                {{ __('Clear All') }}
+                                {{ __('Clear all') }}
                             </a>
                         </div>
 
@@ -142,7 +136,7 @@
                                         'suspended' => __('Suspended'),
                                         'verified' => __('Verified'),
                                         'unverified' => __('Unverified'),
-                                        '2fa-enabled' => __('2FA Enabled'),
+                                        '2fa-enabled' => __('2FA'),
                                         default => ucfirst($statusValue),
                                     };
                                 @endphp
@@ -164,8 +158,8 @@
                                 @php
                                     $licenseCountValue = $currentFilters['license_count'];
                                     $licenseCountLabel = match ($licenseCountValue) {
-                                        'none' => __('No Licenses'),
-                                        'has' => __('Has Licenses'),
+                                        'none' => __('None'),
+                                        'has' => __('Has'),
                                         default => ucfirst($licenseCountValue),
                                     };
                                 @endphp
@@ -183,14 +177,14 @@
                                 @php
                                     $sortValue = $currentFilters['sort'];
                                     $sortLabel = match ($sortValue) {
-                                        'created_at_desc' => __('Created (Newest First)'),
-                                        'created_at_asc' => __('Created (Oldest First)'),
-                                        'username_asc' => __('Username (A-Z)'),
-                                        'username_desc' => __('Username (Z-A)'),
-                                        'email_asc' => __('Email (A-Z)'),
-                                        'email_desc' => __('Email (Z-A)'),
-                                        'last_login_at_desc' => __('Last Login (Recent First)'),
-                                        'last_login_at_asc' => __('Last Login (Oldest First)'),
+                                        'created_at_desc' => __('Newest'),
+                                        'created_at_asc' => __('Oldest'),
+                                        'username_asc' => __('Name A–Z'),
+                                        'username_desc' => __('Name Z–A'),
+                                        'email_asc' => __('Email A–Z'),
+                                        'email_desc' => __('Email Z–A'),
+                                        'last_login_at_desc' => __('Login recent'),
+                                        'last_login_at_asc' => __('Login oldest'),
                                         default => ucfirst($sortValue),
                                     };
                                 @endphp
@@ -207,31 +201,11 @@
                 ariaLabel="{{ __('Accounts table') }}"
             >
                 <x-slot:headers>
-                    <th scope="col" class="table-header-cell">
-                        <div class="flex items-center gap-2">
-                            <span>{{ __('Account') }}</span>
-                        </div>
-                    </th>
-                    <th scope="col" class="table-header-cell">
-                        <div class="flex items-center gap-2">
-                            <span>{{ __('Access') }}</span>
-                        </div>
-                    </th>
-                    <th scope="col" class="table-header-cell">
-                        <div class="flex items-center gap-2">
-                            <span>{{ __('Usage') }}</span>
-                        </div>
-                    </th>
-                    <th scope="col" class="table-header-cell">
-                        <div class="flex items-center gap-2">
-                            <span>{{ __('Last Login') }}</span>
-                        </div>
-                    </th>
-                    <th scope="col" class="table-header-cell" style="width: 4rem;" aria-label="{{ __('Actions') }}">
-                        <div class="flex items-center justify-end gap-2">
-                            <span aria-hidden="true"></span>
-                        </div>
-                    </th>
+                    <th scope="col" class="table-header-cell">{{ __('Account') }}</th>
+                    <th scope="col" class="table-header-cell">{{ __('Access') }}</th>
+                    <th scope="col" class="table-header-cell">{{ __('Usage') }}</th>
+                    <th scope="col" class="table-header-cell">{{ __('Last login') }}</th>
+                    <th scope="col" class="table-header-cell" style="width: 4.5rem;" aria-label="{{ __('Actions') }}"></th>
                 </x-slot:headers>
 
                 @foreach ($accounts as $account)
@@ -245,7 +219,6 @@
                                 <div class="table-stack table-stack-tight min-w-0">
                                     <div class="table-title table-truncate table-truncate-md text-sm" title="{{ $account->username }}">{{ $account->username }}</div>
                                     <div class="table-meta table-truncate table-truncate-lg" title="{{ $account->email }}">{{ $account->email }}</div>
-                                    <div class="table-meta">{{ __('ID:') }} {{ $account->id }}</div>
                                 </div>
                             </div>
                         </td>
@@ -257,7 +230,7 @@
                                     <x-status-badge status="active" />
                                 @endif
 
-                                <span class="table-meta">{{ $account->email_verified_at ? __('Verified email') : __('Unverified email') }}</span>
+                                <span class="table-meta">{{ $account->email_verified_at ? __('Verified') : __('Unverified') }}</span>
 
                                 @php
                                     $privilege = $account->getPrivilegeLevel();
@@ -290,7 +263,7 @@
                                 <span class="table-meta">{{ __('Never') }}</span>
                             @endif
                         </td>
-                        <td class="table-cell table-cell-fit text-right" style="width: 4rem;">
+                        <td class="table-cell table-cell-fit text-right" style="width: 4.5rem;">
                             <div class="flex justify-end" aria-label="{{ __('Account row actions') }}">
                                 <a href="{{ route('accounts.show', $account) }}" class="table-action table-action--primary">
                                     {{ __('View') }}
@@ -306,14 +279,14 @@
                             <div class="table-empty-state">
                                 <x-icon name="users" class="table-empty-icon" />
                                 <p class="table-empty-title">{{ __('No accounts found.') }}</p>
-                                <p class="table-empty-copy">{{ __('Adjust the current filters or reset the query to widen the account directory.') }}</p>
+                                <p class="table-empty-copy">{{ __('Adjust filters or reset the query.') }}</p>
                             </div>
                         </td>
                     </tr>
                 @endif
             </x-table>
 
-            <div>
+            <div class="ops-foot">
                 <x-pagination :paginator="$accounts" />
             </div>
         </section>
