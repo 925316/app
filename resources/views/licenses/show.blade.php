@@ -1,140 +1,116 @@
 @php use App\Enums\LicensePrivilege; @endphp
 <x-app-sidebar-layout>
     <x-slot name="header">
-        {{ __('License Details') }}
+        {{ $license->key }}
     </x-slot>
 
-    <div class="mx-auto max-w-6xl space-y-6" data-page="licenses-show">
-        <div class="card-shell">
-            {{-- License Header --}}
-            <div class="app-toolbar mb-0">
-                <div>
-                    <p class="section-kicker">{{ __('License') }}</p>
-                    <h3 class="app-shell-heading text-lg font-semibold">{{ $license->key }}</h3>
-                    <div class="mt-2 flex flex-wrap items-center gap-2">
-                        <x-status-badge :status="$license->status->value" :text="$license->getStatusTextAttribute()" />
-                        @if ($license->isActive() && !$license->isExpired())
-                            <span class="app-shell-body-copy text-sm">{{ $license->daysUntilExpiry() }} {{ __('days remaining') }}</span>
-                        @endif
-                    </div>
-                </div>
-                <div class="flex gap-2">
-                    @if ($isAdmin ?? false)
-                        <x-primary-button tag="a" href="{{ route('licenses.edit', $license) }}">{{ __('Edit') }}</x-primary-button>
+    <x-slot name="subheader">
+        {{ __('License record and lifecycle') }}
+    </x-slot>
+
+    <x-slot name="actions">
+        @if ($isAdmin ?? false)
+            <a href="{{ route('licenses.edit', $license) }}" class="btn btn-primary btn-sm">{{ __('Edit') }}</a>
+        @endif
+        <a href="{{ route('licenses.index') }}" class="btn btn-secondary btn-sm">{{ __('Back to List') }}</a>
+    </x-slot>
+
+    <div class="ops-page" data-page="licenses-show">
+        <section class="ops-signals" aria-label="{{ __('License state') }}">
+            <div class="ops-signal">
+                <span class="ops-signal__label">{{ __('Status') }}</span>
+                <span class="ops-signal__value">
+                    <x-status-badge :status="$license->status->value" :text="$license->getStatusTextAttribute()" />
+                </span>
+            </div>
+            <div class="ops-signal">
+                <span class="ops-signal__label">{{ __('Privilege') }}</span>
+                <span class="ops-signal__value">{{ $license->getPrivilegeTextAttribute() }}</span>
+            </div>
+            <div class="ops-signal">
+                <span class="ops-signal__label">{{ __('Expires') }}</span>
+                <span class="ops-signal__value">
+                    {{ $license->expires_at->format('Y-m-d') }}
+                    @if ($license->isActive() && ! $license->isExpired())
+                        <span class="ops-panel__meta">{{ __('in :days days', ['days' => $license->daysUntilExpiry()]) }}</span>
+                    @elseif ($license->isExpired())
+                        <span class="ops-panel__meta">{{ __('Expired') }}</span>
                     @endif
-                    <x-secondary-button tag="a" href="{{ route('licenses.index') }}">{{ __('Back to List') }}</x-secondary-button>
-                </div>
+                </span>
             </div>
+        </section>
 
-        {{-- License Details --}}
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-            <div class="card-shell-muted">
-                <h4 class="card-info-title mb-3 font-medium">{{ __('Basic Information') }}</h4>
-                <div class="space-y-2 text-sm">
-                    <div class="flex justify-between">
-                        <span class="card-inline-copy">{{ __('License Key:') }}</span>
-                        <span class="card-label-strong font-medium">{{ $license->key }}</span>
+        <div class="ops-split">
+            <section class="ops-panel" aria-label="{{ __('Basic Information') }}">
+                <div class="ops-panel__head">
+                    <h3 class="ops-panel__title">{{ __('Basic Information') }}</h3>
+                </div>
+                <div>
+                    <div class="ops-kv">
+                        <span class="ops-kv__label">{{ __('License Key') }}</span>
+                        <span class="ops-kv__value table-code">{{ $license->key }}</span>
                     </div>
-                    <div class="flex justify-between">
-                        <span class="card-inline-copy">{{ __('Privilege:') }}</span>
-                        <span class="card-label-strong font-medium">{{ $license->getPrivilegeTextAttribute() }}</span>
+                    <div class="ops-kv">
+                        <span class="ops-kv__label">{{ __('Created At') }}</span>
+                        <span class="ops-kv__value">{{ $license->created_at->format('Y-m-d H:i:s') }}</span>
                     </div>
-                    <div class="flex justify-between">
-                        <span class="card-inline-copy">{{ __('Status:') }}</span>
-                        <span class="card-label-strong font-medium">{{ $license->getStatusTextAttribute() }}</span>
-                    </div>
-                    <div class="flex justify-between">
-                        <span class="card-inline-copy">{{ __('Created At:') }}</span>
-                        <span class="card-label-strong font-medium">{{ $license->created_at->format('Y-m-d H:i:s') }}</span>
-                    </div>
-                    <div class="flex justify-between">
-                        <span class="card-inline-copy">{{ __('Created From IP:') }}</span>
-                        <span class="card-label-strong font-medium">{{ $license->created_from_ip ?? __('N/A') }}</span>
+                    <div class="ops-kv">
+                        <span class="ops-kv__label">{{ __('Created From IP') }}</span>
+                        <span class="ops-kv__value">{{ $license->created_from_ip ?? __('N/A') }}</span>
                     </div>
                 </div>
-            </div>
+            </section>
 
-            <div class="card-shell-muted">
-                <h4 class="card-info-title mb-3 font-medium">{{ __('Assignment & Expiration') }}</h4>
-                <div class="space-y-2 text-sm">
-                    <div class="flex justify-between">
-                        <span class="card-inline-copy">{{ __('Assigned To:') }}</span>
-                        <span class="card-label-strong font-medium">
+            <section class="ops-panel" aria-label="{{ __('Assignment & Expiration') }}">
+                <div class="ops-panel__head">
+                    <h3 class="ops-panel__title">{{ __('Assignment & Expiration') }}</h3>
+                </div>
+                <div>
+                    <div class="ops-kv">
+                        <span class="ops-kv__label">{{ __('Assigned To') }}</span>
+                        <span class="ops-kv__value">
                             @if ($license->account)
-                                <a href="#" class="table-link hover:underline">
-                                    {{ $license->account->username }}
-                                </a>
+                                {{ $license->account->username }}
                             @else
                                 {{ __('Unassigned') }}
                             @endif
                         </span>
                     </div>
-                    <div class="flex justify-between">
-                        <span class="card-inline-copy">{{ __('Activated At:') }}</span>
-                        <span class="card-label-strong font-medium">{{ $license->activated_at?->format('Y-m-d H:i:s') ?? __('Not activated') }}</span>
+                    <div class="ops-kv">
+                        <span class="ops-kv__label">{{ __('Activated At') }}</span>
+                        <span class="ops-kv__value">{{ $license->activated_at?->format('Y-m-d H:i:s') ?? __('Not activated') }}</span>
                     </div>
-                    <div class="flex justify-between">
-                        <span class="card-inline-copy">{{ __('Expires At:') }}</span>
-                        <span class="card-label-strong font-medium">{{ $license->expires_at->format('Y-m-d H:i:s') }}</span>
+                    <div class="ops-kv">
+                        <span class="ops-kv__label">{{ __('Expires At') }}</span>
+                        <span class="ops-kv__value">{{ $license->expires_at->format('Y-m-d H:i:s') }}</span>
                     </div>
-                    <div class="flex justify-between">
-                        <span class="card-inline-copy">{{ __('Suspended At:') }}</span>
-                        <span class="card-label-strong font-medium">{{ $license->suspended_at?->format('Y-m-d H:i:s') ?? __('Never') }}</span>
-                    </div>
-                    <div class="flex justify-between">
-                        <span class="card-inline-copy">{{ __('Days Until Expiry:') }}</span>
-                        <span class="card-label-strong font-medium">{{ $license->daysUntilExpiry() }} {{ __('days') }}</span>
+                    <div class="ops-kv">
+                        <span class="ops-kv__label">{{ __('Suspended At') }}</span>
+                        <span class="ops-kv__value">{{ $license->suspended_at?->format('Y-m-d H:i:s') ?? __('Never') }}</span>
                     </div>
                 </div>
-            </div>
+            </section>
         </div>
 
-        {{-- Notes --}}
         @if ($license->notes)
-            <div class="card-shell-muted mb-6">
-                <p class="section-kicker mb-2">{{ __('Administrator Notes') }}</p>
-                <p class="card-inline-copy whitespace-pre-wrap text-sm">{{ $license->notes }}</p>
-            </div>
+            <section class="ops-panel" aria-label="{{ __('Administrator Notes') }}">
+                <div class="ops-panel__head">
+                    <h3 class="ops-panel__title">{{ __('Administrator Notes') }}</h3>
+                </div>
+                <p class="ops-panel__meta whitespace-pre-wrap text-sm">{{ $license->notes }}</p>
+            </section>
         @endif
 
-        {{-- Status History --}}
-        <div class="card-shell-muted mb-6">
-            <p class="section-kicker mb-3">{{ __('Status History') }}</p>
-            <div>
-                <div class="space-y-3 text-sm">
-                    <div class="flex justify-between">
-                        <span class="card-inline-copy">{{ __('Current Status:') }}</span>
-                        <span class="card-label-strong font-medium">{{ $statusHistory['current_status'] }}</span>
-                    </div>
-                    <div class="flex justify-between">
-                        <span class="card-inline-copy">{{ __('Activated At:') }}</span>
-                        <span class="card-label-strong font-medium">{{ $statusHistory['activated_at']?->format('Y-m-d H:i:s') ?? __('Not activated') }}</span>
-                    </div>
-                    <div class="flex justify-between">
-                        <span class="card-inline-copy">{{ __('Suspended At:') }}</span>
-                        <span class="card-label-strong font-medium">{{ $statusHistory['suspended_at']?->format('Y-m-d H:i:s') ?? __('Never') }}</span>
-                    </div>
-                    <div class="flex justify-between">
-                        <span class="card-inline-copy">{{ __('Expires At:') }}</span>
-                        <span class="card-label-strong font-medium">{{ $statusHistory['expires_at']?->format('Y-m-d H:i:s') }}</span>
-                    </div>
-                    <div class="flex justify-between">
-                        <span class="card-inline-copy">{{ __('Days Until Expiry:') }}</span>
-                        <span class="card-label-strong font-medium">{{ $statusHistory['days_until_expiry'] }} {{ __('days') }}</span>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        {{-- Admin Actions --}}
         @if ($isAdmin ?? false)
-            <div class="card-shell-muted mb-6">
-                <p class="section-kicker mb-3">{{ __('Admin Actions') }}</p>
+            <section class="ops-panel" aria-label="{{ __('Admin Actions') }}">
+                <div class="ops-panel__head">
+                    <h3 class="ops-panel__title">{{ __('Admin Actions') }}</h3>
+                </div>
                 <div class="flex flex-wrap gap-2">
                     @if ($license->canActivate())
                         <form action="{{ route('licenses.activate', $license) }}" method="POST">
                             @csrf
-                            <x-primary-button type="submit">{{ __('Activate') }}</x-primary-button>
+                            <button type="submit" class="btn btn-primary btn-sm">{{ __('Activate') }}</button>
                         </form>
                     @endif
 
@@ -142,50 +118,46 @@
                         <form action="{{ route('licenses.suspend', $license) }}" method="POST">
                             @csrf
                             <input type="hidden" name="suspension_reason" value="{{ __('Administrative action') }}">
-                            <x-secondary-button type="submit">{{ __('Suspend') }}</x-secondary-button>
+                            <button type="submit" class="btn btn-secondary btn-sm">{{ __('Suspend') }}</button>
                         </form>
                     @endif
 
                     @if ($license->status->canReactivate())
                         <form action="{{ route('licenses.reactivate', $license) }}" method="POST">
                             @csrf
-                            <x-primary-button type="submit">{{ __('Reactivate') }}</x-primary-button>
+                            <button type="submit" class="btn btn-primary btn-sm">{{ __('Reactivate') }}</button>
                         </form>
                     @endif
 
                     @if ($license->status->canUpgrade())
-                        <x-secondary-button onclick="showUpgradeModal()">{{ __('Upgrade') }}</x-secondary-button>
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="showUpgradeModal()">{{ __('Upgrade') }}</button>
                     @endif
 
                     @if ($license->status->canRevoke())
                         <form action="{{ route('licenses.revoke', $license) }}" method="POST">
                             @csrf
                             <input type="hidden" name="revocation_reason" value="{{ __('Administrative action') }}">
-                            <button type="submit" class="btn btn-danger btn-sm">
-                                Revoke
-                            </button>
+                            <button type="submit" class="btn btn-danger btn-sm">{{ __('Revoke') }}</button>
                         </form>
                     @endif
 
-                    <button onclick="showExtendModal()" class="btn btn-primary btn-sm">
-                        Extend Expiration
-                    </button>
+                    <button type="button" onclick="showExtendModal()" class="btn btn-primary btn-sm">{{ __('Extend Expiration') }}</button>
                 </div>
-            </div>
+            </section>
         @endif
 
-        {{-- User Actions --}}
-        @if (!($isAdmin ?? false) && $license->canActivate() && !$license->used_by)
-            <div class="card-shell-muted mb-6">
-                <p class="section-kicker mb-3">{{ __('Available Actions') }}</p>
+        @if (! ($isAdmin ?? false) && $license->canActivate() && ! $license->used_by)
+            <section class="ops-panel" aria-label="{{ __('Available Actions') }}">
+                <div class="ops-panel__head">
+                    <h3 class="ops-panel__title">{{ __('Available Actions') }}</h3>
+                </div>
                 <form action="{{ route('licenses.activate', $license) }}" method="POST">
                     @csrf
-                    <x-primary-button type="submit">{{ __('Activate This License') }}</x-primary-button>
+                    <button type="submit" class="btn btn-primary btn-sm">{{ __('Activate This License') }}</button>
                 </form>
-            </div>
+            </section>
         @endif
 
-        <!-- Upgrade Modal -->
         @if ($isAdmin ?? false)
             <x-modal name="upgrade-modal">
                 <div class="p-6">
@@ -214,7 +186,6 @@
                 </div>
             </x-modal>
 
-            <!-- Extend Modal -->
             <x-modal name="extend-modal">
                 <div class="p-6">
                     <h3 class="card-modal-title mb-4 text-lg font-medium">{{ __('Extend Expiration') }}</h3>
@@ -243,6 +214,5 @@
                 }
             </script>
         @endif
-        </div>
     </div>
 </x-app-sidebar-layout>
