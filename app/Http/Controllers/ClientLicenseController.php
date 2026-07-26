@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\ApiErrorCode;
 use App\Enums\LicenseStatus;
+use App\Exceptions\ClientApiException;
 use App\Http\Controllers\Concerns\ApiResponse;
 use App\Http\Requests\ClientActivateRequest;
 use App\Http\Requests\ClientHeartbeatRequest;
@@ -13,6 +14,7 @@ use App\Models\Account;
 use App\Models\ClientSession;
 use App\Models\EventLog;
 use App\Models\License;
+use App\Services\ClientSessionGuard;
 use App\Services\CryptoService;
 use App\Services\LicenseService;
 use App\Services\NonceGuardService;
@@ -40,6 +42,7 @@ class ClientLicenseController extends Controller
         private readonly NonceGuardService $nonceGuardService,
         private readonly CryptoService $cryptoService,
         private readonly AuthManager $authManager,
+        private readonly ClientSessionGuard $sessionGuard,
     ) {}
 
     public function login(ClientLoginRequest $request): JsonResponse
@@ -214,60 +217,8 @@ class ClientLicenseController extends Controller
             $validated = $request->validated();
             $currentTime = now();
 
-            $sessionToken = $validated['session_token'] ?? null;
-            if (! is_string($sessionToken) || $sessionToken === '') {
-                return $this->errorResponse(401, ApiErrorCode::AUTH_REQUIRED, 'Authentication required.', true);
-            }
-
-            $licenseKey = (string) $validated['license_key'];
-            if (! LicenseService::validateLicenseKeyFormat($licenseKey)) {
-                return $this->errorResponse(422, ApiErrorCode::LICENSE_INVALID, 'License key is invalid.', true);
-            }
-
-            $timestamp = (int) $validated['timestamp'];
-            if (abs($currentTime->timestamp - $timestamp) > 300) {
-                return $this->errorResponse(422, ApiErrorCode::TIMESTAMP_OUT_OF_WINDOW, 'Timestamp is out of allowed window.', true);
-            }
-
-            $nonceScope = 'license.check|'.$sessionToken;
-            $nonceAcquired = $this->nonceGuardService->acquire($nonceScope, (string) $validated['nonce']);
-            if (! $nonceAcquired) {
-                return $this->errorResponse(409, ApiErrorCode::NONCE_REPLAY, 'Nonce has already been used.', true);
-            }
-
-            $session = ClientSession::query()
-                ->with(['device', 'account'])
-                ->where('session_token', $sessionToken)
-                ->first();
-
-            if (! $session) {
-                return $this->errorResponse(401, ApiErrorCode::AUTH_REQUIRED, 'Authentication required.', true);
-            }
-
-            $license = License::query()->where('key', $licenseKey)->first();
-            if (! $license) {
-                return $this->errorResponse(422, ApiErrorCode::LICENSE_INVALID, 'License key is invalid.', true);
-            }
-
-            if (
-                $license->status !== LicenseStatus::ACTIVE
-                || $license->expires_at === null
-                || $license->expires_at->lte($currentTime)
-                || $license->used_by === null
-            ) {
-                return $this->errorResponse(403, ApiErrorCode::LICENSE_INEFFECTIVE, 'License is not effective.', true);
-            }
-
-            if ($license->used_by !== $session->account_id) {
-                return $this->errorResponse(401, ApiErrorCode::AUTH_REQUIRED, 'Authentication required.', true);
-            }
-
-            $incomingHwidHash = hash('sha256', (string) $validated['hwid']);
-            $boundDevice = $session->device;
-
-            if (! $boundDevice || ! is_string($boundDevice->hwid_hash) || ! hash_equals($boundDevice->hwid_hash, $incomingHwidHash)) {
-                return $this->errorResponse(422, ApiErrorCode::DEVICE_MISMATCH, 'Device does not match bound device.', true);
-            }
+            $session = $this->sessionGuard->authenticate($validated, 'license.check');
+            $license = $this->sessionGuard->resolveOwnedEffectiveLicense($session, (string) $validated['license_key']);
 
             $data = [
                 'status' => 'active',
@@ -285,6 +236,8 @@ class ClientLicenseController extends Controller
             $this->cleanupStaleClientSessionsIfDue($currentTime);
 
             return $this->successResponse($data, true);
+        } catch (ClientApiException $exception) {
+            return $this->errorResponse($exception->httpCode, $exception->errorCode, $exception->getMessage(), true);
         } catch (Throwable $throwable) {
             report($throwable);
 
@@ -347,45 +300,16 @@ class ClientLicenseController extends Controller
             $validated = $request->validated();
             $currentTime = now();
 
-            $sessionToken = $validated['session_token'] ?? null;
-            if (! is_string($sessionToken) || $sessionToken === '') {
-                return $this->errorResponse(401, ApiErrorCode::AUTH_REQUIRED, 'Authentication required.', true);
-            }
-
-            $timestamp = (int) $validated['timestamp'];
-            if (abs($currentTime->timestamp - $timestamp) > 300) {
-                return $this->errorResponse(422, ApiErrorCode::TIMESTAMP_OUT_OF_WINDOW, 'Timestamp is out of allowed window.', true);
-            }
-
-            $nonceScope = 'license.activate|'.$sessionToken;
-            $nonceAcquired = $this->nonceGuardService->acquire($nonceScope, (string) $validated['nonce']);
-            if (! $nonceAcquired) {
-                return $this->errorResponse(409, ApiErrorCode::NONCE_REPLAY, 'Nonce has already been used.', true);
-            }
-
-            $session = ClientSession::query()
-                ->with(['device', 'account'])
-                ->where('session_token', $sessionToken)
-                ->first();
-
-            if (! $session) {
-                return $this->errorResponse(401, ApiErrorCode::AUTH_REQUIRED, 'Authentication required.', true);
-            }
-
-            $boundDevice = $session->device;
-            $incomingHwidHash = hash('sha256', (string) $validated['hwid']);
-            if (! $boundDevice || ! is_string($boundDevice->hwid_hash) || ! hash_equals($boundDevice->hwid_hash, $incomingHwidHash)) {
-                return $this->errorResponse(422, ApiErrorCode::DEVICE_MISMATCH, 'Device does not match bound device.', true);
-            }
+            $session = $this->sessionGuard->authenticate($validated, 'license.activate');
 
             $license = License::query()->where('key', (string) $validated['license_key'])->first();
             if (! $license) {
-                return $this->errorResponse(422, ApiErrorCode::LICENSE_INVALID, 'License key is invalid.', true);
+                throw ClientApiException::licenseInvalid();
             }
 
             $account = $session->account;
             if (! $account instanceof Account) {
-                return $this->errorResponse(401, ApiErrorCode::AUTH_REQUIRED, 'Authentication required.', true);
+                throw ClientApiException::authRequired();
             }
 
             // API policy: activation only, never upgrade. Reject outright if the
@@ -398,7 +322,7 @@ class ClientLicenseController extends Controller
                 ->first();
 
             if ($activeLicense && $activeLicense->id !== $license->id) {
-                return $this->errorResponse(403, ApiErrorCode::LICENSE_INEFFECTIVE, 'License is not effective.', true);
+                throw ClientApiException::licenseIneffective();
             }
 
             try {
@@ -406,7 +330,7 @@ class ClientLicenseController extends Controller
                 // enforced inside LicenseService::activateLicense.
                 LicenseService::activateLicense($license, $account, $request->ip());
             } catch (ValidationException) {
-                return $this->errorResponse(403, ApiErrorCode::LICENSE_INEFFECTIVE, 'License is not effective.', true);
+                throw ClientApiException::licenseIneffective();
             }
 
             $freshLicense = $license->fresh();
@@ -423,6 +347,8 @@ class ClientLicenseController extends Controller
             ];
 
             return $this->successResponse($data, true);
+        } catch (ClientApiException $exception) {
+            return $this->errorResponse($exception->httpCode, $exception->errorCode, $exception->getMessage(), true);
         } catch (Throwable $throwable) {
             report($throwable);
 
@@ -436,62 +362,8 @@ class ClientLicenseController extends Controller
             $validated = $request->validated();
             $currentTime = now();
 
-            $sessionTokenValue = $validated['session_token'] ?? null;
-            if (! is_string($sessionTokenValue) || $sessionTokenValue === '') {
-                return $this->errorResponse(401, ApiErrorCode::AUTH_REQUIRED, 'Authentication required.', true);
-            }
-
-            $sessionToken = $sessionTokenValue;
-
-            $timestamp = (int) $validated['timestamp'];
-            if (abs($currentTime->timestamp - $timestamp) > 300) {
-                return $this->errorResponse(422, ApiErrorCode::TIMESTAMP_OUT_OF_WINDOW, 'Timestamp is out of allowed window.', true);
-            }
-
-            $nonceScope = 'license.unbind|'.$sessionToken;
-            $nonceAcquired = $this->nonceGuardService->acquire($nonceScope, (string) $validated['nonce']);
-            if (! $nonceAcquired) {
-                return $this->errorResponse(409, ApiErrorCode::NONCE_REPLAY, 'Nonce has already been used.', true);
-            }
-
-            $session = ClientSession::query()
-                ->with(['device', 'account'])
-                ->where('session_token', $sessionToken)
-                ->first();
-
-            if (! $session) {
-                return $this->errorResponse(401, ApiErrorCode::AUTH_REQUIRED, 'Authentication required.', true);
-            }
-
-            $licenseKey = (string) $validated['license_key'];
-            if (! LicenseService::validateLicenseKeyFormat($licenseKey)) {
-                return $this->errorResponse(422, ApiErrorCode::LICENSE_INVALID, 'License key is invalid.', true);
-            }
-
-            $license = License::query()->where('key', $licenseKey)->first();
-            if (! $license) {
-                return $this->errorResponse(422, ApiErrorCode::LICENSE_INVALID, 'License key is invalid.', true);
-            }
-
-            if (
-                $license->status !== LicenseStatus::ACTIVE
-                || $license->expires_at === null
-                || $license->expires_at->lte($currentTime)
-                || $license->used_by === null
-            ) {
-                return $this->errorResponse(403, ApiErrorCode::LICENSE_INEFFECTIVE, 'License is not effective.', true);
-            }
-
-            if ($license->used_by !== $session->account_id) {
-                return $this->errorResponse(401, ApiErrorCode::AUTH_REQUIRED, 'Authentication required.', true);
-            }
-
-            $incomingHwidHash = hash('sha256', (string) $validated['hwid']);
-            $boundDevice = $session->device;
-
-            if (! $boundDevice || ! is_string($boundDevice->hwid_hash) || ! hash_equals($boundDevice->hwid_hash, $incomingHwidHash)) {
-                return $this->errorResponse(422, ApiErrorCode::DEVICE_MISMATCH, 'Device does not match bound device.', true);
-            }
+            $session = $this->sessionGuard->authenticate($validated, 'license.unbind');
+            $license = $this->sessionGuard->resolveOwnedEffectiveLicense($session, (string) $validated['license_key']);
 
             $unboundDevice = DB::transaction(function () use ($session, $license, $request, $currentTime) {
                 $lockedDevice = $session->device()
@@ -541,6 +413,8 @@ class ClientLicenseController extends Controller
             ];
 
             return $this->successResponse($data, true);
+        } catch (ClientApiException $exception) {
+            return $this->errorResponse($exception->httpCode, $exception->errorCode, $exception->getMessage(), true);
         } catch (Throwable $throwable) {
             report($throwable);
 
