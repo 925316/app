@@ -255,58 +255,6 @@ class LicenseController extends Controller
                 ]);
             }
 
-            // Check if license can be activated
-            if ($license->isExpired()) {
-                throw \Illuminate\Validation\ValidationException::withMessages([
-                    'license_key' => 'License has expired.',
-                ]);
-            }
-
-            if (! $license->canActivate()) {
-                $reason = 'License cannot be activated.';
-                if ($license->status->value === LicenseStatus::REVOKED->value) {
-                    $reason = 'License has been revoked.';
-                } elseif ($license->status->value === LicenseStatus::SUSPENDED->value) {
-                    $reason = 'License has been suspended.';
-                } elseif ($license->status->value === LicenseStatus::ACTIVE->value) {
-                    $reason = 'License is already active and in use by another account.';
-                } elseif ($license->status->value === LicenseStatus::UPGRADED->value) {
-                    $reason = 'License has been upgraded and cannot be reactivated.';
-                }
-
-                throw \Illuminate\Validation\ValidationException::withMessages([
-                    'license_key' => $reason,
-                ]);
-            }
-
-            // Check license upgrade/activation rules
-            $currentPrivilege = $user->getPrivilegeLevel();
-
-            if ($currentPrivilege > 0 && $license->privilege->value <= $currentPrivilege) {
-                // User has equal or higher privilege - prevent activation
-                $currentLevelName = LicensePrivilege::tryFrom($currentPrivilege)?->getLabel() ?? 'unknown';
-                $newLevelName = $license->privilege?->getLabel() ?? 'unknown';
-
-                $errorMessage = $license->privilege->value == $currentPrivilege
-                    ? "You already have an active {$currentLevelName} license. You cannot activate another license of the same level."
-                    : "You already have an active {$currentLevelName} license. You cannot downgrade to {$newLevelName}.";
-
-                throw \Illuminate\Validation\ValidationException::withMessages([
-                    'license_key' => $errorMessage,
-                ]);
-            }
-
-            // Check if license can be activated based on privilege level
-            if (! $license->canActivateByPrivilege()) {
-                throw \Illuminate\Validation\ValidationException::withMessages([
-                    'license_key' => 'License upgrade cannot be activated alone. It must be used to upgrade a standard license.',
-                ]);
-            }
-
-            // Allow activation if:
-            // 1. User has no active license (currentPrivilege = 0), OR
-            // 2. New license has higher privilege than current license
-
             LicenseService::activateLicense($license, $user, $request->ip());
 
             // Log the event
@@ -315,7 +263,14 @@ class LicenseController extends Controller
             return redirect()->route('licenses.show', $license)
                 ->with('success', 'License activated successfully!');
         } catch (\Illuminate\Validation\ValidationException $e) {
-            return back()->withErrors($e->errors())->withInput();
+            // Remap generic 'license' errors onto the form's license_key field
+            $errors = $e->errors();
+            if (isset($errors['license'])) {
+                $errors['license_key'] = $errors['license'];
+                unset($errors['license']);
+            }
+
+            return back()->withErrors($errors)->withInput();
         }
     }
 
@@ -330,28 +285,6 @@ class LicenseController extends Controller
         }
 
         try {
-            // Apply the same privilege-level rules as activateByKey
-            $currentPrivilege = $user->getPrivilegeLevel();
-
-            if ($currentPrivilege > 0 && $license->privilege->value <= $currentPrivilege) {
-                $currentLevelName = LicensePrivilege::tryFrom($currentPrivilege)?->getLabel() ?? 'unknown';
-                $newLevelName = $license->privilege?->getLabel() ?? 'unknown';
-
-                $errorMessage = $license->privilege->value == $currentPrivilege
-                    ? "You already have an active {$currentLevelName} license. You cannot activate another license of the same level."
-                    : "You already have an active {$currentLevelName} license. You cannot downgrade to {$newLevelName}.";
-
-                throw \Illuminate\Validation\ValidationException::withMessages([
-                    'license' => $errorMessage,
-                ]);
-            }
-
-            if (! $license->canActivateByPrivilege()) {
-                throw \Illuminate\Validation\ValidationException::withMessages([
-                    'license' => 'License upgrade cannot be activated alone. It must be used to upgrade a standard license.',
-                ]);
-            }
-
             LicenseService::activateLicense($license, $user, $request->ip());
 
             // Log the event

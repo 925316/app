@@ -7,8 +7,7 @@ use App\Models\License;
 it('can activate license by key', function () {
     $account = Account::factory()->create();
 
-    $license = License::factory()->create([
-        'status' => LicenseStatus::UNUSED->value,
+    $license = License::factory()->unused()->create([
         'privilege' => 1,
         'expires_at' => now()->addYear(),
     ]);
@@ -53,8 +52,7 @@ it('activate by key rejects non string license key payload', function () {
 it('normalizes lowercase and spaced license key before activation', function () {
     $account = Account::factory()->create();
 
-    $license = License::factory()->create([
-        'status' => LicenseStatus::UNUSED->value,
+    $license = License::factory()->unused()->create([
         'privilege' => 1,
         'expires_at' => now()->addYear(),
     ]);
@@ -114,8 +112,7 @@ it('cannot activate revoked, suspended, or upgraded license by key with explicit
 it('cannot activate expired license', function () {
     $account = Account::factory()->create();
 
-    $license = License::factory()->create([
-        'status' => LicenseStatus::UNUSED->value,
+    $license = License::factory()->unused()->create([
         'expires_at' => now()->subDay(),
     ]);
 
@@ -162,8 +159,7 @@ it('cannot activate license of same privilege level', function () {
         'expires_at' => now()->addYear(),
     ]);
 
-    $license = License::factory()->create([
-        'status' => LicenseStatus::UNUSED->value,
+    $license = License::factory()->unused()->create([
         'privilege' => 1,
         'expires_at' => now()->addYear(),
     ]);
@@ -187,8 +183,7 @@ it('cannot downgrade to lower privilege license', function () {
         'expires_at' => now()->addYear(),
     ]);
 
-    $license = License::factory()->create([
-        'status' => LicenseStatus::UNUSED->value,
+    $license = License::factory()->unused()->create([
         'privilege' => 1,
         'expires_at' => now()->addYear(),
     ]);
@@ -212,8 +207,7 @@ it('can upgrade to higher privilege license', function () {
         'expires_at' => now()->addYear(),
     ]);
 
-    $license = License::factory()->create([
-        'status' => LicenseStatus::UNUSED->value,
+    $license = License::factory()->unused()->create([
         'privilege' => 3,
         'expires_at' => now()->addYear(),
     ]);

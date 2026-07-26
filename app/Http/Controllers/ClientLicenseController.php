@@ -383,19 +383,14 @@ class ClientLicenseController extends Controller
                 return $this->errorResponse(422, ApiErrorCode::LICENSE_INVALID, 'License key is invalid.', true);
             }
 
-            if ($license->isExpired()) {
-                return $this->errorResponse(403, ApiErrorCode::LICENSE_INEFFECTIVE, 'License is not effective.', true);
-            }
-
-            if (! $license->canActivate()) {
-                return $this->errorResponse(403, ApiErrorCode::LICENSE_INEFFECTIVE, 'License is not effective.', true);
-            }
-
             $account = $session->account;
             if (! $account instanceof Account) {
                 return $this->errorResponse(401, ApiErrorCode::AUTH_REQUIRED, 'Authentication required.', true);
             }
 
+            // API policy: activation only, never upgrade. Reject outright if the
+            // account already holds any other active license. Upgrades must be
+            // performed through the web interface.
             $activeLicense = License::query()
                 ->where('used_by', $account->id)
                 ->where('status', LicenseStatus::ACTIVE->value)
@@ -406,11 +401,9 @@ class ClientLicenseController extends Controller
                 return $this->errorResponse(403, ApiErrorCode::LICENSE_INEFFECTIVE, 'License is not effective.', true);
             }
 
-            if (! $license->canActivateByPrivilege()) {
-                return $this->errorResponse(403, ApiErrorCode::LICENSE_INEFFECTIVE, 'License is not effective.', true);
-            }
-
             try {
+                // All shared activation rules (status, expiry, privilege) are
+                // enforced inside LicenseService::activateLicense.
                 LicenseService::activateLicense($license, $account, $request->ip());
             } catch (ValidationException) {
                 return $this->errorResponse(403, ApiErrorCode::LICENSE_INEFFECTIVE, 'License is not effective.', true);

@@ -77,32 +77,16 @@ class LicenseService
     }
 
     /**
-     * Activate a license for an account
-     * Note: Privilege level checks should be done by the controller, not here
+     * Activate a license for an account.
+     *
+     * This is the single source of truth for activation rules (web and API).
+     * If the account holds a lower-privilege active license, it is marked as
+     * UPGRADED in the same transaction so the account never ends up with two
+     * active licenses.
      */
     public static function activateLicense(License $license, Account $account, ?string $ipAddress = null): bool
     {
-        if ($license->isExpired()) {
-            throw ValidationException::withMessages([
-                'license' => 'License has expired.',
-            ]);
-        }
-
-        if (! $license->canActivate()) {
-            throw ValidationException::withMessages([
-                'license' => 'License cannot be activated. Current status: '.$license->status->getLabel(),
-            ]);
-        }
-
-        // Check if the license can be activated based on privilege level
-        if (! $license->canActivateByPrivilege()) {
-            throw ValidationException::withMessages([
-                'license' => 'License upgrade cannot be activated alone. It must be used to upgrade a standard license.',
-            ]);
-        }
-
-        // Note: We no longer check for existing active licenses here
-        // The controller should handle privilege level upgrade/downgrade logic
+        self::assertLicenseIsActivatable($license, $account);
 
         return DB::transaction(function () use ($license, $account, $ipAddress) {
             // Re-fetch with a pessimistic lock to prevent concurrent activations
@@ -114,6 +98,17 @@ class LicenseService
                 ]);
             }
 
+            // Upgrade path: retire the account's current active licenses so the
+            // account never holds two ACTIVE licenses at once.
+            License::lockForUpdate()
+                ->where('used_by', $account->id)
+                ->where('status', LicenseStatus::ACTIVE->value)
+                ->get()
+                ->each(function (License $current) {
+                    $current->status = LicenseStatus::UPGRADED;
+                    $current->save();
+                });
+
             $result = $locked->activate($account->id, $ipAddress);
 
             // Sync the caller's instance so it reflects the saved state
@@ -122,6 +117,67 @@ class LicenseService
 
             return $result;
         });
+    }
+
+    /**
+     * Validate every activation rule outside the transaction.
+     *
+     * @throws ValidationException
+     */
+    private static function assertLicenseIsActivatable(License $license, Account $account): void
+    {
+        if ($license->isExpired()) {
+            throw ValidationException::withMessages([
+                'license' => 'License has expired.',
+            ]);
+        }
+
+        if (! $license->canActivate()) {
+            throw ValidationException::withMessages([
+                'license' => self::activationBlockedReason($license),
+            ]);
+        }
+
+        if (! $license->canActivateByPrivilege()) {
+            throw ValidationException::withMessages([
+                'license' => 'License upgrade cannot be activated alone. It must be used to upgrade a standard license.',
+            ]);
+        }
+
+        if ($license->used_by !== null && $license->used_by !== $account->id) {
+            throw ValidationException::withMessages([
+                'license' => 'License is assigned to another account.',
+            ]);
+        }
+
+        $currentPrivilege = $account->getPrivilegeLevel();
+
+        if ($currentPrivilege > 0 && $license->privilege->value <= $currentPrivilege) {
+            $currentLevelName = LicensePrivilege::tryFrom($currentPrivilege)?->getLabel() ?? 'unknown';
+            $newLevelName = $license->privilege?->getLabel() ?? 'unknown';
+
+            $message = $license->privilege->value === $currentPrivilege
+                ? "You already have an active {$currentLevelName} license. You cannot activate another license of the same level."
+                : "You already have an active {$currentLevelName} license. You cannot downgrade to {$newLevelName}.";
+
+            throw ValidationException::withMessages([
+                'license' => $message,
+            ]);
+        }
+    }
+
+    /**
+     * Human-readable reason why a non-UNUSED license cannot be activated.
+     */
+    private static function activationBlockedReason(License $license): string
+    {
+        return match ($license->status) {
+            LicenseStatus::REVOKED => 'License has been revoked.',
+            LicenseStatus::SUSPENDED => 'License has been suspended.',
+            LicenseStatus::ACTIVE => 'License is already active and in use by another account.',
+            LicenseStatus::UPGRADED => 'License has been upgraded and cannot be reactivated.',
+            default => 'License cannot be activated. Current status: '.$license->status->getLabel(),
+        };
     }
 
     /**
