@@ -11,6 +11,8 @@ use Illuminate\Support\Facades\Auth;
 
 class PackageController extends Controller
 {
+    public function __construct(private readonly PackageService $packageService) {}
+
     /**
      * Display a listing of package releases.
      */
@@ -26,13 +28,13 @@ class PackageController extends Controller
             abort(403, 'You need a valid license to access packages.');
         }
 
-        $releases = PackageService::getPaginatedReleases(
+        $releases = $this->packageService->getPaginatedReleases(
             $request->filled('channel') ? (string) $request->channel : null,
             15,
             $request->integer('page', 1)
         );
 
-        $stats = PackageService::getPackageStatistics();
+        $stats = $this->packageService->getPackageStatistics();
 
         return view('packages.index', [
             'releases' => $releases,
@@ -57,7 +59,7 @@ class PackageController extends Controller
     {
         $validated = $request->validated();
 
-        $release = PackageService::uploadPackage(
+        $release = $this->packageService->uploadPackage(
             $validated['version'],
             $validated['release_channel'],
             $validated['download_url'],
@@ -137,13 +139,13 @@ class PackageController extends Controller
 
         $isAdmin = $user->isAdmin();
 
-        $releases = PackageService::getPaginatedReleases(
+        $releases = $this->packageService->getPaginatedReleases(
             request()->filled('channel') ? (string) request()->channel : null,
             20,
             request()->integer('page', 1)
         );
 
-        $stats = PackageService::getPackageStatistics();
+        $stats = $this->packageService->getPackageStatistics();
 
         return view('packages.manage', [
             'releases' => $releases,
@@ -188,7 +190,7 @@ class PackageController extends Controller
             'changelog' => 'required|string|max:65535',
         ]);
 
-        PackageService::updateChangelog($release, $request->changelog);
+        $this->packageService->updateChangelog($release, $request->changelog);
 
         return back()->with('success', 'Changelog updated successfully!');
     }

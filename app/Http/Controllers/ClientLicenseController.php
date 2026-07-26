@@ -43,6 +43,8 @@ class ClientLicenseController extends Controller
         private readonly CryptoService $cryptoService,
         private readonly AuthManager $authManager,
         private readonly ClientSessionGuard $sessionGuard,
+        private readonly LicenseService $licenseService,
+        private readonly PackageService $packageService,
     ) {}
 
     public function login(ClientLoginRequest $request): JsonResponse
@@ -275,13 +277,13 @@ class ClientLicenseController extends Controller
 
     private function resolveLatestStableVersion(?string $fallbackVersion = null): string
     {
-        $latestStableRelease = PackageService::getLatestRelease('stable');
+        $latestStableRelease = $this->packageService->getLatestRelease('stable');
 
         if ($latestStableRelease && is_string($latestStableRelease->version) && $latestStableRelease->version !== '') {
             return $latestStableRelease->version;
         }
 
-        $latestAnyRelease = PackageService::getLatestRelease();
+        $latestAnyRelease = $this->packageService->getLatestRelease();
 
         if ($latestAnyRelease && is_string($latestAnyRelease->version) && $latestAnyRelease->version !== '') {
             return $latestAnyRelease->version;
@@ -328,7 +330,7 @@ class ClientLicenseController extends Controller
             try {
                 // All shared activation rules (status, expiry, privilege) are
                 // enforced inside LicenseService::activateLicense.
-                LicenseService::activateLicense($license, $account, $request->ip());
+                $this->licenseService->activateLicense($license, $account, $request->ip());
             } catch (ValidationException) {
                 throw ClientApiException::licenseIneffective();
             }

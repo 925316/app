@@ -52,12 +52,12 @@ class ClientSessionFactory extends Factory
 
     private function resolveDefaultClientVersion(): string
     {
-        $latestStable = PackageService::getLatestRelease('stable');
+        $latestStable = app(PackageService::class)->getLatestRelease('stable');
         if ($latestStable && is_string($latestStable->version) && $latestStable->version !== '') {
             return $latestStable->version;
         }
 
-        $latestAny = PackageService::getLatestRelease();
+        $latestAny = app(PackageService::class)->getLatestRelease();
         if ($latestAny && is_string($latestAny->version) && $latestAny->version !== '') {
             return $latestAny->version;
         }

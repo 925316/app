@@ -15,7 +15,10 @@ class ClientPackageController extends Controller
 {
     use ApiResponse;
 
-    public function __construct(private readonly CryptoService $cryptoService) {}
+    public function __construct(
+        private readonly CryptoService $cryptoService,
+        private readonly PackageService $packageService,
+    ) {}
 
     public function check(ClientUpdateCheckRequest $request): JsonResponse
     {
@@ -54,7 +57,7 @@ class ClientPackageController extends Controller
                 return $this->errorResponse(403, ApiErrorCode::LICENSE_INEFFECTIVE, 'License is not effective.', true);
             }
 
-            $latestRelease = PackageService::getLatestRelease($releaseChannel);
+            $latestRelease = $this->packageService->getLatestRelease($releaseChannel);
 
             if (! $latestRelease) {
                 return $this->errorResponse(404, ApiErrorCode::PACKAGE_NOT_FOUND, 'No package release found for this channel.', true);

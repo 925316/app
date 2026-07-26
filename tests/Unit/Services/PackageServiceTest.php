@@ -39,7 +39,7 @@ it('safe public https url helper rejects unsafe urls', function () {
 });
 
 it('can upload package', function () {
-    $package = PackageService::uploadPackage(
+    $package = app(PackageService::class)->uploadPackage(
         '26.3.12',
         'stable',
         'https://example.com/download/package-26.3.12.zip',
@@ -55,7 +55,7 @@ it('can upload package', function () {
 });
 
 it('throws validation error for invalid version format', function () {
-    expect(fn () => PackageService::uploadPackage(
+    expect(fn () => app(PackageService::class)->uploadPackage(
         'invalid-version',
         'stable',
         'https://example.com/download/package.zip'
@@ -63,9 +63,9 @@ it('throws validation error for invalid version format', function () {
 });
 
 it('throws validation error for duplicate version', function () {
-    PackageService::uploadPackage('26.3.12', 'stable', 'https://example.com/package.zip');
+    app(PackageService::class)->uploadPackage('26.3.12', 'stable', 'https://example.com/package.zip');
 
-    expect(fn () => PackageService::uploadPackage(
+    expect(fn () => app(PackageService::class)->uploadPackage(
         '26.3.12',
         'stable',
         'https://example.com/package2.zip'
@@ -73,7 +73,7 @@ it('throws validation error for duplicate version', function () {
 });
 
 it('throws validation error for invalid download URL', function () {
-    expect(fn () => PackageService::uploadPackage(
+    expect(fn () => app(PackageService::class)->uploadPackage(
         '26.3.12',
         'stable',
         'invalid-url'
@@ -81,7 +81,7 @@ it('throws validation error for invalid download URL', function () {
 });
 
 it('throws validation error for private network download URL', function () {
-    expect(fn () => PackageService::uploadPackage(
+    expect(fn () => app(PackageService::class)->uploadPackage(
         '26.3.13',
         'stable',
         'https://10.0.0.1/private.zip'
@@ -89,7 +89,7 @@ it('throws validation error for private network download URL', function () {
 });
 
 it('throws validation error for unsafe virus detection URL', function () {
-    expect(fn () => PackageService::uploadPackage(
+    expect(fn () => app(PackageService::class)->uploadPackage(
         '26.3.14',
         'stable',
         'https://example.com/download.zip',
@@ -99,30 +99,30 @@ it('throws validation error for unsafe virus detection URL', function () {
 });
 
 it('can get latest release', function () {
-    PackageService::uploadPackage('26.3.11', 'stable', 'https://example.com/package-26.3.11.zip');
-    PackageService::uploadPackage('26.3.12', 'stable', 'https://example.com/package-26.3.12.zip');
-    PackageService::uploadPackage('26.3.12-beta', 'dev', 'https://example.com/package-26.3.12-beta.zip');
+    app(PackageService::class)->uploadPackage('26.3.11', 'stable', 'https://example.com/package-26.3.11.zip');
+    app(PackageService::class)->uploadPackage('26.3.12', 'stable', 'https://example.com/package-26.3.12.zip');
+    app(PackageService::class)->uploadPackage('26.3.12-beta', 'dev', 'https://example.com/package-26.3.12-beta.zip');
 
-    $latestStable = PackageService::getLatestRelease('stable');
-    $latestDev = PackageService::getLatestRelease('dev');
+    $latestStable = app(PackageService::class)->getLatestRelease('stable');
+    $latestDev = app(PackageService::class)->getLatestRelease('dev');
 
     expect($latestStable->version)->toBe('26.3.12');
     expect($latestDev->version)->toBe('26.3.12-beta');
 });
 
 it('returns null when no release found', function () {
-    $release = PackageService::getLatestRelease('nonexistent');
+    $release = app(PackageService::class)->getLatestRelease('nonexistent');
 
     expect($release)->toBeNull();
 });
 
 it('can get all releases', function () {
-    PackageService::uploadPackage('26.3.10', 'stable', 'https://example.com/package-26.3.10.zip');
-    PackageService::uploadPackage('26.3.11', 'stable', 'https://example.com/package-26.3.11.zip');
-    PackageService::uploadPackage('26.3.11-beta', 'dev', 'https://example.com/package-26.3.11-beta.zip');
+    app(PackageService::class)->uploadPackage('26.3.10', 'stable', 'https://example.com/package-26.3.10.zip');
+    app(PackageService::class)->uploadPackage('26.3.11', 'stable', 'https://example.com/package-26.3.11.zip');
+    app(PackageService::class)->uploadPackage('26.3.11-beta', 'dev', 'https://example.com/package-26.3.11-beta.zip');
 
-    $allReleases = PackageService::getAllReleases();
-    $stableReleases = PackageService::getAllReleases('stable');
+    $allReleases = app(PackageService::class)->getAllReleases();
+    $stableReleases = app(PackageService::class)->getAllReleases('stable');
 
     expect($allReleases)->toHaveCount(3);
     expect($stableReleases)->toHaveCount(2);
@@ -134,42 +134,42 @@ it('can get all releases', function () {
 });
 
 it('can get release by version', function () {
-    PackageService::uploadPackage('26.3.12', 'stable', 'https://example.com/package.zip');
+    app(PackageService::class)->uploadPackage('26.3.12', 'stable', 'https://example.com/package.zip');
 
-    $release = PackageService::getReleaseByVersion('26.3.12');
+    $release = app(PackageService::class)->getReleaseByVersion('26.3.12');
 
     expect($release)->not->toBeNull();
     expect($release->version)->toBe('26.3.12');
 });
 
 it('returns null for non-existent version', function () {
-    $release = PackageService::getReleaseByVersion('99.99.99');
+    $release = app(PackageService::class)->getReleaseByVersion('99.99.99');
 
     expect($release)->toBeNull();
 });
 
 it('can delete release', function () {
-    $package = PackageService::uploadPackage('26.3.12', 'stable', 'https://example.com/package.zip');
+    $package = app(PackageService::class)->uploadPackage('26.3.12', 'stable', 'https://example.com/package.zip');
 
-    $result = PackageService::deleteRelease($package);
+    $result = app(PackageService::class)->deleteRelease($package);
 
     expect($result)->toBeTrue();
     expect(PackageRelease::find($package->id))->toBeNull();
 });
 
 it('can update changelog', function () {
-    $package = PackageService::uploadPackage('26.3.12', 'stable', 'https://example.com/package.zip');
+    $package = app(PackageService::class)->uploadPackage('26.3.12', 'stable', 'https://example.com/package.zip');
 
-    $result = PackageService::updateChangelog($package, 'Updated changelog');
+    $result = app(PackageService::class)->updateChangelog($package, 'Updated changelog');
 
     expect($result)->toBeTrue();
     expect($package->fresh()->changelog)->toBe('Updated changelog');
 });
 
 it('can get download URL', function () {
-    $package = PackageService::uploadPackage('26.3.12', 'stable', 'https://example.com/package.zip');
+    $package = app(PackageService::class)->uploadPackage('26.3.12', 'stable', 'https://example.com/package.zip');
 
-    $url = PackageService::getDownloadUrl($package);
+    $url = app(PackageService::class)->getDownloadUrl($package);
 
     expect($url)->toBe('https://example.com/package.zip');
 });
@@ -182,11 +182,11 @@ it('can format file size', function () {
 });
 
 it('can get package statistics', function () {
-    PackageService::uploadPackage('26.3.10', 'stable', 'https://example.com/package-26.3.10.zip');
-    PackageService::uploadPackage('26.3.11', 'stable', 'https://example.com/package-26.3.11.zip');
-    PackageService::uploadPackage('26.3.11-beta', 'dev', 'https://example.com/package-26.3.11-beta.zip');
+    app(PackageService::class)->uploadPackage('26.3.10', 'stable', 'https://example.com/package-26.3.10.zip');
+    app(PackageService::class)->uploadPackage('26.3.11', 'stable', 'https://example.com/package-26.3.11.zip');
+    app(PackageService::class)->uploadPackage('26.3.11-beta', 'dev', 'https://example.com/package-26.3.11-beta.zip');
 
-    $stats = PackageService::getPackageStatistics();
+    $stats = app(PackageService::class)->getPackageStatistics();
 
     expect($stats['total_releases'])->toBe(3);
     expect($stats['stable_releases'])->toBe(2);
@@ -202,12 +202,12 @@ it('compares timeline versions with beta precedence', function () {
 });
 
 it('sorts releases by numeric version magnitude instead of string order', function () {
-    PackageService::uploadPackage('26.10.2', 'stable', 'https://example.com/package-26.10.2.zip');
-    PackageService::uploadPackage('26.9.20', 'stable', 'https://example.com/package-26.9.20.zip');
-    PackageService::uploadPackage('26.10.12', 'stable', 'https://example.com/package-26.10.12.zip');
-    PackageService::uploadPackage('26.10.12-beta', 'stable', 'https://example.com/package-26.10.12-beta.zip');
+    app(PackageService::class)->uploadPackage('26.10.2', 'stable', 'https://example.com/package-26.10.2.zip');
+    app(PackageService::class)->uploadPackage('26.9.20', 'stable', 'https://example.com/package-26.9.20.zip');
+    app(PackageService::class)->uploadPackage('26.10.12', 'stable', 'https://example.com/package-26.10.12.zip');
+    app(PackageService::class)->uploadPackage('26.10.12-beta', 'stable', 'https://example.com/package-26.10.12-beta.zip');
 
-    $sorted = PackageService::getAllReleases('stable')->pluck('version')->values()->all();
+    $sorted = app(PackageService::class)->getAllReleases('stable')->pluck('version')->values()->all();
 
     expect($sorted)->toBe([
         '26.10.12',
@@ -218,12 +218,12 @@ it('sorts releases by numeric version magnitude instead of string order', functi
 });
 
 it('paginates releases using numeric version ordering', function () {
-    PackageService::uploadPackage('26.10.2', 'stable', 'https://example.com/package-26.10.2.zip');
-    PackageService::uploadPackage('26.10.1', 'stable', 'https://example.com/package-26.10.1.zip');
-    PackageService::uploadPackage('26.9.99', 'stable', 'https://example.com/package-26.9.99.zip');
+    app(PackageService::class)->uploadPackage('26.10.2', 'stable', 'https://example.com/package-26.10.2.zip');
+    app(PackageService::class)->uploadPackage('26.10.1', 'stable', 'https://example.com/package-26.10.1.zip');
+    app(PackageService::class)->uploadPackage('26.9.99', 'stable', 'https://example.com/package-26.9.99.zip');
 
-    $pageOne = PackageService::getPaginatedReleases('stable', 2, 1);
-    $pageTwo = PackageService::getPaginatedReleases('stable', 2, 2);
+    $pageOne = app(PackageService::class)->getPaginatedReleases('stable', 2, 1);
+    $pageTwo = app(PackageService::class)->getPaginatedReleases('stable', 2, 2);
 
     expect($pageOne->items()[0]->version)->toBe('26.10.2')
         ->and($pageOne->items()[1]->version)->toBe('26.10.1')

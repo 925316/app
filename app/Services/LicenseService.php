@@ -59,7 +59,7 @@ class LicenseService
     /**
      * Create a new license
      */
-    public static function createLicense(
+    public function createLicense(
         int $privilege = LicensePrivilege::DEFAULT->value,
         ?int $accountId = null,
         ?string $key = null,
@@ -84,9 +84,9 @@ class LicenseService
      * UPGRADED in the same transaction so the account never ends up with two
      * active licenses.
      */
-    public static function activateLicense(License $license, Account $account, ?string $ipAddress = null): bool
+    public function activateLicense(License $license, Account $account, ?string $ipAddress = null): bool
     {
-        self::assertLicenseIsActivatable($license, $account);
+        $this->assertLicenseIsActivatable($license, $account);
 
         $result = DB::transaction(function () use ($license, $account, $ipAddress) {
             // Re-fetch with a pessimistic lock to prevent concurrent activations
@@ -134,7 +134,7 @@ class LicenseService
      *
      * @throws ValidationException
      */
-    private static function assertLicenseIsActivatable(License $license, Account $account): void
+    private function assertLicenseIsActivatable(License $license, Account $account): void
     {
         if ($license->isExpired()) {
             throw ValidationException::withMessages([
@@ -144,7 +144,7 @@ class LicenseService
 
         if (! $license->canActivate()) {
             throw ValidationException::withMessages([
-                'license' => self::activationBlockedReason($license),
+                'license' => $this->activationBlockedReason($license),
             ]);
         }
 
@@ -179,7 +179,7 @@ class LicenseService
     /**
      * Human-readable reason why a non-UNUSED license cannot be activated.
      */
-    private static function activationBlockedReason(License $license): string
+    private function activationBlockedReason(License $license): string
     {
         return match ($license->status) {
             LicenseStatus::REVOKED => 'License has been revoked.',
@@ -193,7 +193,7 @@ class LicenseService
     /**
      * Suspend a license
      */
-    public static function suspendLicense(License $license, ?string $notes = null): bool
+    public function suspendLicense(License $license, ?string $notes = null): bool
     {
         if (! $license->status->canSuspend()) {
             throw ValidationException::withMessages([
@@ -214,7 +214,7 @@ class LicenseService
     /**
      * Reactivate a suspended license
      */
-    public static function reactivateLicense(License $license): bool
+    public function reactivateLicense(License $license): bool
     {
         if (! $license->status->canReactivate()) {
             throw ValidationException::withMessages([
@@ -231,7 +231,7 @@ class LicenseService
     /**
      * Revoke a license
      */
-    public static function revokeLicense(License $license, ?string $notes = null): bool
+    public function revokeLicense(License $license, ?string $notes = null): bool
     {
         if (! $license->status->canRevoke()) {
             throw ValidationException::withMessages([
@@ -251,7 +251,7 @@ class LicenseService
     /**
      * Upgrade a license
      */
-    public static function upgradeLicense(License $license, int $newPrivilege, ?string $notes = null): bool
+    public function upgradeLicense(License $license, int $newPrivilege, ?string $notes = null): bool
     {
         return DB::transaction(function () use ($license, $newPrivilege, $notes) {
             $locked = License::lockForUpdate()->find($license->id);
@@ -281,7 +281,7 @@ class LicenseService
     /**
      * Check if a license key is valid and can be used
      */
-    public static function isLicenseValid(string $key): bool
+    public function isLicenseValid(string $key): bool
     {
         $license = License::where('key', $key)->first();
 
@@ -295,7 +295,7 @@ class LicenseService
     /**
      * Get license by key
      */
-    public static function getLicenseByKey(string $key): ?License
+    public function getLicenseByKey(string $key): ?License
     {
         return License::where('key', $key)->first();
     }
@@ -303,7 +303,7 @@ class LicenseService
     /**
      * Get all licenses for an account
      */
-    public static function getLicensesForAccount(int $accountId): \Illuminate\Database\Eloquent\Collection
+    public function getLicensesForAccount(int $accountId): \Illuminate\Database\Eloquent\Collection
     {
         return License::where('used_by', $accountId)
             ->orderBy('created_at', 'desc')
@@ -313,7 +313,7 @@ class LicenseService
     /**
      * Get active license for an account
      */
-    public static function getActiveLicenseForAccount(int $accountId): ?License
+    public function getActiveLicenseForAccount(int $accountId): ?License
     {
         return License::getActiveLicense($accountId);
     }
@@ -321,7 +321,7 @@ class LicenseService
     /**
      * Check if account can activate a new license
      */
-    public static function canAccountActivateLicense(int $accountId): bool
+    public function canAccountActivateLicense(int $accountId): bool
     {
         return ! License::hasActiveLicense($accountId);
     }
@@ -329,7 +329,7 @@ class LicenseService
     /**
      * Extend license expiration
      */
-    public static function extendLicenseExpiration(License $license, int $days): bool
+    public function extendLicenseExpiration(License $license, int $days): bool
     {
         if ($license->isExpired() || $license->isRevoked()) {
             throw ValidationException::withMessages([
@@ -345,7 +345,7 @@ class LicenseService
     /**
      * Get license status history
      */
-    public static function getLicenseStatusHistory(License $license): array
+    public function getLicenseStatusHistory(License $license): array
     {
         // This would be more sophisticated with a status history table
         // For now, return basic info

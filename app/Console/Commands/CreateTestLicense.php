@@ -24,13 +24,12 @@ class CreateTestLicense extends Command
     /**
      * Execute the console command.
      */
-    public function handle()
+    public function handle(LicenseService $licenseService)
     {
         $privilege = (int) $this->argument('privilege');
         $notes = $this->option('notes');
 
-        $license = LicenseService::createLicense(
-            1, // type: base
+        $license = $licenseService->createLicense(
             $privilege,
             null, // not assigned to any user
             null, // auto-generate key

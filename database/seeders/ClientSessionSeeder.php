@@ -676,7 +676,7 @@ class ClientSessionSeeder extends Seeder
 
     private function initializeReleaseTimeline(): void
     {
-        $stableReleases = PackageService::getAllReleases('stable')
+        $stableReleases = app(PackageService::class)->getAllReleases('stable')
             ->filter(fn (mixed $release): bool => is_object($release)
                 && is_string($release->version)
                 && $release->version !== '')
@@ -703,7 +703,7 @@ class ClientSessionSeeder extends Seeder
             return;
         }
 
-        $latestAnyVersion = PackageService::getLatestRelease()?->version;
+        $latestAnyVersion = app(PackageService::class)->getLatestRelease()?->version;
 
         if (is_string($latestAnyVersion) && $latestAnyVersion !== '') {
             $versions = $this->expandVersionPoolFromAnchor($latestAnyVersion);

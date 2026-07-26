@@ -13,6 +13,8 @@ use Illuminate\Support\Facades\Auth;
 
 class LicenseController extends Controller
 {
+    public function __construct(private readonly LicenseService $licenseService) {}
+
     /**
      * Display a listing of licenses.
      */
@@ -127,7 +129,7 @@ class LicenseController extends Controller
     {
         $validated = $request->validated();
 
-        $license = LicenseService::createLicense(
+        $license = $this->licenseService->createLicense(
             $validated['privilege'],
             $validated['used_by'] ?? null,
             $validated['key'] ?? null,
@@ -157,7 +159,7 @@ class LicenseController extends Controller
             abort(403, 'Unauthorized action.');
         }
 
-        $statusHistory = LicenseService::getLicenseStatusHistory($license);
+        $statusHistory = $this->licenseService->getLicenseStatusHistory($license);
         $account = $license->account;
 
         return view('licenses.show', [
@@ -247,7 +249,7 @@ class LicenseController extends Controller
         $licenseKey = strtoupper($request->license_key);
 
         try {
-            $license = LicenseService::getLicenseByKey($licenseKey);
+            $license = $this->licenseService->getLicenseByKey($licenseKey);
 
             if (! $license) {
                 throw \Illuminate\Validation\ValidationException::withMessages([
@@ -256,7 +258,7 @@ class LicenseController extends Controller
             }
 
             // Dispatches LicenseActivated internally (audit trail)
-            LicenseService::activateLicense($license, $user, $request->ip());
+            $this->licenseService->activateLicense($license, $user, $request->ip());
 
             return redirect()->route('licenses.show', $license)
                 ->with('success', 'License activated successfully!');
@@ -284,7 +286,7 @@ class LicenseController extends Controller
 
         try {
             // Dispatches LicenseActivated internally (audit trail)
-            LicenseService::activateLicense($license, $user, $request->ip());
+            $this->licenseService->activateLicense($license, $user, $request->ip());
 
             return redirect()->route('licenses.show', $license)
                 ->with('success', 'License activated successfully!');
@@ -303,7 +305,7 @@ class LicenseController extends Controller
         ]);
 
         try {
-            LicenseService::suspendLicense($license, $request->suspension_reason);
+            $this->licenseService->suspendLicense($license, $request->suspension_reason);
 
             // Log the event
             event(new \App\Events\LicenseSuspended($license));
@@ -321,7 +323,7 @@ class LicenseController extends Controller
     public function reactivate(License $license)
     {
         try {
-            LicenseService::reactivateLicense($license);
+            $this->licenseService->reactivateLicense($license);
 
             // Log the event
             event(new \App\Events\LicenseReactivated($license));
@@ -343,7 +345,7 @@ class LicenseController extends Controller
         ]);
 
         try {
-            LicenseService::revokeLicense($license, $request->revocation_reason);
+            $this->licenseService->revokeLicense($license, $request->revocation_reason);
 
             // Log the event
             event(new \App\Events\LicenseRevoked($license));
@@ -366,7 +368,7 @@ class LicenseController extends Controller
         ]);
 
         try {
-            LicenseService::upgradeLicense($license, $request->new_privilege, $request->upgrade_notes);
+            $this->licenseService->upgradeLicense($license, $request->new_privilege, $request->upgrade_notes);
 
             // Log the event
             event(new \App\Events\LicenseUpgraded($license));
@@ -388,7 +390,7 @@ class LicenseController extends Controller
         ]);
 
         try {
-            LicenseService::extendLicenseExpiration($license, $request->days);
+            $this->licenseService->extendLicenseExpiration($license, $request->days);
 
             return redirect()->route('licenses.show', $license)
                 ->with('success', 'License expiration extended successfully!');

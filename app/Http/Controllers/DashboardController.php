@@ -2,12 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\LicenseService;
 use App\Services\StatisticsService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class DashboardController extends Controller
 {
+    public function __construct(private readonly LicenseService $licenseService) {}
+
     /**
      * Show the application dashboard.
      */
@@ -28,7 +31,7 @@ class DashboardController extends Controller
             ]);
         } else { // Regular user
             $userStats = StatisticsService::getUserStatistics($user->id);
-            $activeLicense = \App\Services\LicenseService::getActiveLicenseForAccount($user->id);
+            $activeLicense = $this->licenseService->getActiveLicenseForAccount($user->id);
             $boundDevices = $user->devices()->whereNotNull('bound_at')->whereNull('unbound_at')->count();
 
             // Format usage time

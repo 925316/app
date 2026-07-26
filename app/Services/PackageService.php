@@ -49,7 +49,7 @@ class PackageService
     /**
      * Upload a new package release
      */
-    public static function uploadPackage(
+    public function uploadPackage(
         string $version,
         string $releaseChannel,
         string $downloadUrl,
@@ -152,9 +152,9 @@ class PackageService
     /**
      * Get latest package release
      */
-    public static function getLatestRelease(string $channel = 'stable'): ?PackageRelease
+    public function getLatestRelease(string $channel = 'stable'): ?PackageRelease
     {
-        $releases = self::getAllReleases($channel);
+        $releases = $this->getAllReleases($channel);
 
         if ($releases->isEmpty()) {
             return null;
@@ -166,7 +166,7 @@ class PackageService
     /**
      * Get all package releases
      */
-    public static function getAllReleases(?string $channel = null): EloquentCollection
+    public function getAllReleases(?string $channel = null): EloquentCollection
     {
         $query = PackageRelease::query();
 
@@ -192,9 +192,9 @@ class PackageService
         return $sorted;
     }
 
-    public static function getPaginatedReleases(?string $channel = null, int $perPage = 15, ?int $page = null): LengthAwarePaginator
+    public function getPaginatedReleases(?string $channel = null, int $perPage = 15, ?int $page = null): LengthAwarePaginator
     {
-        $releases = self::getAllReleases($channel);
+        $releases = $this->getAllReleases($channel);
         $currentPage = $page ?? \Illuminate\Pagination\LengthAwarePaginator::resolveCurrentPage();
         $items = $releases->forPage($currentPage, $perPage)->values();
 
@@ -213,7 +213,7 @@ class PackageService
     /**
      * Get package release by version
      */
-    public static function getReleaseByVersion(string $version): ?PackageRelease
+    public function getReleaseByVersion(string $version): ?PackageRelease
     {
         return PackageRelease::where('version', $version)->first();
     }
@@ -221,7 +221,7 @@ class PackageService
     /**
      * Delete a package release
      */
-    public static function deleteRelease(PackageRelease $release): bool
+    public function deleteRelease(PackageRelease $release): bool
     {
         // Optionally delete the actual file
         // Storage::delete($release->download_url);
@@ -232,7 +232,7 @@ class PackageService
     /**
      * Update package release changelog
      */
-    public static function updateChangelog(PackageRelease $release, string $changelog): bool
+    public function updateChangelog(PackageRelease $release, string $changelog): bool
     {
         $release->changelog = $changelog;
 
@@ -242,7 +242,7 @@ class PackageService
     /**
      * Get download URL for a package
      */
-    public static function getDownloadUrl(PackageRelease $release): string
+    public function getDownloadUrl(PackageRelease $release): string
     {
         return $release->download_url;
     }
@@ -266,7 +266,7 @@ class PackageService
     /**
      * Get package statistics
      */
-    public static function getPackageStatistics(): array
+    public function getPackageStatistics(): array
     {
         $totalReleases = PackageRelease::count();
         $stableReleases = PackageRelease::where('release_channel', 'stable')->count();
@@ -276,8 +276,8 @@ class PackageService
             'total_releases' => $totalReleases,
             'stable_releases' => $stableReleases,
             'dev_releases' => $devReleases,
-            'latest_stable' => self::getLatestRelease('stable'),
-            'latest_dev' => self::getLatestRelease('dev'),
+            'latest_stable' => $this->getLatestRelease('stable'),
+            'latest_dev' => $this->getLatestRelease('dev'),
         ];
     }
 }

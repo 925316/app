@@ -112,7 +112,7 @@ it('seeds mixed client versions and keeps older versions among long-inactive ses
         ->filter(fn (mixed $version): bool => is_string($version) && $version !== '')
         ->values();
 
-    $latestStableVersion = PackageService::getLatestRelease('stable')?->version;
+    $latestStableVersion = app(PackageService::class)->getLatestRelease('stable')?->version;
 
     expect($distinctVersions->count())->toBeGreaterThanOrEqual(2)
         ->and($latestStableVersion)->not->toBeNull()
@@ -130,7 +130,7 @@ it('seeds mixed client versions and keeps older versions among long-inactive ses
 });
 
 it('keeps online sessions on latest stable version under force-update policy', function (): void {
-    $latestStableVersion = PackageService::getLatestRelease('stable')?->version;
+    $latestStableVersion = app(PackageService::class)->getLatestRelease('stable')?->version;
 
     expect($latestStableVersion)->not->toBeNull();
 
