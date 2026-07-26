@@ -3,12 +3,14 @@
 namespace App\Models;
 
 use App\Enums\EventType;
+use App\Models\Concerns\FormatsBinaryIp;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class EventLog extends Model
 {
+    use FormatsBinaryIp;
     use HasFactory;
 
     /**
@@ -55,10 +57,7 @@ class EventLog extends Model
      */
     protected function ipAddress(): Attribute
     {
-        return Attribute::make(
-            get: fn (?string $value) => $value ? inet_ntop($value) : null,
-            set: fn (?string $value) => $value ? inet_pton($value) : null,
-        );
+        return $this->binaryIpAttribute();
     }
 
     /**

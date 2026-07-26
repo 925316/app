@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\FormatsBinaryIp;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -12,6 +13,8 @@ use Illuminate\Support\Str;
 
 class Account extends Authenticatable implements MustVerifyEmail
 {
+    use FormatsBinaryIp;
+
     /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasFactory, Notifiable;
 
@@ -200,10 +203,7 @@ class Account extends Authenticatable implements MustVerifyEmail
      */
     protected function lastIpAddress(): Attribute
     {
-        return Attribute::make(
-            get: fn (?string $value) => $value ? inet_ntop($value) : null,
-            set: fn (?string $value) => $value ? inet_pton($value) : null,
-        );
+        return $this->binaryIpAttribute();
     }
 
     /**
