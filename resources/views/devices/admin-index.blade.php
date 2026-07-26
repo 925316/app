@@ -48,7 +48,7 @@
         };
     @endphp
 
-    <div class="ops-page list-deck" data-page="devices-admin-index">
+    <div class="ops-page" data-page="devices-admin-index">
         <section class="ops-metrics" aria-label="{{ __('Device statistics') }}">
             <x-ops-metric :label="__('Total Devices')" :value="$totalDevices" />
             <x-ops-metric :label="__('Bound Devices')" :value="$boundDevices" />
@@ -56,7 +56,7 @@
             <x-ops-metric :label="__('Never Bound')" :value="$neverBoundDevices" />
         </section>
 
-        <section class="ops-workspace list-plane" data-devices-admin-panel>
+        <section class="ops-workspace" data-devices-admin-panel>
 
             <x-filter-box class="ops-bar" :action="route('devices.index')" :totalCount="$devices->total()" :title="__('Filter devices')">
                 <div class="grid grid-cols-1 items-end gap-4 md:grid-cols-12">

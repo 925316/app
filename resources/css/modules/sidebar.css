@@ -76,7 +76,7 @@
     padding-block: 0.5rem 0.25rem;
     font-size: 0.6875rem;
     font-weight: 500;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
     color: rgb(var(--color-text-muted));
 }
@@ -645,10 +645,11 @@
 }
 
 /* Command rail nav */
-.sidebar-link-active {
+.sidebar-link-active,
+[data-shell-theme='atelier'] .sidebar-link-active {
     position: relative;
-    background: rgb(var(--color-brand) / 0.12) !important;
-    color: rgb(var(--color-brand)) !important;
+    background: rgb(var(--color-brand) / 0.12);
+    color: rgb(var(--color-brand));
 }
 
 .sidebar-link-active::before {
@@ -667,6 +668,3 @@
     letter-spacing: -0.02em;
 }
 
-.sidebar-nav-heading {
-    letter-spacing: 0.06em !important;
-}

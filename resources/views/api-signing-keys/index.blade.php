@@ -14,14 +14,14 @@
         </button>
     </x-slot>
 
-    <div class="ops-page list-deck" data-page="api-signing-keys-index">
+    <div class="ops-page" data-page="api-signing-keys-index">
         <section class="ops-metrics" aria-label="{{ __('Signing key summary') }}">
             <x-ops-metric :label="__('Active Key')" :value="$activeKey?->key_id ?? $configKeyId" />
             <x-ops-metric :label="__('Stored Keys')" :value="$keys->total()" />
             <x-ops-metric :label="__('Algorithm')" :value="$activeKey?->algorithm ?? config('services.api_signing.algorithm', 'RSA-2048-SHA256')" />
         </section>
 
-        <section class="ops-workspace list-plane" data-api-signing-keys-panel>
+        <section class="ops-workspace" data-api-signing-keys-panel>
             <div class="ops-bar">
                 <p class="text-sm">
                     {{ __('Rotation immediately changes meta.signature.key_id for signed API responses. Keep retired public keys available to clients until they have migrated.') }}

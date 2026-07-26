@@ -6,7 +6,7 @@
             <form method="POST" action="{{ route('password.email') }}" class="form-stack" data-auth-form="forgot-password">
                 @csrf
 
-                <div class="card-shell-muted form-note text-sm">
+                <div class="auth-hint form-note text-sm">
                     {{ __('Forgot your password? No problem. Just let us know your email address and we will email you a password reset link that will allow you to choose a new one.') }}
                 </div>
 

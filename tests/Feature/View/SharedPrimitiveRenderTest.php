@@ -47,7 +47,7 @@ it('auth session status uses the shared status shell', function () {
 
     expect($html)
         ->toContain('data-auth-session-status')
-        ->toContain('section-kicker')
+        ->toContain('auth-hint')
         ->toContain('Verification link sent.');
 });
 

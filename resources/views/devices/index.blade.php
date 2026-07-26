@@ -23,7 +23,7 @@
             : null;
     @endphp
 
-    <div class="ops-page list-deck" data-page="devices-index">
+    <div class="ops-page" data-page="devices-index">
         <section class="ops-metrics" aria-label="{{ __('Device statistics') }}">
             <x-ops-metric :label="__('Total History Entries')" :value="$historyTotal" />
             <x-ops-metric :label="__('Visible On This Page')" :value="$visibleHistoryCount" />
@@ -103,7 +103,7 @@
             @endif
         </section>
 
-        <section class="ops-workspace list-plane" data-devices-panel aria-label="{{ __('My device history') }}">
+        <section class="ops-workspace" data-devices-panel aria-label="{{ __('My device history') }}">
             <x-table :headers="[__('Device'), __('Activity'), __('Status'), __('Actions')]" :emptyColspan="4" compact="true" ariaLabel="{{ __('Device history table') }}">
                 @forelse ($devices as $device)
                     <tr class="table-row">

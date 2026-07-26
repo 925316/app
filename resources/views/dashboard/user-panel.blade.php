@@ -1,4 +1,4 @@
-﻿<x-app-sidebar-layout>
+<x-app-sidebar-layout>
     <x-slot name="header">
         {{ __('Dashboard') }}
     </x-slot>
@@ -7,7 +7,7 @@
         {{ __('Your access and devices') }}
     </x-slot>
 
-    <div class="ops-page dash-deck" data-page="dashboard-user">
+    <div class="ops-page" data-page="dashboard-user">
         <section class="ops-metrics" data-dashboard-summary>
             <x-ops-metric :label="__('Bound devices')" :value="$boundDevices" />
             <x-ops-metric :label="__('Usage')" :value="$usageTimeFormatted" />

@@ -21,7 +21,7 @@
         $hasLogFilters = filled(request('event_type')) || filled(request('event_level')) || filled(request('account_id')) || filled(request('search')) || filled(request('start_date')) || filled(request('end_date'));
     @endphp
 
-    <div class="ops-page list-deck" data-page="logs-index">
+    <div class="ops-page" data-page="logs-index">
         @if ($isStaff)
             <section class="ops-metrics" aria-label="{{ __('Log statistics') }}">
                 <x-ops-metric :label="__('Total Logs')" :value="$statistics['total']" />
@@ -31,7 +31,7 @@
             </section>
         @endif
 
-        <section class="ops-workspace list-plane" data-logs-panel>
+        <section class="ops-workspace" data-logs-panel>
 
             <x-filter-box class="ops-bar" :action="route('logs.index')" :title="__('Filter logs')">
                 <div class="grid grid-cols-1 items-end gap-4 md:grid-cols-2 xl:grid-cols-5">

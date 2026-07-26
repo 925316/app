@@ -122,13 +122,13 @@
     width: 100%;
     max-width: var(--layout-content-max);
     margin-inline: auto;
-    padding: 1.5rem var(--layout-content-padding-x) 2.5rem;
+    padding: 1.125rem var(--layout-content-padding-x) 1.75rem;
 }
 
 .app-shell-stack {
     display: flex;
     flex-direction: column;
-    gap: 1.5rem;
+    gap: 1rem;
 }
 
 .app-shell-footer {
@@ -301,7 +301,7 @@
 }
 
 [data-shell-theme='atelier'] .app-shell-content-wrap {
-    padding-block: 1.5rem 2.5rem;
+    padding-block: 1.125rem 1.75rem;
 }
 
 [data-shell-theme='atelier'] #app-main-content {
@@ -331,7 +331,7 @@
 }
 
 [data-shell-theme='atelier'] .app-shell-stack {
-    gap: 1.5rem;
+    gap: 1rem;
 }
 
 [data-shell-theme='atelier'] .app-shell-frame {
@@ -517,16 +517,8 @@
 }
 
 .app-shell-page-title {
-    font-size: clamp(1.125rem, 1rem + 0.45vw, 1.375rem) !important;
-    letter-spacing: -0.03em !important;
-}
-
-[data-shell-theme='atelier'] .app-shell-content-wrap {
-    padding-block: 1.125rem 1.75rem !important;
-}
-
-[data-shell-theme='atelier'] .app-shell-stack {
-    gap: 1rem !important;
+    font-size: clamp(1.125rem, 1rem + 0.45vw, 1.375rem);
+    letter-spacing: -0.03em;
 }
 
 [data-shell-theme='atelier'] .app-shell-page-kicker {

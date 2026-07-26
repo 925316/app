@@ -1,4 +1,4 @@
-﻿<x-app-sidebar-layout>
+<x-app-sidebar-layout>
     <x-slot name="header">{{ __('Accounts') }}</x-slot>
 
     <x-slot name="subheader">
@@ -16,7 +16,7 @@
         $hasFilters = $currentFilters['status'] || $currentFilters['privilege'] || $currentFilters['license_count'] || $currentFilters['search'] || $currentFilters['sort'] !== 'created_at_desc';
     @endphp
 
-    <div class="ops-page list-deck" data-page="accounts-index">
+    <div class="ops-page" data-page="accounts-index">
         <section class="ops-metrics" aria-label="{{ __('Account statistics') }}">
             <x-ops-metric :label="__('Total')" :value="$statistics['total']" />
             <x-ops-metric :label="__('Active')" :value="$statistics['active']" />
@@ -24,7 +24,7 @@
             <x-ops-metric :label="__('Verified')" :value="$statistics['verified']" />
         </section>
 
-        <section class="ops-workspace list-plane" data-accounts-panel>
+        <section class="ops-workspace" data-accounts-panel>
             <x-filter-box
                 class="ops-bar"
                 :action="route('accounts.index')"

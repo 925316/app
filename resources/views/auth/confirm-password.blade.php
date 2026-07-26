@@ -6,7 +6,7 @@
             <form method="POST" action="{{ route('password.confirm') }}" class="form-stack" data-auth-form="confirm-password">
                 @csrf
 
-                <div class="card-shell-muted form-note text-sm">
+                <div class="auth-hint form-note text-sm">
                     {{ __('This is a secure area of the application. Please confirm your password before continuing.') }}
                 </div>
 

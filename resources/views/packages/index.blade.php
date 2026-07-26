@@ -25,7 +25,7 @@
         $hasChannelFilter = filled(request('channel'));
     @endphp
 
-    <div class="ops-page list-deck" data-page="packages-index">
+    <div class="ops-page" data-page="packages-index">
         <section class="ops-metrics" aria-label="{{ __('Package statistics') }}">
             <x-ops-metric :label="__('Total Releases')" :value="$stats['total_releases'] ?? 0" />
             <x-ops-metric :label="__('Stable')" :value="$stats['stable_releases'] ?? 0" />
@@ -102,7 +102,7 @@
         </section>
 
         @if (Auth::user()->isAdmin())
-            <section class="ops-workspace list-plane" data-packages-admin-panel aria-label="{{ __('All package releases') }}">
+            <section class="ops-workspace" data-packages-admin-panel aria-label="{{ __('All package releases') }}">
                 <x-filter-box class="ops-bar" :action="route('packages.index')" :title="__('Filter releases')">
                     <div class="grid grid-cols-1 items-end gap-4 md:grid-cols-12">
                         <div class="md:col-span-5">

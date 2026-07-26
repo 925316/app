@@ -180,6 +180,13 @@ input.form-input.input-with-icon {
     border-top: 1px solid rgb(var(--color-border-subtle));
 }
 
+.auth-hint {
+    padding: 0.875rem 1rem;
+    border: 1px solid rgb(var(--color-border-subtle));
+    border-radius: var(--radius-lg);
+    background: rgb(var(--color-surface-card-muted) / 0.45);
+}
+
 [data-shell-theme='atelier'] .form-input,
 [data-shell-theme='atelier'] .form-select,
 [data-shell-theme='atelier'] .form-textarea {

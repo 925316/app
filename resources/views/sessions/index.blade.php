@@ -18,7 +18,7 @@
             $currentFilters['direction'] !== 'desc';
     @endphp
 
-    <div class="ops-page list-deck" data-page="sessions-index">
+    <div class="ops-page" data-page="sessions-index">
         @if ($isAdmin && $statistics)
             <section class="ops-metrics" aria-label="{{ __('Session statistics') }}">
                 <x-ops-metric :label="__('Total Sessions')" :value="$statistics['total']" />
@@ -28,7 +28,7 @@
             </section>
         @endif
 
-        <section class="ops-workspace list-plane" data-sessions-panel>
+        <section class="ops-workspace" data-sessions-panel>
 
             <x-filter-box
                 class="ops-bar"

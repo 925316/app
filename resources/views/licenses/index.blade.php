@@ -20,7 +20,7 @@
         $hasAdminFilters = request()->filled('status') || request()->filled('privilege') || request()->filled('search');
     @endphp
 
-    <div class="ops-page list-deck" data-page="licenses-index">
+    <div class="ops-page" data-page="licenses-index">
         @if (Auth::user()->isAdmin())
             <section class="ops-metrics" aria-label="{{ __('License statistics') }}">
                 <x-ops-metric :label="__('Total')" :value="$statistics['total']" />
@@ -30,12 +30,12 @@
             </section>
         @endif
 
-        <section class="ops-workspace list-plane" data-licenses-panel>
+        <section class="ops-workspace" data-licenses-panel>
             @if (! ($isAdmin ?? false))
-                <div class="card-shell-muted space-y-4 m-4" data-license-activation-panel>
+                <div class="ops-bar space-y-4" data-license-activation-panel>
                     <div class="space-y-1">
-                        <h3 class="card-form-title text-base font-semibold">{{ __('Activate license') }}</h3>
-                        <p class="card-form-copy max-w-3xl text-sm">
+                        <h3 class="ops-panel__title">{{ __('Activate license') }}</h3>
+                        <p class="ops-panel__meta max-w-3xl">
                             {{ __('Enter your license key (XXXXX-XXXXX-XXXXX-XXXXX-XXXXX).') }}
                         </p>
                     </div>

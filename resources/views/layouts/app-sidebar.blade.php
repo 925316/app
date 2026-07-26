@@ -122,7 +122,7 @@
                                         {{ $subheader }}
                                     </p>
                                 @endisset
-                                <h1 class="app-shell-page-title truncate text-xl font-semibold sm:text-2xl">
+                                <h1 class="app-shell-page-title truncate font-semibold">
                                     @isset($header)
                                         {{ $header }}
                                     @else

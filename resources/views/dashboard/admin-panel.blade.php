@@ -1,4 +1,4 @@
-﻿@php use App\Models\License; @endphp
+@php use App\Models\License; @endphp
 
 <x-app-sidebar-layout>
     <x-slot name="header">
@@ -16,7 +16,7 @@
         $connectionUsage = min($databaseStatus['connections']['usage_percent'] ?? 0, 100);
     @endphp
 
-    <div class="ops-page dash-deck" data-page="dashboard-admin">
+    <div class="ops-page" data-page="dashboard-admin">
         <section class="ops-metrics" aria-label="{{ __('Dashboard statistics') }}" data-dashboard-stat-grid>
             <x-ops-metric :label="__('Accounts')" :value="$stats['total_accounts'] ?? 0" />
             <x-ops-metric :label="__('Active licenses')" :value="$stats['active_licenses'] ?? 0" />
