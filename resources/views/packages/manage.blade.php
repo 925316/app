@@ -4,7 +4,36 @@
     </x-slot>
 
     <x-slot name="subheader">
-        {{ __('Keep bulk actions and filtering behavior intact while smoothing the visual handoff from the atelier package index.') }}
+        {{ __('Release operations, bulk actions, and channel filtering') }}
+    </x-slot>
+
+    <x-slot name="actions">
+        <a href="{{ route('packages.index') }}" class="btn btn-secondary btn-sm">{{ __('View Packages') }}</a>
+
+        @if ($isAdmin ?? false)
+            <a href="{{ route('packages.upload') }}" class="btn btn-primary btn-sm gap-2">
+                <x-icon name="plus" class="h-4 w-4" />
+                {{ __('Add New Package') }}
+            </a>
+
+            <div class="relative" x-data="{ open: false }">
+                <button x-on:click="open = !open" type="button" class="btn btn-secondary btn-sm gap-2">
+                    <span>{{ __('Bulk Actions') }}</span>
+                    <x-icon name="filter" class="h-4 w-4" />
+                </button>
+
+                <div x-show="open" x-on:click.away="open = false" class="dropdown-menu absolute right-0 z-50 mt-2 w-48" x-cloak>
+                    <div class="dropdown-content py-1">
+                        <button onclick="bulkAction('delete')" class="filter-dropdown-option">
+                            {{ __('Delete Selected') }}
+                        </button>
+                        <button onclick="bulkAction('export')" class="filter-dropdown-option">
+                            {{ __('Export List') }}
+                        </button>
+                    </div>
+                </div>
+            </div>
+        @endif
     </x-slot>
 
     @php
@@ -17,56 +46,16 @@
         $tableColspan = $isAdmin ?? false ? 6 : 4;
     @endphp
 
-    <div class="space-y-8" data-page="packages-manage">
-        <section class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4" aria-label="{{ __('Package statistics') }}">
-            <x-stat-card :title="__('Total Releases')" :value="$stats['total_releases'] ?? 0" icon="cube" iconColor="icon-blue" />
-            <x-stat-card :title="__('Stable Releases')" :value="$stats['stable_releases'] ?? 0" icon="success" iconColor="icon-green" />
-            <x-stat-card :title="__('Dev Releases')" :value="$stats['dev_releases'] ?? 0" icon="lightning" iconColor="icon-purple" />
-            <x-stat-card :title="__('Latest Stable')" :value="$latestStable?->version ?? __('None')" icon="cloud" iconColor="icon-yellow" />
+    <div class="ops-page list-deck" data-page="packages-manage">
+        <section class="ops-metrics" aria-label="{{ __('Package statistics') }}">
+            <x-ops-metric :label="__('Total Releases')" :value="$stats['total_releases'] ?? 0" />
+            <x-ops-metric :label="__('Stable Releases')" :value="$stats['stable_releases'] ?? 0" />
+            <x-ops-metric :label="__('Dev Releases')" :value="$stats['dev_releases'] ?? 0" />
+            <x-ops-metric :label="__('Latest Stable')" :value="$latestStable?->version ?? __('None')" />
         </section>
 
-        <section class="card-shell space-y-6">
-            <div class="app-toolbar">
-                <div>
-                    <p class="section-kicker">{{ __('Release Operations') }}</p>
-                    <h2 class="app-toolbar-title">{{ __('Package management') }}</h2>
-                    <p class="app-toolbar-subtitle">{{ __('Preserve the same manage routes, bulk actions, and filters while aligning the surface language to the newer package list.') }}</p>
-                </div>
-
-                <div class="app-toolbar-actions">
-                    <a href="{{ route('packages.index') }}" class="btn btn-secondary btn-sm gap-2">
-                        <x-icon name="cube" class="h-4 w-4" />
-                        {{ __('View Packages') }}
-                    </a>
-
-                    @if ($isAdmin ?? false)
-                        <a href="{{ route('packages.upload') }}" class="btn btn-primary btn-sm gap-2">
-                            <x-icon name="plus" class="h-4 w-4" />
-                            {{ __('Add New Package') }}
-                        </a>
-
-                        <div class="relative" x-data="{ open: false }">
-                            <button x-on:click="open = !open" type="button" class="btn btn-primary btn-sm gap-2">
-                                <span>{{ __('Bulk Actions') }}</span>
-                                <x-icon name="filter" class="h-4 w-4" />
-                            </button>
-
-                            <div x-show="open" x-on:click.away="open = false" class="card-shell-muted absolute right-0 z-50 mt-2 w-48 p-1" x-cloak>
-                                <div class="py-1">
-                                    <button onclick="bulkAction('delete')" class="filter-dropdown-option">
-                                        {{ __('Delete Selected') }}
-                                    </button>
-                                    <button onclick="bulkAction('export')" class="filter-dropdown-option">
-                                        {{ __('Export List') }}
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    @endif
-                </div>
-            </div>
-
-            <x-filter-box :action="route('packages.manage')" :title="__('Filter releases')">
+        <section class="ops-workspace list-plane" data-packages-manage-panel>
+            <x-filter-box class="ops-bar" :action="route('packages.manage')" :title="__('Filter releases')">
                 <div class="grid grid-cols-1 items-end gap-4 md:grid-cols-12">
                     <div class="md:col-span-5">
                         <x-filter-dropdown
@@ -84,7 +73,6 @@
                     </div>
 
                     <div class="space-y-2 md:col-span-7 filter-box-actions">
-                        <span class="form-label text-transparent">{{ __('Actions') }}</span>
                         <div class="form-actions-cluster">
                             <button type="submit" class="btn btn-primary btn-sm flex-1 justify-center gap-2 md:flex-none">
                                 <x-icon name="search" class="h-4 w-4" />
@@ -106,7 +94,6 @@
                         <div class="active-filters__header">
                             <div class="active-filters__copy">
                                 <p class="active-filters__title">{{ __('Active Filters') }}</p>
-                                <p class="active-filters__subtitle">{{ __('Clear the current manage view without changing any staff-only package behavior.') }}</p>
                             </div>
                             <a href="{{ route('packages.manage') }}" class="active-filters__clear">
                                 {{ __('Clear All') }}
@@ -178,7 +165,7 @@
                 @endforelse
             </x-table>
 
-            <div>
+            <div class="ops-foot">
                 <x-pagination :paginator="$releases" />
             </div>
 

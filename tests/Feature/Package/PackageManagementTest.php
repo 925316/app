@@ -100,8 +100,8 @@ it('user with license can view package details', function () {
         ->assertViewIs('packages.show')
         ->assertViewHasAll(['release', 'canDownload', 'isAdmin'])
         ->assertSee('data-page="packages-show"', false)
-        ->assertSee('app-shell-body-copy mt-2 break-all text-sm', false)
-        ->assertSee('table-empty-state card-shell-muted', false)
+        ->assertSee('table-code break-all text-sm', false)
+        ->assertSee('table-empty-state', false)
         ->assertDontSee('border-cool-200/80', false)
         ->assertDontSee('text-cool-700', false);
 });
@@ -371,7 +371,7 @@ it('admin can view package manage page', function () {
         ->assertViewIs('packages.manage')
         ->assertSee('data-page="packages-manage"', false)
         ->assertSee('filter-dropdown-option', false)
-        ->assertSee('card-shell-muted absolute right-0', false)
+        ->assertSee('dropdown-menu absolute right-0', false)
         ->assertDontSee('hover:bg-gray-100', false);
 });
 
