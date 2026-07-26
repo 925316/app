@@ -4,43 +4,36 @@
     </x-slot>
 
     <x-slot name="subheader">
-        {{ __('Inspect event history with the shared filter, table, and modal language.') }}
+        {{ __('Event history and filters') }}
     </x-slot>
+
+    @if (Auth::user()->isAdmin())
+        <x-slot name="actions">
+            <button type="button" class="btn btn-danger btn-sm gap-2" x-data @click="$dispatch('open-modal', 'clear-old-logs')">
+                <x-icon name="trash" class="h-4 w-4" />
+                {{ __('Clear Old Logs') }}
+            </button>
+        </x-slot>
+    @endif
 
     @php
         $isStaff = Auth::user()->isAdmin();
         $hasLogFilters = filled(request('event_type')) || filled(request('event_level')) || filled(request('account_id')) || filled(request('search')) || filled(request('start_date')) || filled(request('end_date'));
     @endphp
 
-    <div class="space-y-8" data-page="logs-index">
+    <div class="ops-page list-deck" data-page="logs-index">
         @if ($isStaff)
-            <section class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4" aria-label="{{ __('Log statistics') }}">
-                <x-stat-card :title="__('Total Logs')" :value="$statistics['total']" icon="document" iconColor="icon-blue" />
-                <x-stat-card :title="__('Info')" :value="$statistics['info']" icon="info" iconColor="icon-blue" />
-                <x-stat-card :title="__('Warnings')" :value="$statistics['warning']" icon="warning" iconColor="icon-yellow" />
-                <x-stat-card :title="__('Errors')" :value="$statistics['error']" icon="error" iconColor="icon-red" />
+            <section class="ops-metrics" aria-label="{{ __('Log statistics') }}">
+                <x-ops-metric :label="__('Total Logs')" :value="$statistics['total']" />
+                <x-ops-metric :label="__('Info')" :value="$statistics['info']" />
+                <x-ops-metric :label="__('Warnings')" :value="$statistics['warning']" />
+                <x-ops-metric :label="__('Errors')" :value="$statistics['error']" />
             </section>
         @endif
 
-        <section class="card-shell space-y-6" data-logs-panel>
-            <div class="app-toolbar" data-logs-toolbar>
-                <div>
-                    <p class="section-kicker">{{ __('Events') }}</p>
-                    <h2 class="app-toolbar-title">{{ __('System event logs') }}</h2>
-                    <p class="app-toolbar-subtitle">{{ __('Narrow the event stream without changing the current filter names, routes, or pagination behavior.') }}</p>
-                </div>
+        <section class="ops-workspace list-plane" data-logs-panel>
 
-                @if ($isStaff)
-                    <div class="app-toolbar-actions">
-                        <button type="button" class="btn btn-danger btn-sm gap-2" x-data @click="$dispatch('open-modal', 'clear-old-logs')">
-                            <x-icon name="trash" class="h-4 w-4" />
-                            {{ __('Clear Old Logs') }}
-                        </button>
-                    </div>
-                @endif
-            </div>
-
-            <x-filter-box :action="route('logs.index')" :title="__('Filter logs')">
+            <x-filter-box class="ops-bar" :action="route('logs.index')" :title="__('Filter logs')">
                 <div class="grid grid-cols-1 items-end gap-4 md:grid-cols-2 xl:grid-cols-5">
                     <div>
                         <x-filter-dropdown
@@ -107,7 +100,6 @@
                         <div class="active-filters__header">
                             <div class="active-filters__copy">
                                 <p class="active-filters__title">{{ __('Active Filters') }}</p>
-                                <p class="active-filters__subtitle">{{ __('Refine the event stream without losing the current route or pagination state.') }}</p>
                             </div>
                             <a href="{{ route('logs.index') }}" class="active-filters__clear">
                                 {{ __('Clear All') }}
@@ -188,7 +180,7 @@
                 @endforelse
             </x-table>
 
-            <div>
+            <div class="ops-foot">
                 <x-pagination :paginator="$logs" />
             </div>
         </section>
@@ -202,7 +194,6 @@
                         </span>
 
                         <div class="space-y-1">
-                            <p class="section-kicker">{{ __('Maintenance') }}</p>
                             <h3 class="card-heading text-lg font-semibold">{{ __('Clear Old Logs') }}</h3>
                         </div>
                     </div>

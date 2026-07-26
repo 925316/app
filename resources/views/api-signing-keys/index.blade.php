@@ -4,34 +4,28 @@
     </x-slot>
 
     <x-slot name="subheader">
-        {{ __('Rotate response signing keys, retain public metadata, and keep private key contents off the web surface.') }}
+        {{ __('Rotate response signing keys; private key contents stay off the web surface') }}
     </x-slot>
 
-    <div class="space-y-8" data-page="api-signing-keys-index">
-        <section class="grid grid-cols-1 gap-4 md:grid-cols-3" aria-label="{{ __('Signing key summary') }}">
-            <x-stat-card :title="__('Active Key')" :value="$activeKey?->key_id ?? $configKeyId" icon="shield" iconColor="icon-green" />
-            <x-stat-card :title="__('Stored Keys')" :value="$keys->total()" icon="document" iconColor="icon-blue" />
-            <x-stat-card :title="__('Algorithm')" :value="$activeKey?->algorithm ?? config('services.api_signing.algorithm', 'RSA-2048-SHA256')" icon="lock" iconColor="icon-purple" />
+    <x-slot name="actions">
+        <button type="button" class="btn btn-primary btn-sm gap-2" x-data @click="$dispatch('open-modal', 'rotate-api-signing-key')">
+            <x-icon name="reset" class="h-4 w-4" />
+            {{ __('Rotate Key') }}
+        </button>
+    </x-slot>
+
+    <div class="ops-page list-deck" data-page="api-signing-keys-index">
+        <section class="ops-metrics" aria-label="{{ __('Signing key summary') }}">
+            <x-ops-metric :label="__('Active Key')" :value="$activeKey?->key_id ?? $configKeyId" />
+            <x-ops-metric :label="__('Stored Keys')" :value="$keys->total()" />
+            <x-ops-metric :label="__('Algorithm')" :value="$activeKey?->algorithm ?? config('services.api_signing.algorithm', 'RSA-2048-SHA256')" />
         </section>
 
-        <section class="card-shell space-y-6" data-api-signing-keys-panel>
-            <div class="app-toolbar" data-api-signing-keys-toolbar>
-                <div>
-                    <p class="section-kicker">{{ __('Trust protocol') }}</p>
-                    <h2 class="app-toolbar-title">{{ __('Response signing key management') }}</h2>
-                    <p class="app-toolbar-subtitle">{{ __('Private keys stay as files. This page stores public keys, fingerprints, paths, and activation history only.') }}</p>
-                </div>
-
-                <div class="app-toolbar-actions">
-                    <button type="button" class="btn btn-primary btn-sm gap-2" x-data @click="$dispatch('open-modal', 'rotate-api-signing-key')">
-                        <x-icon name="reset" class="h-4 w-4" />
-                        {{ __('Rotate Key') }}
-                    </button>
-                </div>
-            </div>
-
-            <div class="rounded-2xl border border-amber-200/70 bg-amber-50/80 p-4 text-sm text-amber-900 dark:border-amber-400/20 dark:bg-amber-400/10 dark:text-amber-100">
-                {{ __('Rotation immediately changes meta.signature.key_id for signed API responses. Keep retired public keys available to clients until they have migrated.') }}
+        <section class="ops-workspace list-plane" data-api-signing-keys-panel>
+            <div class="ops-bar">
+                <p class="text-sm">
+                    {{ __('Rotation immediately changes meta.signature.key_id for signed API responses. Keep retired public keys available to clients until they have migrated.') }}
+                </p>
             </div>
 
             <x-table :headers="[__('Key'), __('Status'), __('Fingerprint'), __('Private Path'), __('Activated'), __('Actions')]" :emptyColspan="6" compact="true" ariaLabel="{{ __('API signing keys table') }}">
@@ -100,13 +94,13 @@
                 @endforelse
             </x-table>
 
-            <div>
+            <div class="ops-foot">
                 <x-pagination :paginator="$keys" />
             </div>
 
-            <div class="card-shell-muted space-y-2 rounded-2xl p-4 text-sm">
-                <p class="font-semibold text-gray-900 dark:text-gray-100">{{ __('Config fallback') }}</p>
-                <p class="text-gray-600 dark:text-gray-300">{{ __('When no database key is active, signed responses use :key from :path.', ['key' => $configKeyId, 'path' => $configPrivateKeyPath]) }}</p>
+            <div class="ops-bar space-y-1 text-sm" style="border-bottom: 0; border-top: 1px solid rgb(var(--color-border-subtle));">
+                <p class="font-semibold">{{ __('Config fallback') }}</p>
+                <p class="ops-panel__meta">{{ __('When no database key is active, signed responses use :key from :path.', ['key' => $configKeyId, 'path' => $configPrivateKeyPath]) }}</p>
             </div>
         </section>
 
@@ -118,7 +112,6 @@
                     </span>
 
                     <div class="space-y-1">
-                        <p class="section-kicker">{{ __('Key rotation') }}</p>
                         <h3 class="card-heading text-lg font-semibold">{{ __('Rotate API Signing Key') }}</h3>
                     </div>
                 </div>

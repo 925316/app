@@ -4,7 +4,11 @@
     </x-slot>
 
     <x-slot name="subheader">
-        {{ __('Keep binding, unbinding, and HWID reset behavior intact while moving the controls into the shared atelier form system.') }}
+        {{ __('One active binding per account; unbind or reset before attaching new hardware') }}
+    </x-slot>
+
+    <x-slot name="actions">
+        <a href="{{ route('devices.index') }}" class="btn btn-secondary btn-sm">{{ __('View History') }}</a>
     </x-slot>
 
     @php
@@ -15,126 +19,66 @@
             : null;
     @endphp
 
-    <div class="mx-auto max-w-5xl space-y-8" data-page="devices-manage">
-        <section class="card-shell space-y-6">
-            <div class="app-toolbar">
-                <div>
-                    <p class="section-kicker">{{ __('Binding Control') }}</p>
-                    <h2 class="app-toolbar-title">{{ __('Device management') }}</h2>
-                    <p class="app-toolbar-subtitle">{{ __('Manage the same one-device-at-a-time binding flow without changing any routes, validations, or ownership semantics.') }}</p>
-                </div>
-
-                <div class="app-toolbar-actions">
-                    <a href="{{ route('devices.index') }}" class="btn btn-secondary btn-sm gap-2">
-                        <x-icon name="desktop" class="h-4 w-4" />
-                        {{ __('View History') }}
-                    </a>
-                </div>
-            </div>
-
-            <div class="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1.35fr)_minmax(18rem,1fr)]">
-                <div class="card-shell-muted space-y-5 p-6">
-                    @if ($currentDevice)
-                        <div class="flex flex-wrap items-start justify-between gap-4">
-                            <div class="space-y-3">
-                                <div class="flex flex-wrap items-center gap-2">
-                                    <x-status-badge status="active" :text="__('Bound')" />
-                                    <span class="badge badge-info">{{ __('Active binding') }}</span>
-                                </div>
-
-                                <div>
-                                    <p class="section-kicker">{{ __('Currently bound device') }}</p>
-                                    <h3 class="card-heading text-2xl font-semibold">
-                                        <span title="{{ $currentDevice->hwid_hash }}" class="cursor-help font-mono break-all">
-                                            {{ $currentDeviceShortHwid }}
-                                        </span>
-                                    </h3>
-                                </div>
-                            </div>
-
-                            <div class="card-shell-muted min-w-[14rem] space-y-2 self-start p-4">
-                                <p class="section-kicker">{{ __('Bound at') }}</p>
-                                <p class="card-heading text-base font-semibold">
-                                    {{ $currentDevice->bound_at ? $currentDevice->bound_at->format('Y-m-d H:i') : __('Unknown') }}
-                                </p>
-                                @if ($currentDevice->bound_at)
-                                    <p class="app-shell-body-copy text-sm">{{ $currentDevice->bound_at->diffForHumans() }}</p>
-                                @endif
-                            </div>
-                        </div>
-
-                        <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
-                            <div class="card-shell-muted space-y-2 p-4">
-                                <p class="section-kicker">{{ __('IP address') }}</p>
-                                <p class="card-heading text-base font-semibold">{{ $currentDevice->ip_address ?? __('Unknown') }}</p>
-                            </div>
-
-                            <div class="card-shell-muted space-y-2 p-4">
-                                <p class="section-kicker">{{ __('Country') }}</p>
-                                <p class="card-heading text-base font-semibold">{{ $currentDevice->country_code ?? __('Unknown') }}</p>
-                            </div>
-                        </div>
-
-                        <form action="{{ route('devices.unbind') }}" method="POST" onsubmit="return confirm('{{ $unbindDeviceConfirmation }}')">
-                            @csrf
-
-                            <div class="form-actions-cluster justify-start">
-                                <x-danger-button class="btn-sm">
-                                    {{ __('Unbind This Device') }}
-                                </x-danger-button>
-                            </div>
-                        </form>
-                    @else
-                        <div class="flex items-start gap-4">
-                            <span class="card-icon-container icon-yellow shrink-0">
-                                <x-icon name="warning" class="h-6 w-6" />
+    <div class="ops-page" data-page="devices-manage">
+        <section class="ops-panel" aria-label="{{ __('Currently bound device') }}">
+            @if ($currentDevice)
+                <div class="flex flex-wrap items-start justify-between gap-4">
+                    <div class="ops-panel__head">
+                        <h3 class="ops-panel__title">
+                            <span title="{{ $currentDevice->hwid_hash }}" class="cursor-help break-all font-mono">
+                                {{ $currentDeviceShortHwid }}
                             </span>
-
-                            <div class="space-y-3">
-                                <div class="flex flex-wrap items-center gap-2">
-                                    <x-status-badge status="warning" :text="__('No Binding')" />
-                                </div>
-
-                                <div>
-                                    <p class="section-kicker">{{ __('Binding status') }}</p>
-                                    <h3 class="card-heading text-xl font-semibold">{{ __('No device currently attached') }}</h3>
-                                </div>
-
-                                <p class="app-shell-body-copy text-sm">
-                                    {{ __('You have not bound any device to your account yet. Use the form below to register a single device without changing the current validation or ownership behavior.') }}
-                                </p>
-                            </div>
+                        </h3>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <x-status-badge status="active" :text="__('Bound')" />
                         </div>
-                    @endif
+                    </div>
+
+                    <form action="{{ route('devices.unbind') }}" method="POST" onsubmit="return confirm('{{ $unbindDeviceConfirmation }}')">
+                        @csrf
+                        <x-danger-button class="btn-sm">
+                            {{ __('Unbind This Device') }}
+                        </x-danger-button>
+                    </form>
                 </div>
 
-                <aside class="card-shell-muted flex flex-col justify-between gap-6 p-6">
-                    <div class="space-y-3">
-                        <p class="section-kicker">{{ __('Binding policy') }}</p>
-                        <h3 class="card-heading text-lg font-semibold">{{ __('One device at a time') }}</h3>
-                        <p class="app-shell-body-copy text-sm">
-                            {{ __('This account can only keep one active binding at a time. Unbind or reset the current HWID before attaching replacement hardware.') }}
-                        </p>
+                <div>
+                    <div class="ops-kv">
+                        <span class="ops-kv__label">{{ __('Bound at') }}</span>
+                        <span class="ops-kv__value">
+                            {{ $currentDevice->bound_at ? $currentDevice->bound_at->format('Y-m-d H:i') : __('Unknown') }}
+                            @if ($currentDevice->bound_at)
+                                <span class="ops-panel__meta">{{ $currentDevice->bound_at->diffForHumans() }}</span>
+                            @endif
+                        </span>
                     </div>
+                    <div class="ops-kv">
+                        <span class="ops-kv__label">{{ __('IP address') }}</span>
+                        <span class="ops-kv__value table-code">{{ $currentDevice->ip_address ?? __('Unknown') }}</span>
+                    </div>
+                    <div class="ops-kv">
+                        <span class="ops-kv__label">{{ __('Country') }}</span>
+                        <span class="ops-kv__value">{{ $currentDevice->country_code ?? __('Unknown') }}</span>
+                    </div>
+                </div>
+            @else
+                <div class="ops-panel__head">
+                    <h3 class="ops-panel__title">{{ __('No device currently attached') }}</h3>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <x-status-badge status="warning" :text="__('No Binding')" />
+                    </div>
+                </div>
 
-                    <div class="grid gap-3">
-                        <a href="{{ route('devices.index') }}" class="btn btn-secondary btn-sm justify-center gap-2">
-                            <x-icon name="info" class="h-4 w-4" />
-                            {{ __('Review Device History') }}
-                        </a>
-                    </div>
-                </aside>
-            </div>
+                <p class="ops-panel__meta">
+                    {{ __('You have not bound any device to your account yet. Use the form below to register a single device without changing the current validation or ownership behavior.') }}
+                </p>
+            @endif
         </section>
 
         @if (! $currentDevice)
-            <section class="card-shell space-y-6">
-                <div class="app-toolbar">
-                    <div>
-                        <p class="section-kicker">{{ __('Bind New Device') }}</p>
-                        <h2 class="app-toolbar-title">{{ __('Attach a device') }}</h2>
-                        <p class="app-toolbar-subtitle">{{ __('Submit the same HWID, IP, and optional country details through the shared form field and action language.') }}</p>
-                    </div>
+            <section class="ops-panel" aria-label="{{ __('Attach a device') }}">
+                <div class="ops-panel__head">
+                    <h3 class="ops-panel__title">{{ __('Attach a device') }}</h3>
                 </div>
 
                 <form method="POST" action="{{ route('devices.bind') }}" class="space-y-6">
@@ -177,68 +121,57 @@
             </section>
         @endif
 
-        <section class="card-shell space-y-6">
-            <div class="app-toolbar">
-                <div>
-                    <p class="section-kicker">{{ __('Recovery') }}</p>
-                    <h2 class="app-toolbar-title">{{ __('HWID reset controls') }}</h2>
-                    <p class="app-toolbar-subtitle">{{ __('Keep the same reset eligibility, cooldown timing, and confirmation wording while presenting the data in the shared card system.') }}</p>
-                </div>
+        <section class="ops-panel" aria-label="{{ __('HWID reset controls') }}">
+            <div class="ops-panel__head">
+                <h3 class="ops-panel__title">{{ __('HWID reset controls') }}</h3>
             </div>
 
-            <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
-                <div class="card-shell-muted space-y-2 p-4">
-                    <p class="section-kicker">{{ __('HWID reset count') }}</p>
-                    <p class="card-heading text-xl font-semibold">{{ $hwidResetCount }}</p>
+            <div>
+                <div class="ops-kv">
+                    <span class="ops-kv__label">{{ __('HWID reset count') }}</span>
+                    <span class="ops-kv__value">{{ $hwidResetCount }}</span>
                 </div>
-
-                <div class="card-shell-muted space-y-2 p-4">
-                    <p class="section-kicker">{{ __('Last HWID reset') }}</p>
-                    <p class="card-heading text-base font-semibold">
+                <div class="ops-kv">
+                    <span class="ops-kv__label">{{ __('Last HWID reset') }}</span>
+                    <span class="ops-kv__value">
                         {{ $hwidLastReset ? $hwidLastReset->format('Y-m-d H:i') : __('Never') }}
-                    </p>
-                    @if ($hwidLastReset)
-                        <p class="app-shell-body-copy text-sm">{{ $hwidLastReset->diffForHumans() }}</p>
-                    @endif
+                        @if ($hwidLastReset)
+                            <span class="ops-panel__meta">{{ $hwidLastReset->diffForHumans() }}</span>
+                        @endif
+                    </span>
                 </div>
-
-                <div class="card-shell-muted space-y-2 p-4">
-                    <p class="section-kicker">{{ __('Can reset HWID') }}</p>
-                    <div>
+                <div class="ops-kv">
+                    <span class="ops-kv__label">{{ __('Can reset HWID') }}</span>
+                    <span class="ops-kv__value">
                         <x-status-badge :status="$canResetHwid ? 'active' : 'warning'" :text="$canResetHwid ? __('Yes') : __('No')" />
-                    </div>
+                    </span>
                 </div>
             </div>
 
-            <div class="card-shell-muted space-y-4 p-6">
-                @if ($canResetHwid)
-                    <div class="space-y-2">
-                        <p class="section-kicker">{{ __('Reset availability') }}</p>
-                        <p class="app-shell-body-copy text-sm">
-                            {{ __('You can reset your HWID to bind a new device. This is useful if you have changed hardware.') }}
-                        </p>
-                    </div>
+            @if ($canResetHwid)
+                <p class="ops-panel__meta">
+                    {{ __('You can reset your HWID to bind a new device. This is useful if you have changed hardware.') }}
+                </p>
 
-                    <form action="{{ route('devices.reset-hwid') }}" method="POST" onsubmit="return confirm('{{ $resetHwidConfirmation }}')">
-                        @csrf
+                <form action="{{ route('devices.reset-hwid') }}" method="POST" onsubmit="return confirm('{{ $resetHwidConfirmation }}')">
+                    @csrf
 
-                        <div class="form-actions-cluster justify-start">
-                            <button type="submit" class="btn btn-secondary btn-sm gap-2">
-                                <x-icon name="reset" class="h-4 w-4" />
-                                {{ __('Reset HWID') }}
-                            </button>
-                        </div>
-                    </form>
-                @else
-                    <div class="space-y-3">
-                        <x-status-badge status="warning" :text="__('Cooldown active')" />
-                        <p class="app-shell-body-copy text-sm">
-                            {{ __('You can only reset HWID every 72 hours. Please wait until') }}
-                            {{ $hwidLastReset ? $hwidLastReset->addHours(72)->format('Y-m-d H:i') : __('your first reset') }}.
-                        </p>
+                    <div class="form-actions-cluster justify-start">
+                        <button type="submit" class="btn btn-secondary btn-sm gap-2">
+                            <x-icon name="reset" class="h-4 w-4" />
+                            {{ __('Reset HWID') }}
+                        </button>
                     </div>
-                @endif
-            </div>
+                </form>
+            @else
+                <div class="space-y-3">
+                    <x-status-badge status="warning" :text="__('Cooldown active')" />
+                    <p class="ops-panel__meta">
+                        {{ __('You can only reset HWID every 72 hours. Please wait until') }}
+                        {{ $hwidLastReset ? $hwidLastReset->addHours(72)->format('Y-m-d H:i') : __('your first reset') }}.
+                    </p>
+                </div>
+            @endif
         </section>
     </div>
 </x-app-sidebar-layout>

@@ -4,7 +4,14 @@
     </x-slot>
 
     <x-slot name="subheader">
-        {{ __('Filter the device inventory, preserve export and admin actions, and align the remaining device admin surface with the shared atelier system.') }}
+        {{ __('Device inventory, filters, and admin actions') }}
+    </x-slot>
+
+    <x-slot name="actions">
+        <a href="{{ route('devices.export', request()->query()) }}" class="btn btn-secondary btn-sm gap-2">
+            <x-icon name="cloud" class="h-4 w-4" />
+            {{ __('Export CSV') }}
+        </a>
     </x-slot>
 
     @php
@@ -41,31 +48,17 @@
         };
     @endphp
 
-    <div class="space-y-8" data-page="devices-admin-index">
-        <section class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4" aria-label="{{ __('Device statistics') }}">
-            <x-stat-card :title="__('Total Devices')" :value="$totalDevices" icon="desktop" iconColor="icon-blue" />
-            <x-stat-card :title="__('Bound Devices')" :value="$boundDevices" icon="success" iconColor="icon-green" />
-            <x-stat-card :title="__('Unbound')" :value="$unboundDevices" icon="ban" iconColor="icon-gray" />
-            <x-stat-card :title="__('Never Bound')" :value="$neverBoundDevices" icon="warning" iconColor="icon-yellow" />
+    <div class="ops-page list-deck" data-page="devices-admin-index">
+        <section class="ops-metrics" aria-label="{{ __('Device statistics') }}">
+            <x-ops-metric :label="__('Total Devices')" :value="$totalDevices" />
+            <x-ops-metric :label="__('Bound Devices')" :value="$boundDevices" />
+            <x-ops-metric :label="__('Unbound')" :value="$unboundDevices" />
+            <x-ops-metric :label="__('Never Bound')" :value="$neverBoundDevices" />
         </section>
 
-        <section class="card-shell space-y-6" data-devices-admin-panel>
-            <div class="app-toolbar" data-devices-admin-toolbar>
-                <div>
-                    <p class="section-kicker">{{ __('Inventory') }}</p>
-                    <h2 class="app-toolbar-title">{{ __('Device directory') }}</h2>
-                    <p class="app-toolbar-subtitle">{{ __('Keep the same admin filters, export endpoint, pagination, and reset or unbind actions while matching the accounts and sessions admin surfaces.') }}</p>
-                </div>
+        <section class="ops-workspace list-plane" data-devices-admin-panel>
 
-                <div class="app-toolbar-actions">
-                    <a href="{{ route('devices.export', request()->query()) }}" class="btn btn-secondary btn-sm gap-2">
-                        <x-icon name="cloud" class="h-4 w-4" />
-                        {{ __('Export CSV') }}
-                    </a>
-                </div>
-            </div>
-
-            <x-filter-box :action="route('devices.index')" :totalCount="$devices->total()" :title="__('Filter devices')">
+            <x-filter-box class="ops-bar" :action="route('devices.index')" :totalCount="$devices->total()" :title="__('Filter devices')">
                 <div class="grid grid-cols-1 items-end gap-4 md:grid-cols-12">
                     <div class="space-y-2 md:col-span-6 xl:col-span-5">
                         <label for="search" class="form-label">{{ __('Search') }}</label>
@@ -152,7 +145,6 @@
                         <div class="active-filters__header">
                             <div class="active-filters__copy">
                                 <p class="active-filters__title">{{ __('Active Filters') }}</p>
-                                <p class="active-filters__subtitle">{{ __('Remove a single filter or clear the full device query without changing admin permissions, exports, or pagination behavior.') }}</p>
                             </div>
                             <a href="{{ route('devices.index') }}" class="active-filters__clear">
                                 {{ __('Clear All') }}
@@ -305,7 +297,7 @@
                 @endforelse
             </x-table>
 
-            <div>
+            <div class="ops-foot">
                 <x-pagination :paginator="$devices" />
             </div>
         </section>

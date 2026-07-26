@@ -4,14 +4,10 @@
     </x-slot>
 
     <x-slot name="subheader">
-        {{ __('Track live heartbeats, narrow the session stream, and keep termination controls intact.') }}
+        {{ $isAdmin ?? false ? __('Live heartbeats and termination controls') : __('Your active and expired sessions') }}
     </x-slot>
 
     @php
-        $sessionTitle = $isAdmin ? __('Session management') : __('My sessions');
-        $sessionSubtitle = $isAdmin
-            ? __('Monitor account activity, filter the heartbeat stream, and keep the same query behavior.')
-            : __('Review your active and expired sessions without changing the existing filters or actions.');
         $sessionHeaders = $isAdmin
             ? [__('Account'), __('Session'), __('Activity'), __('Status'), __('Actions')]
             : [__('Session'), __('Activity'), __('Status'), __('Actions')];
@@ -22,27 +18,20 @@
             $currentFilters['direction'] !== 'desc';
     @endphp
 
-    <div class="space-y-8" data-page="sessions-index">
+    <div class="ops-page list-deck" data-page="sessions-index">
         @if ($isAdmin && $statistics)
-            <section class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-5" aria-label="{{ __('Session statistics') }}">
-                <x-stat-card :title="__('Total Sessions')" :value="$statistics['total']" icon="server" iconColor="icon-blue" />
-                <x-stat-card :title="__('Active Sessions')" :value="$statistics['active']" icon="success" iconColor="icon-green" />
-                <x-stat-card :title="__('Expired Sessions')" :value="$statistics['expired']" icon="error" iconColor="icon-red" />
-                <x-stat-card :title="__('Unique Accounts')" :value="$statistics['unique_accounts']" icon="users" iconColor="icon-purple" />
-                <x-stat-card :title="__('Unique Devices')" :value="$statistics['unique_devices']" icon="desktop" iconColor="icon-orange" />
+            <section class="ops-metrics" aria-label="{{ __('Session statistics') }}">
+                <x-ops-metric :label="__('Total Sessions')" :value="$statistics['total']" />
+                <x-ops-metric :label="__('Active Sessions')" :value="$statistics['active']" />
+                <x-ops-metric :label="__('Expired Sessions')" :value="$statistics['expired']" />
+                <x-ops-metric :label="__('Unique Accounts')" :value="$statistics['unique_accounts']" />
             </section>
         @endif
 
-        <section class="card-shell space-y-6" data-sessions-panel>
-            <div class="app-toolbar" data-sessions-toolbar>
-                <div>
-                    <p class="section-kicker">{{ __('Heartbeats') }}</p>
-                    <h2 class="app-toolbar-title">{{ $sessionTitle }}</h2>
-                    <p class="app-toolbar-subtitle">{{ $sessionSubtitle }}</p>
-                </div>
-            </div>
+        <section class="ops-workspace list-plane" data-sessions-panel>
 
             <x-filter-box
+                class="ops-bar"
                 :action="route('sessions.index')"
                 :totalCount="$sessions->total()"
                 :title="__('Filter sessions')"
@@ -119,7 +108,6 @@
                         <div class="active-filters__header">
                             <div class="active-filters__copy">
                                 <p class="active-filters__title">{{ __('Active Filters') }}</p>
-                                <p class="active-filters__subtitle">{{ __('Remove a single filter or clear the whole session query without changing routes.') }}</p>
                             </div>
                             <a href="{{ route('sessions.index') }}" class="active-filters__clear">
                                 {{ __('Clear All') }}
@@ -308,7 +296,7 @@
                 @endforelse
             </x-table>
 
-            <div>
+            <div class="ops-foot">
                 <x-pagination :paginator="$sessions" />
             </div>
         </section>
