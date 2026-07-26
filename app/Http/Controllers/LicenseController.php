@@ -255,10 +255,8 @@ class LicenseController extends Controller
                 ]);
             }
 
+            // Dispatches LicenseActivated internally (audit trail)
             LicenseService::activateLicense($license, $user, $request->ip());
-
-            // Log the event
-            event(new \App\Events\LicenseActivated($license, $user));
 
             return redirect()->route('licenses.show', $license)
                 ->with('success', 'License activated successfully!');
@@ -285,10 +283,8 @@ class LicenseController extends Controller
         }
 
         try {
+            // Dispatches LicenseActivated internally (audit trail)
             LicenseService::activateLicense($license, $user, $request->ip());
-
-            // Log the event
-            event(new \App\Events\LicenseActivated($license, $user));
 
             return redirect()->route('licenses.show', $license)
                 ->with('success', 'License activated successfully!');

@@ -88,7 +88,7 @@ class LicenseService
     {
         self::assertLicenseIsActivatable($license, $account);
 
-        return DB::transaction(function () use ($license, $account, $ipAddress) {
+        $result = DB::transaction(function () use ($license, $account, $ipAddress) {
             // Re-fetch with a pessimistic lock to prevent concurrent activations
             $locked = License::lockForUpdate()->find($license->id);
 
@@ -107,16 +107,26 @@ class LicenseService
                 ->each(function (License $current) {
                     $current->status = LicenseStatus::UPGRADED;
                     $current->save();
+
+                    event(new \App\Events\LicenseUpgraded($current));
                 });
 
-            $result = $locked->activate($account->id, $ipAddress);
+            $saved = $locked->activate($account->id, $ipAddress);
 
             // Sync the caller's instance so it reflects the saved state
             $license->setRawAttributes($locked->getAttributes());
             $license->syncOriginal();
 
-            return $result;
+            return $saved;
         });
+
+        if ($result) {
+            // Dispatched here (not in controllers) so both web and client API
+            // activations produce an audit trail.
+            event(new \App\Events\LicenseActivated($license, $account));
+        }
+
+        return $result;
     }
 
     /**
