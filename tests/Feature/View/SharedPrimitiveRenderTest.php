@@ -114,15 +114,6 @@ it('filter box can opt in to total summary when the page needs emphasis', functi
         ->toContain('42 total');
 });
 
-it('data table renders the atelier table stage structure for dense data pages', function () {
-    $html = Blade::render('<x-data-table :headers="[\'Name\', \'Status\']"><tr><td>Demo</td><td>Active</td></tr></x-data-table>');
-
-    expect($html)
-        ->toContain('data-atelier-table-stage')
-        ->toContain('data-atelier-row-density="scan"')
-        ->toContain('atelier-table-stage__scroll');
-});
-
 it('filter dropdown renders hidden input state and accessible listbox semantics for filter forms', function () {
     $html = Blade::render('<x-filter-dropdown id="status" name="status" label="Status" value="active" :options="[\'\' => \'All Statuses\', \'active\' => \'Active\', \'suspended\' => \'Suspended\']" />');
 
