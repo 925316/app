@@ -18,7 +18,7 @@ class ProfileController extends Controller
     public function edit(Request $request): View
     {
         $user = $request->user();
-        $isAdmin = $user->hasPrivilege(7); // Admin privilege level
+        $isAdmin = $user->isAdmin(); // Admin privilege level
 
         $supportedLocales = (array) config('app.supported_locales', []);
         $currentLocale = app()->getLocale();
@@ -37,7 +37,7 @@ class ProfileController extends Controller
     public function update(ProfileUpdateRequest $request): RedirectResponse
     {
         $user = $request->user();
-        $isAdmin = $user->hasPrivilege(7);
+        $isAdmin = $user->isAdmin();
 
         // Only admin can update username and email
         $validated = $request->validated();

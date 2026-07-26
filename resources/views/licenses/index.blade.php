@@ -1,4 +1,4 @@
-﻿<x-app-sidebar-layout>
+<x-app-sidebar-layout>
     <x-slot name="header">
         {{ __('Licenses') }}
     </x-slot>
@@ -21,7 +21,7 @@
     @endphp
 
     <div class="ops-page list-deck" data-page="licenses-index">
-        @if (Auth::user()->hasPrivilege(7))
+        @if (Auth::user()->isAdmin())
             <section class="ops-metrics" aria-label="{{ __('License statistics') }}">
                 <x-ops-metric :label="__('Total')" :value="$statistics['total']" />
                 <x-ops-metric :label="__('Active')" :value="$statistics['active']" />

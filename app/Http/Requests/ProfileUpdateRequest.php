@@ -23,7 +23,7 @@ class ProfileUpdateRequest extends FormRequest
      */
     public function rules(): array
     {
-        $isAdmin = $this->user()->hasPrivilege(7);
+        $isAdmin = $this->user()->isAdmin();
         $supportedLocales = array_keys((array) config('app.supported_locales', []));
         $localeRules = empty($supportedLocales)
             ? ['nullable', 'string']

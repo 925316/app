@@ -157,6 +157,30 @@ class Account extends Authenticatable implements MustVerifyEmail
     }
 
     /**
+     * Staff privilege or above — full administrative access.
+     */
+    public function isAdmin(): bool
+    {
+        return $this->hasPrivilege(\App\Enums\LicensePrivilege::STAFF->value);
+    }
+
+    /**
+     * Standard privilege or above — holds any usable license.
+     */
+    public function isLicensed(): bool
+    {
+        return $this->hasPrivilege(\App\Enums\LicensePrivilege::STANDARD->value);
+    }
+
+    /**
+     * Tester privilege or above — may view development statistics.
+     */
+    public function hasTesterAccess(): bool
+    {
+        return $this->hasPrivilege(\App\Enums\LicensePrivilege::TESTER->value);
+    }
+
+    /**
      * Get the privilege level from active license
      */
     public function getPrivilegeLevel(): int

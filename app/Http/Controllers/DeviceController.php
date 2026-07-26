@@ -24,11 +24,11 @@ class DeviceController extends Controller
         }
 
         // Check if user has at least standard privilege to access devices
-        if (! $user->hasPrivilege(1)) {
+        if (! $user->isLicensed()) {
             abort(403, 'You need a valid license to access devices.');
         }
 
-        $isAdmin = $user->hasPrivilege(7); // Admin privilege level
+        $isAdmin = $user->isAdmin(); // Admin privilege level
 
         if ($isAdmin) {
             return $this->adminIndex($request);
@@ -90,7 +90,7 @@ class DeviceController extends Controller
         }
 
         // Check if user has at least standard privilege to access device management
-        if (! $user->hasPrivilege(1)) {
+        if (! $user->isLicensed()) {
             abort(403, 'You need a valid license to access device management.');
         }
 
@@ -122,7 +122,7 @@ class DeviceController extends Controller
         }
 
         // Check if user has at least standard privilege to bind devices
-        if (! $user->hasPrivilege(1)) {
+        if (! $user->isLicensed()) {
             abort(403, 'You need a valid license to bind devices.');
         }
 
@@ -200,7 +200,7 @@ class DeviceController extends Controller
         }
 
         // Check if user has at least standard privilege to unbind devices
-        if (! $user->hasPrivilege(1)) {
+        if (! $user->isLicensed()) {
             abort(403, 'You need a valid license to unbind devices.');
         }
 
@@ -258,7 +258,7 @@ class DeviceController extends Controller
         }
 
         // Check if user has at least standard privilege to reset HWID
-        if (! $user->hasPrivilege(1)) {
+        if (! $user->isLicensed()) {
             abort(403, 'You need a valid license to reset HWID.');
         }
 

@@ -21,11 +21,11 @@ class SessionController extends Controller
         }
 
         // Check if user has at least standard privilege
-        if (! $user->hasPrivilege(1)) {
+        if (! $user->isLicensed()) {
             abort(403, 'You need a valid license to access sessions.');
         }
 
-        $isAdmin = $user->hasPrivilege(7);
+        $isAdmin = $user->isAdmin();
 
         if ($isAdmin) {
             return $this->adminIndex($request);
@@ -186,11 +186,11 @@ class SessionController extends Controller
         }
 
         // Check if user has at least standard privilege
-        if (! $user->hasPrivilege(1)) {
+        if (! $user->isLicensed()) {
             abort(403, 'You need a valid license to access sessions.');
         }
 
-        $isAdmin = $user->hasPrivilege(7);
+        $isAdmin = $user->isAdmin();
 
         // Regular users can only view their own sessions
         if (! $isAdmin && $session->account_id !== $user->id) {
@@ -217,11 +217,11 @@ class SessionController extends Controller
         }
 
         // Check if user has at least standard privilege
-        if (! $user->hasPrivilege(1)) {
+        if (! $user->isLicensed()) {
             abort(403, 'You need a valid license to access sessions.');
         }
 
-        $isAdmin = $user->hasPrivilege(7);
+        $isAdmin = $user->isAdmin();
 
         // Regular users can only delete their own sessions
         if (! $isAdmin && $session->account_id !== $user->id) {

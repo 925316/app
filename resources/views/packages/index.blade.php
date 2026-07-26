@@ -8,7 +8,7 @@
     </x-slot>
 
     @php
-        $showDevStats = Auth::user()->hasPrivilege(6) || Auth::user()->hasPrivilege(7);
+        $showDevStats = Auth::user()->hasTesterAccess();
         $gridCols = $showDevStats ? 'xl:grid-cols-4' : 'xl:grid-cols-3';
         $latestStable = $stats['latest_stable'] ?? null;
         $hasChannelFilter = filled(request('channel'));
@@ -131,7 +131,7 @@
             @endif
         </section>
 
-        @if (Auth::user()->hasPrivilege(7))
+        @if (Auth::user()->isAdmin())
             <section class="card-shell space-y-6" data-packages-admin-panel>
                 <div class="app-toolbar">
                     <div>

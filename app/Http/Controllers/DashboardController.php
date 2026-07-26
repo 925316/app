@@ -16,7 +16,7 @@ class DashboardController extends Controller
         $user = Auth::user();
 
         // Get statistics based on user type
-        if ($user->hasPrivilege(7)) { // Admin
+        if ($user->isAdmin()) { // Admin
             $stats = StatisticsService::getSystemHealth();
             $recentActivity = StatisticsService::getRecentActivity();
             $databaseStatus = StatisticsService::getDatabaseStatus();

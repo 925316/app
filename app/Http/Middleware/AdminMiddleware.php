@@ -21,8 +21,7 @@ class AdminMiddleware
             return redirect()->route('login');
         }
 
-        // Check if user has admin privileges (privilege level 7 = staff)
-        if (! $user->hasPrivilege(7)) {
+        if (! $user->isAdmin()) {
             abort(403, 'Unauthorized action. Admin privileges required.');
         }
 

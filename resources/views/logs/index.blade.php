@@ -8,7 +8,7 @@
     </x-slot>
 
     @php
-        $isStaff = Auth::user()->hasPrivilege(7);
+        $isStaff = Auth::user()->isAdmin();
         $hasLogFilters = filled(request('event_type')) || filled(request('event_level')) || filled(request('account_id')) || filled(request('search')) || filled(request('start_date')) || filled(request('end_date'));
     @endphp
 

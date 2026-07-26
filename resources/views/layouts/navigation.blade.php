@@ -15,7 +15,7 @@
                     <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
                         {{ __('Dashboard') }}
                     </x-nav-link>
-                    @if (Auth::user()->hasPrivilege(7))
+                    @if (Auth::user()->isAdmin())
                         <x-nav-link :href="route('accounts.index')" :active="request()->routeIs('accounts.*')">
                             {{ __('Accounts') }}
                         </x-nav-link>
@@ -23,17 +23,17 @@
                     <x-nav-link :href="route('licenses.index')" :active="request()->routeIs('licenses.*')">
                         {{ __('Licenses') }}
                     </x-nav-link>
-                    @if (Auth::user()->hasPrivilege(1))
+                    @if (Auth::user()->isLicensed())
                         <x-nav-link :href="route('devices.index')" :active="request()->routeIs('devices.*')">
                             {{ __('Devices') }}
                         </x-nav-link>
                     @endif
-                    @if (Auth::user()->hasPrivilege(1))
+                    @if (Auth::user()->isLicensed())
                         <x-nav-link :href="route('packages.index')" :active="request()->routeIs('packages.*')">
                             {{ __('Packages') }}
                         </x-nav-link>
                     @endif
-                    @if (Auth::user()->hasPrivilege(7))
+                    @if (Auth::user()->isAdmin())
                         <x-nav-link :href="route('logs.index')" :active="request()->routeIs('logs.*')">
                             {{ __('Logs') }}
                         </x-nav-link>
@@ -88,7 +88,7 @@
             <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
                 {{ __('Dashboard') }}
             </x-responsive-nav-link>
-            @if (Auth::user()->hasPrivilege(7))
+            @if (Auth::user()->isAdmin())
                 <x-responsive-nav-link :href="route('accounts.index')" :active="request()->routeIs('accounts.*')">
                     {{ __('Accounts') }}
                 </x-responsive-nav-link>
@@ -96,17 +96,17 @@
             <x-responsive-nav-link :href="route('licenses.index')" :active="request()->routeIs('licenses.*')">
                 {{ __('Licenses') }}
             </x-responsive-nav-link>
-            @if (Auth::user()->hasPrivilege(1))
+            @if (Auth::user()->isLicensed())
                 <x-responsive-nav-link :href="route('devices.index')" :active="request()->routeIs('devices.*')">
                     {{ __('Devices') }}
                 </x-responsive-nav-link>
             @endif
-            @if (Auth::user()->hasPrivilege(1))
+            @if (Auth::user()->isLicensed())
                 <x-responsive-nav-link :href="route('packages.index')" :active="request()->routeIs('packages.*')">
                     {{ __('Packages') }}
                 </x-responsive-nav-link>
             @endif
-            @if (Auth::user()->hasPrivilege(7))
+            @if (Auth::user()->isAdmin())
                 <x-responsive-nav-link :href="route('logs.index')" :active="request()->routeIs('logs.*')">
                     {{ __('Logs') }}
                 </x-responsive-nav-link>

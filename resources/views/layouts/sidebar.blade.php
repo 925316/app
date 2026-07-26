@@ -55,7 +55,7 @@
                 {{ __('Dashboard') }}
             </x-sidebar-nav-link>
 
-            @if (Auth::user()->hasPrivilege(7))
+            @if (Auth::user()->isAdmin())
                 <x-sidebar-nav-link :href="route('accounts.index')" :active="request()->routeIs('accounts.*')" :icon="'users'" @click="closeMobileSidebar()">
                     {{ __('Accounts') }}
                 </x-sidebar-nav-link>
@@ -65,31 +65,31 @@
                 {{ __('Licenses') }}
             </x-sidebar-nav-link>
 
-            @if (Auth::user()->hasPrivilege(1))
+            @if (Auth::user()->isLicensed())
                 <x-sidebar-nav-link :href="route('devices.index')" :active="request()->routeIs('devices.*')" :icon="'desktop'" @click="closeMobileSidebar()">
                     {{ __('Devices') }}
                 </x-sidebar-nav-link>
             @endif
 
-            @if (Auth::user()->hasPrivilege(1))
+            @if (Auth::user()->isLicensed())
                 <x-sidebar-nav-link :href="route('packages.index')" :active="request()->routeIs('packages.*')" :icon="'package'" @click="closeMobileSidebar()">
                     {{ __('Packages') }}
                 </x-sidebar-nav-link>
             @endif
 
-            @if (Auth::user()->hasPrivilege(7))
+            @if (Auth::user()->isAdmin())
                 <x-sidebar-nav-link :href="route('sessions.index')" :active="request()->routeIs('sessions.*')" :icon="'server'" @click="closeMobileSidebar()">
                     {{ __('Sessions') }}
                 </x-sidebar-nav-link>
             @endif
 
-            @if (Auth::user()->hasPrivilege(7))
+            @if (Auth::user()->isAdmin())
                 <x-sidebar-nav-link :href="route('logs.index')" :active="request()->routeIs('logs.*')" :icon="'document-text'" @click="closeMobileSidebar()">
                     {{ __('Logs') }}
                 </x-sidebar-nav-link>
             @endif
 
-            @if (Auth::user()->hasPrivilege(7))
+            @if (Auth::user()->isAdmin())
                 <x-sidebar-nav-link :href="route('api-signing-keys.index')" :active="request()->routeIs('api-signing-keys.*')" :icon="'shield'" @click="closeMobileSidebar()">
                     {{ __('Signing Keys') }}
                 </x-sidebar-nav-link>

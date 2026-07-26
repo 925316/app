@@ -23,7 +23,7 @@ class LicenseController extends Controller
             abort(403, 'Unauthorized action.');
         }
 
-        if ($user->getPrivilegeLevel() >= 7) { // Admin - can see all licenses
+        if ($user->isAdmin()) { // Admin - can see all licenses
             $query = License::query();
 
             // Filter by status (supports both enum labels and integer values)
@@ -153,7 +153,7 @@ class LicenseController extends Controller
         }
 
         // Regular users can only view their own licenses
-        if ($user->getPrivilegeLevel() < 7 && $license->used_by !== $user->id) {
+        if (! $user->isAdmin() && $license->used_by !== $user->id) {
             abort(403, 'Unauthorized action.');
         }
 
@@ -164,7 +164,7 @@ class LicenseController extends Controller
             'license' => $license,
             'statusHistory' => $statusHistory,
             'account' => $account,
-            'isAdmin' => $user->getPrivilegeLevel() >= 7,
+            'isAdmin' => $user->isAdmin(),
         ]);
     }
 

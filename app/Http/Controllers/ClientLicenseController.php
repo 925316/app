@@ -94,7 +94,7 @@ class ClientLicenseController extends Controller
                 return $this->errorResponse(403, ApiErrorCode::LICENSE_INEFFECTIVE, 'License is not effective.', true);
             }
 
-            if (! $account->hasPrivilege(1)) {
+            if (! $account->isLicensed()) {
                 $this->recordRateLimitFailure($request, 'account.login', 60);
 
                 return $this->errorResponse(403, ApiErrorCode::LICENSE_INEFFECTIVE, 'License is not effective.', true);

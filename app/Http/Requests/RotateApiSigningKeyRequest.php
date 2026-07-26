@@ -11,7 +11,7 @@ class RotateApiSigningKeyRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return $this->user()?->hasPrivilege(7) ?? false;
+        return $this->user()?->isAdmin() ?? false;
     }
 
     /**

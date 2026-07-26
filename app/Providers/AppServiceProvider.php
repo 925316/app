@@ -2,8 +2,10 @@
 
 namespace App\Providers;
 
+use App\Models\Account;
 use App\Translation\EnglishKeyTranslator;
 use Illuminate\Contracts\Translation\Translator as TranslatorContract;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -28,5 +30,11 @@ class AppServiceProvider extends ServiceProvider
     {
         // Register observers
         \App\Models\License::observe(\App\Observers\LicenseObserver::class);
+
+        // Authorization gates — the single vocabulary for privilege checks.
+        // Controllers/views should use these instead of hasPrivilege(N).
+        Gate::define('admin', fn (Account $account) => $account->isAdmin());
+        Gate::define('licensed', fn (Account $account) => $account->isLicensed());
+        Gate::define('tester-access', fn (Account $account) => $account->hasTesterAccess());
     }
 }

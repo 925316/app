@@ -14,7 +14,7 @@ class LogController extends Controller
      */
     public function index(Request $request)
     {
-        if (! Auth::user()->hasPrivilege(7)) {
+        if (! Auth::user()->isAdmin()) {
             abort(403, 'Unauthorized access to system logs.');
         }
 
@@ -103,7 +103,7 @@ class LogController extends Controller
      */
     public function show(EventLog $log)
     {
-        if (! Auth::user()->hasPrivilege(7)) {
+        if (! Auth::user()->isAdmin()) {
             abort(403, 'Unauthorized access to system logs.');
         }
 
@@ -117,7 +117,7 @@ class LogController extends Controller
      */
     public function clear(Request $request)
     {
-        if (! Auth::user()->hasPrivilege(7)) {
+        if (! Auth::user()->isAdmin()) {
             abort(403, 'Unauthorized access to system logs.');
         }
 
