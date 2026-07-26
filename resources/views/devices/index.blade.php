@@ -4,7 +4,14 @@
     </x-slot>
 
     <x-slot name="subheader">
-        {{ __('Review your current binding, keep unbind behavior intact, and browse device history through the shared atelier table system.') }}
+        {{ __('Current binding and device history') }}
+    </x-slot>
+
+    <x-slot name="actions">
+        <a href="{{ route('devices.manage') }}" class="btn btn-primary btn-sm gap-2">
+            <x-icon name="desktop" class="h-4 w-4" />
+            {{ __('Manage Device') }}
+        </a>
     </x-slot>
 
     @php
@@ -16,154 +23,87 @@
             : null;
     @endphp
 
-    <div class="space-y-8" data-page="devices-index">
-        <section class="grid grid-cols-1 gap-4 md:grid-cols-3" aria-label="{{ __('Device statistics') }}">
-            <x-stat-card :title="__('Total History Entries')" :value="$historyTotal" icon="desktop" iconColor="icon-blue" />
-            <x-stat-card :title="__('Visible On This Page')" :value="$visibleHistoryCount" icon="info" iconColor="icon-purple" />
-            <x-stat-card :title="__('Current Binding')" :value="$currentDevice ? __('Bound') : __('None')" :icon="$currentDevice ? 'success' : 'warning'" :iconColor="$currentDevice ? 'icon-green' : 'icon-yellow'" />
+    <div class="ops-page list-deck" data-page="devices-index">
+        <section class="ops-metrics" aria-label="{{ __('Device statistics') }}">
+            <x-ops-metric :label="__('Total History Entries')" :value="$historyTotal" />
+            <x-ops-metric :label="__('Visible On This Page')" :value="$visibleHistoryCount" />
+            <x-ops-metric :label="__('Current Binding')" :value="$currentDevice ? __('Bound') : __('None')" />
         </section>
 
-        <section class="card-shell space-y-6" data-devices-panel>
-            <div class="app-toolbar" data-devices-toolbar>
+        <section class="ops-panel" aria-label="{{ __('Current device') }}">
+            @if ($currentDevice)
+                <div class="flex flex-wrap items-start justify-between gap-4">
+                    <div class="ops-panel__head">
+                        <h3 class="ops-panel__title">{{ __('Current device') }}</h3>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <x-status-badge status="active" :text="__('Currently Bound')" />
+                            <button
+                                type="button"
+                                class="badge badge-default table-inline-copy max-w-full"
+                                title="{{ $currentDevice->hwid_hash }}"
+                                aria-label="{{ __('Copy full HWID') }}"
+                                data-copy-value="{{ $currentDevice->hwid_hash }}"
+                                data-device-hwid-copy="true"
+                                onclick="copyDeviceValue(this)"
+                            >
+                                <span class="table-truncate table-truncate-lg font-mono text-sm">
+                                    {{ $currentDeviceShortHwid }}
+                                </span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <form action="{{ route('devices.unbind') }}" method="POST" onsubmit="return confirm('{{ $unbindDeviceConfirmation }}')">
+                        @csrf
+                        <x-danger-button class="btn-sm">
+                            {{ __('Unbind Current Device') }}
+                        </x-danger-button>
+                    </form>
+                </div>
+
                 <div>
-                    <p class="section-kicker">{{ __('Binding History') }}</p>
-                    <h2 class="app-toolbar-title">{{ __('My device history') }}</h2>
-                    <p class="app-toolbar-subtitle">{{ __('Surface the same current binding and unbind controls with the shared summary, action, and empty-state language.') }}</p>
-                </div>
-
-                <div class="app-toolbar-actions">
-                    <a href="{{ route('devices.manage') }}" class="btn btn-primary btn-sm gap-2">
-                        <x-icon name="desktop" class="h-4 w-4" />
-                        {{ __('Manage Device') }}
-                    </a>
-                </div>
-            </div>
-
-            <div class="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1.3fr)_minmax(18rem,0.9fr)]">
-                <div class="card-shell-muted space-y-5 p-6">
-                    @if ($currentDevice)
-                        <div class="flex flex-wrap items-start justify-between gap-4">
-                            <div class="space-y-3">
-                                <div class="flex flex-wrap items-center gap-2">
-                                    <x-status-badge status="active" :text="__('Currently Bound')" />
-                                    <span class="badge badge-info">{{ __('Live binding') }}</span>
-                                </div>
-
-                                <div>
-                                    <p class="section-kicker">{{ __('Current device') }}</p>
-                                    <div class="mt-2">
-                                        <button
-                                            type="button"
-                                            class="badge badge-default table-inline-copy max-w-full"
-                                            title="{{ $currentDevice->hwid_hash }}"
-                                            aria-label="{{ __('Copy full HWID') }}"
-                                            data-copy-value="{{ $currentDevice->hwid_hash }}"
-                                            data-device-hwid-copy="true"
-                                            onclick="copyDeviceValue(this)"
-                                        >
-                                            <span class="table-truncate table-truncate-lg font-mono text-sm">
-                                                {{ $currentDeviceShortHwid }}
-                                            </span>
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="card-shell-muted min-w-[14rem] space-y-2 self-start p-4">
-                                <p class="section-kicker">{{ __('Bound since') }}</p>
-                                <p class="card-heading text-base font-semibold">
-                                    {{ $currentDevice->bound_at ? $currentDevice->bound_at->format('Y-m-d H:i') : __('Unknown') }}
-                                </p>
-                                @if ($currentDevice->bound_at)
-                                    <p class="app-shell-body-copy text-sm">{{ $currentDevice->bound_at->diffForHumans() }}</p>
-                                @endif
-                            </div>
-                        </div>
-
-                        <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
-                            <div class="card-shell-muted space-y-2 p-4">
-                                <p class="section-kicker">{{ __('IP address') }}</p>
-                                <p class="card-heading text-base font-semibold">
-                                    {{ $currentDevice->ip_address ?? __('Unknown') }}
-                                </p>
-                            </div>
-
-                            <div class="card-shell-muted space-y-2 p-4">
-                                <p class="section-kicker">{{ __('Region') }}</p>
-                                <p class="card-heading text-base font-semibold">
-                                    {{ $currentDevice->country_code ?? __('Unknown') }}
-                                </p>
-                            </div>
-
-                            <div class="card-shell-muted space-y-2 p-4">
-                                <p class="section-kicker">{{ __('Last seen') }}</p>
-                                <p class="card-heading text-base font-semibold">
-                                    {{ $currentDevice->last_seen_at ? $currentDevice->last_seen_at->format('Y-m-d H:i') : __('Unknown') }}
-                                </p>
-                                @if ($currentDevice->last_seen_at)
-                                    <p class="app-shell-body-copy text-sm">{{ $currentDevice->last_seen_at->diffForHumans() }}</p>
-                                @endif
-                            </div>
-                        </div>
-
-                        <form action="{{ route('devices.unbind') }}" method="POST" onsubmit="return confirm('{{ $unbindDeviceConfirmation }}')">
-                            @csrf
-
-                            <div class="form-actions-cluster justify-start">
-                                <x-danger-button class="btn-sm">
-                                    {{ __('Unbind Current Device') }}
-                                </x-danger-button>
-                            </div>
-                        </form>
-                    @else
-                        <div class="flex items-start gap-4">
-                            <span class="card-icon-container icon-yellow shrink-0">
-                                <x-icon name="warning" class="h-6 w-6" />
-                            </span>
-
-                            <div class="space-y-3">
-                                <div class="flex flex-wrap items-center gap-2">
-                                    <x-status-badge status="warning" :text="__('No Device Bound')" />
-                                </div>
-
-                                <div>
-                                    <p class="section-kicker">{{ __('Binding status') }}</p>
-                                    <h3 class="card-heading text-xl font-semibold">{{ __('No active device binding') }}</h3>
-                                </div>
-
-                                <p class="app-shell-body-copy text-sm">
-                                    {{ __('You have not bound any device to your account yet. Use the management surface to bind a device without changing the current routes or ownership rules.') }}
-                                </p>
-                            </div>
-                        </div>
-                    @endif
-                </div>
-
-                <aside class="card-shell-muted flex flex-col justify-between gap-6 p-6">
-                    <div class="space-y-3">
-                        <p class="section-kicker">{{ __('Control surface') }}</p>
-                        <h3 class="card-heading text-lg font-semibold">{{ __('Binding actions') }}</h3>
-                        <p class="app-shell-body-copy text-sm">
-                            {{ $currentDevice
-                                ? __('Open device management to review the full binding details, reset availability, and the same unbind controls in one place.')
-                                : __('Open device management to bind your first device and review reset availability from the same shared control surface.') }}
-                        </p>
+                    <div class="ops-kv">
+                        <span class="ops-kv__label">{{ __('Bound since') }}</span>
+                        <span class="ops-kv__value">
+                            {{ $currentDevice->bound_at ? $currentDevice->bound_at->format('Y-m-d H:i') : __('Unknown') }}
+                            @if ($currentDevice->bound_at)
+                                <span class="ops-panel__meta">{{ $currentDevice->bound_at->diffForHumans() }}</span>
+                            @endif
+                        </span>
                     </div>
-
-                    <div class="grid gap-3">
-                        <a href="{{ route('devices.manage') }}" class="btn btn-primary btn-sm justify-center gap-2">
-                            <x-icon name="desktop" class="h-4 w-4" />
-                            {{ __('Open Device Management') }}
-                        </a>
-
-                        <a href="{{ route('devices.index') }}" class="btn btn-secondary btn-sm justify-center gap-2">
-                            <x-icon name="info" class="h-4 w-4" />
-                            {{ __('Refresh History') }}
-                        </a>
+                    <div class="ops-kv">
+                        <span class="ops-kv__label">{{ __('IP address') }}</span>
+                        <span class="ops-kv__value table-code">{{ $currentDevice->ip_address ?? __('Unknown') }}</span>
                     </div>
-                </aside>
-            </div>
+                    <div class="ops-kv">
+                        <span class="ops-kv__label">{{ __('Region') }}</span>
+                        <span class="ops-kv__value">{{ $currentDevice->country_code ?? __('Unknown') }}</span>
+                    </div>
+                    <div class="ops-kv">
+                        <span class="ops-kv__label">{{ __('Last seen') }}</span>
+                        <span class="ops-kv__value">
+                            {{ $currentDevice->last_seen_at ? $currentDevice->last_seen_at->format('Y-m-d H:i') : __('Unknown') }}
+                            @if ($currentDevice->last_seen_at)
+                                <span class="ops-panel__meta">{{ $currentDevice->last_seen_at->diffForHumans() }}</span>
+                            @endif
+                        </span>
+                    </div>
+                </div>
+            @else
+                <div class="ops-panel__head">
+                    <h3 class="ops-panel__title">{{ __('No active device binding') }}</h3>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <x-status-badge status="warning" :text="__('No Device Bound')" />
+                    </div>
+                </div>
 
+                <p class="ops-panel__meta">
+                    {{ __('You have not bound any device to your account yet. Use the management surface to bind a device without changing the current routes or ownership rules.') }}
+                </p>
+            @endif
+        </section>
+
+        <section class="ops-workspace list-plane" data-devices-panel aria-label="{{ __('My device history') }}">
             <x-table :headers="[__('Device'), __('Activity'), __('Status'), __('Actions')]" :emptyColspan="4" compact="true" ariaLabel="{{ __('Device history table') }}">
                 @forelse ($devices as $device)
                     <tr class="table-row">
@@ -243,7 +183,7 @@
                 @endforelse
             </x-table>
 
-            <div>
+            <div class="ops-foot">
                 <x-pagination :paginator="$devices" />
             </div>
         </section>
