@@ -1,11 +1,16 @@
 @php use App\Enums\LicensePrivilege; @endphp
 <x-app-sidebar-layout>
     <x-slot name="header">
-        {{ __('Account Details') }}
+        {{ $account->username }}
     </x-slot>
 
     <x-slot name="subheader">
-        {{ __('Carry the atelier account directory system into the detail view without changing account actions, modal workflows, or related records.') }}
+        {{ __('Account record, licenses, devices, and activity') }}
+    </x-slot>
+
+    <x-slot name="actions">
+        <a href="{{ route('accounts.edit', $account) }}" class="btn btn-primary btn-sm">{{ __('Edit Account') }}</a>
+        <a href="{{ route('accounts.index') }}" class="btn btn-secondary btn-sm">{{ __('Back to Accounts') }}</a>
     </x-slot>
 
     @php
@@ -16,187 +21,129 @@
         $adminUnbindDeviceConfirmation = __('Are you sure you want to unbind this device from the account?');
     @endphp
 
-    <div class="space-y-8" data-page="accounts-show">
-        <section class="card-shell space-y-6">
-            <div class="app-toolbar">
-                <div>
-                    <p class="section-kicker">{{ __('Account') }}</p>
-                    <h2 class="app-toolbar-title">{{ $account->username }}</h2>
-                    <div class="mt-3 flex flex-wrap items-center gap-2">
-                        <x-status-badge :status="$account->isCurrentlySuspended ? 'suspended' : 'active'" :text="$accountStatusText" />
-                        <x-status-badge :status="$account->email_verified_at ? 'verified' : 'unverified'" :text="$account->email_verified_at ? __('Verified') : __('Unverified')" />
-                        <x-status-badge :status="strtolower($accountPrivilegeLabel)" :text="ucfirst($accountPrivilegeLabel)" />
-                    </div>
-                    <p class="mt-3 app-shell-body-copy text-sm">{{ __('ID:') }} #{{ $account->id }}</p>
-                </div>
+    <div class="ops-page" data-page="accounts-show">
+        <section class="ops-metrics" aria-label="{{ __('Account statistics') }}">
+            <x-ops-metric :label="__('Licenses')" :value="$account->licenses->count()" />
+            <x-ops-metric :label="__('Devices')" :value="$account->devices_count" />
+            <x-ops-metric :label="__('Bound Devices')" :value="$boundDevicesCount" />
+            <x-ops-metric :label="__('HWID Resets')" :value="$account->hwid_reset_count" />
+        </section>
 
-                <div class="app-toolbar-actions">
-                    <x-primary-button tag="a" href="{{ route('accounts.edit', $account) }}" class="btn-sm gap-2">
-                        <x-icon name="document" class="h-4 w-4" />
-                        {{ __('Edit Account') }}
-                    </x-primary-button>
-
-                    <x-secondary-button tag="a" href="{{ route('accounts.index') }}" class="btn-sm gap-2">
-                        <x-icon name="reset" class="h-4 w-4" />
-                        {{ __('Back to Accounts') }}
-                    </x-secondary-button>
-                </div>
+        <section class="ops-signals" aria-label="{{ __('Account state') }}">
+            <div class="ops-signal">
+                <span class="ops-signal__label">{{ __('Status') }}</span>
+                <span class="ops-signal__value">
+                    <x-status-badge :status="$account->isCurrentlySuspended ? 'suspended' : 'active'" :text="$accountStatusText" />
+                </span>
             </div>
+            <div class="ops-signal">
+                <span class="ops-signal__label">{{ __('Email') }}</span>
+                <span class="ops-signal__value">
+                    <x-status-badge :status="$account->email_verified_at ? 'verified' : 'unverified'" :text="$account->email_verified_at ? __('Verified') : __('Unverified')" />
+                </span>
+            </div>
+            <div class="ops-signal">
+                <span class="ops-signal__label">{{ __('Privilege') }}</span>
+                <span class="ops-signal__value">
+                    <x-status-badge :status="strtolower($accountPrivilegeLabel)" :text="ucfirst($accountPrivilegeLabel)" />
+                </span>
+            </div>
+        </section>
 
-            <section class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4" aria-label="{{ __('Account statistics') }}">
-                <x-stat-card :title="__('Licenses')" :value="$account->licenses->count()" icon="document" iconColor="icon-blue" />
-                <x-stat-card :title="__('Devices')" :value="$account->devices_count" icon="desktop" iconColor="icon-purple" />
-                <x-stat-card :title="__('Bound Devices')" :value="$boundDevicesCount" icon="success" iconColor="icon-green" />
-                <x-stat-card :title="__('HWID Resets')" :value="$account->hwid_reset_count" icon="warning" iconColor="icon-yellow" />
+        <div class="ops-split">
+            <section class="ops-panel" aria-label="{{ __('Account information') }}">
+                <div class="ops-panel__head">
+                    <h3 class="ops-panel__title">{{ __('Account information') }}</h3>
+                </div>
+                <div>
+                    <div class="ops-kv">
+                        <span class="ops-kv__label">{{ __('Account ID') }}</span>
+                        <span class="ops-kv__value">#{{ $account->id }}</span>
+                    </div>
+                    <div class="ops-kv">
+                        <span class="ops-kv__label">{{ __('Username') }}</span>
+                        <span class="ops-kv__value">{{ $account->username }}</span>
+                    </div>
+                    <div class="ops-kv">
+                        <span class="ops-kv__label">{{ __('Email') }}</span>
+                        <span class="ops-kv__value break-all">{{ $account->email }}</span>
+                    </div>
+                    <div class="ops-kv">
+                        <span class="ops-kv__label">{{ __('Privilege level') }}</span>
+                        <span class="ops-kv__value">{{ ucfirst($accountPrivilegeLabel) }}</span>
+                    </div>
+                </div>
             </section>
-        </section>
 
-        <section class="card-shell space-y-6">
-            <div class="app-toolbar">
+            <section class="ops-panel" aria-label="{{ __('Login information') }}">
+                <div class="ops-panel__head">
+                    <h3 class="ops-panel__title">{{ __('Login information') }}</h3>
+                </div>
                 <div>
-                    <p class="section-kicker">{{ __('Overview') }}</p>
-                    <h2 class="app-toolbar-title">{{ __('Account overview') }}</h2>
-                    <p class="app-toolbar-subtitle">{{ __('Keep the same account facts, but present them in the shared atelier detail language.') }}</p>
-                </div>
-            </div>
-
-            <div class="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
-                <div class="card-shell-muted space-y-4 p-6">
-                    <div>
-                        <p class="section-kicker">{{ __('Identity') }}</p>
-                        <h3 class="card-heading text-lg font-semibold">{{ __('Account information') }}</h3>
+                    <div class="ops-kv">
+                        <span class="ops-kv__label">{{ __('Last login') }}</span>
+                        <span class="ops-kv__value">{{ $account->last_login_at ? $account->last_login_at->format('Y-m-d H:i:s') : __('Never') }}</span>
                     </div>
-
-                    <div class="grid gap-4">
-                        <div class="card-shell-muted space-y-2 p-4">
-                            <p class="section-kicker">{{ __('Username') }}</p>
-                            <p class="card-value text-sm font-semibold">{{ $account->username }}</p>
-                        </div>
-
-                        <div class="card-shell-muted space-y-2 p-4">
-                            <p class="section-kicker">{{ __('Email') }}</p>
-                            <p class="card-value break-all text-sm font-semibold">{{ $account->email }}</p>
-                            <x-status-badge :status="$account->email_verified_at ? 'verified' : 'unverified'" :text="$account->email_verified_at ? __('Verified') : __('Unverified')" />
-                        </div>
-
-                        <div class="card-shell-muted space-y-2 p-4">
-                            <p class="section-kicker">{{ __('Privilege level') }}</p>
-                            <div class="flex flex-wrap items-center gap-2">
-                                <x-status-badge :status="strtolower($accountPrivilegeLabel)" :text="ucfirst($accountPrivilegeLabel)" />
-                                <span class="app-shell-body-copy text-sm">{{ __('Status:') }} {{ $accountStatusText }}</span>
-                            </div>
-                        </div>
+                    <div class="ops-kv">
+                        <span class="ops-kv__label">{{ __('Last IP address') }}</span>
+                        <span class="ops-kv__value table-code">{{ $account->last_ip_address ?? __('N/A') }}</span>
                     </div>
-                </div>
-
-                <div class="card-shell-muted space-y-4 p-6">
-                    <div>
-                        <p class="section-kicker">{{ __('Access') }}</p>
-                        <h3 class="card-heading text-lg font-semibold">{{ __('Login information') }}</h3>
+                    <div class="ops-kv">
+                        <span class="ops-kv__label">{{ __('Registered') }}</span>
+                        <span class="ops-kv__value">{{ $account->created_at->format('Y-m-d H:i:s') }}</span>
                     </div>
-
-                    <div class="grid gap-4">
-                        <div class="card-shell-muted space-y-2 p-4">
-                            <p class="section-kicker">{{ __('Last login') }}</p>
-                            <p class="card-value text-sm font-semibold">{{ $account->last_login_at ? $account->last_login_at->diffForHumans() : __('Never') }}</p>
-                            @if ($account->last_login_at)
-                                <p class="app-shell-body-copy text-sm">{{ $account->last_login_at->format('Y-m-d H:i:s') }}</p>
-                            @endif
-                        </div>
-
-                        <div class="card-shell-muted space-y-2 p-4">
-                            <p class="section-kicker">{{ __('Last IP address') }}</p>
-                            <p class="card-value font-mono text-sm font-semibold">{{ $account->last_ip_address ?? __('N/A') }}</p>
-                        </div>
-
-                        <div class="card-shell-muted space-y-2 p-4">
-                            <p class="section-kicker">{{ __('Registered') }}</p>
-                            <p class="card-value text-sm font-semibold">{{ $account->created_at->format('Y-m-d H:i:s') }}</p>
-                            <p class="app-shell-body-copy text-sm">{{ $account->created_at->diffForHumans() }}</p>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="card-shell-muted space-y-4 p-6">
-                    <div>
-                        <p class="section-kicker">{{ __('Devices') }}</p>
-                        <h3 class="card-heading text-lg font-semibold">{{ __('Device information') }}</h3>
-                    </div>
-
-                    <div class="grid gap-4">
-                        <div class="card-shell-muted space-y-2 p-4">
-                            <p class="section-kicker">{{ __('Total devices') }}</p>
-                            <p class="card-value text-sm font-semibold">{{ $account->devices_count }}</p>
-                        </div>
-
-                        <div class="card-shell-muted space-y-2 p-4">
-                            <p class="section-kicker">{{ __('Bound devices') }}</p>
-                            <p class="card-value text-sm font-semibold">{{ $boundDevicesCount }}</p>
-                        </div>
-
-                        <div class="card-shell-muted space-y-2 p-4">
-                            <p class="section-kicker">{{ __('HWID resets') }}</p>
-                            <p class="card-value text-sm font-semibold">{{ $account->hwid_reset_count }}</p>
+                    <div class="ops-kv">
+                        <span class="ops-kv__label">{{ __('HWID resets') }}</span>
+                        <span class="ops-kv__value">
+                            {{ $account->hwid_reset_count }}
                             @if ($account->hwid_last_reset_at)
-                                <p class="app-shell-body-copy text-sm">{{ __('Last reset:') }} {{ $account->hwid_last_reset_at->diffForHumans() }}</p>
+                                <span class="ops-panel__meta">{{ __('Last reset:') }} {{ $account->hwid_last_reset_at->diffForHumans() }}</span>
                             @endif
-                        </div>
+                        </span>
                     </div>
                 </div>
+            </section>
+        </div>
+
+        <section class="ops-panel" aria-label="{{ __('Account actions') }}">
+            <div class="ops-panel__head">
+                <h3 class="ops-panel__title">{{ __('Account actions') }}</h3>
             </div>
-        </section>
-
-        <section class="card-shell space-y-6">
-            <div class="app-toolbar">
-                <div>
-                    <p class="section-kicker">{{ __('Operations') }}</p>
-                    <h2 class="app-toolbar-title">{{ __('Account actions') }}</h2>
-                    <p class="app-toolbar-subtitle">{{ __('All existing account actions stay unchanged; this section only brings them into the shared handoff styling.') }}</p>
-                </div>
-            </div>
-
-            <div class="card-shell-muted p-6">
-                <div class="flex flex-wrap gap-3">
-                    @if ($account->isCurrentlySuspended)
-                        <form action="{{ route('accounts.unsuspend', $account) }}" method="POST">
-                            @csrf
-                            <x-primary-button type="submit" class="btn-sm">{{ __('Unsuspend Account') }}</x-primary-button>
-                        </form>
-                    @else
-                        <button type="button" onclick="openSuspendModal('{{ $account->id }}')" class="btn btn-danger btn-sm">
-                            {{ __('Suspend Account') }}
-                        </button>
-                    @endif
-
-                    @if (!$account->email_verified_at)
-                        <form action="{{ route('accounts.verify-email', $account) }}" method="POST">
-                            @csrf
-                            <x-primary-button type="submit" class="btn-sm">{{ __('Verify Email') }}</x-primary-button>
-                        </form>
-                    @endif
-
-                    <button type="button" onclick="openResetHwidModal('{{ $account->id }}')" class="btn btn-secondary btn-sm">
-                        {{ __('Reset HWID') }}
-                    </button>
-
-                    <form action="{{ route('accounts.destroy', $account) }}" method="POST">
+            <div class="flex flex-wrap gap-3">
+                @if ($account->isCurrentlySuspended)
+                    <form action="{{ route('accounts.unsuspend', $account) }}" method="POST">
                         @csrf
-                        @method('DELETE')
-                        <x-danger-button type="submit" class="btn-sm">{{ __('Delete Account') }}</x-danger-button>
+                        <button type="submit" class="btn btn-primary btn-sm">{{ __('Unsuspend Account') }}</button>
                     </form>
-                </div>
+                @else
+                    <button type="button" onclick="openSuspendModal('{{ $account->id }}')" class="btn btn-danger btn-sm">
+                        {{ __('Suspend Account') }}
+                    </button>
+                @endif
+
+                @if (!$account->email_verified_at)
+                    <form action="{{ route('accounts.verify-email', $account) }}" method="POST">
+                        @csrf
+                        <button type="submit" class="btn btn-primary btn-sm">{{ __('Verify Email') }}</button>
+                    </form>
+                @endif
+
+                <button type="button" onclick="openResetHwidModal('{{ $account->id }}')" class="btn btn-secondary btn-sm">
+                    {{ __('Reset HWID') }}
+                </button>
+
+                <form action="{{ route('accounts.destroy', $account) }}" method="POST">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="btn btn-danger btn-sm">{{ __('Delete Account') }}</button>
+                </form>
             </div>
         </section>
 
-        <section class="card-shell space-y-6">
-            <div class="app-toolbar">
-                <div>
-                    <p class="section-kicker">{{ __('Licenses') }}</p>
-                    <h2 class="app-toolbar-title">{{ __('Assigned licenses') }}</h2>
-                    <p class="app-toolbar-subtitle">{{ __('Convert the raw license list into the shared table system without changing destinations or record content.') }}</p>
-                </div>
+        <section class="ops-workspace" aria-label="{{ __('Assigned licenses') }}">
+            <div class="ops-bar">
+                <h3 class="ops-panel__title">{{ __('Assigned licenses') }}</h3>
             </div>
-
             <x-table :headers="[__('License Key'), __('Privilege'), __('Status'), __('Expires At'), __('Actions')]" :emptyColspan="5" ariaLabel="{{ __('Account licenses table') }}">
                 @forelse ($account->licenses as $license)
                     <tr class="table-row">
@@ -242,15 +189,10 @@
             </x-table>
         </section>
 
-        <section class="card-shell space-y-6">
-            <div class="app-toolbar">
-                <div>
-                    <p class="section-kicker">{{ __('Devices') }}</p>
-                    <h2 class="app-toolbar-title">{{ __('Registered devices') }}</h2>
-                    <p class="app-toolbar-subtitle">{{ __('Keep the same device data while normalizing it into the shared table language.') }}</p>
-                </div>
+        <section class="ops-workspace" aria-label="{{ __('Registered devices') }}">
+            <div class="ops-bar">
+                <h3 class="ops-panel__title">{{ __('Registered devices') }}</h3>
             </div>
-
             <x-table :headers="[__('Device'), __('HWID Hash'), __('Status'), __('First Seen'), __('Last Seen'), __('Bound At'), __('Actions')]" :emptyColspan="7" compact="true" ariaLabel="{{ __('Account devices table') }}">
                 @forelse ($account->devices as $device)
                     <tr class="table-row" id="account-device-{{ $device->id }}">
@@ -333,23 +275,20 @@
             </x-table>
         </section>
 
-        <section class="card-shell space-y-6">
-            <div class="app-toolbar">
-                <div>
-                    <p class="section-kicker">{{ __('Recent Activity') }}</p>
-                    <h2 class="app-toolbar-title">{{ __('Account event stream') }}</h2>
-                    <p class="app-toolbar-subtitle">{{ __('Preserve the existing activity payloads while presenting them as atelier event cards.') }}</p>
-                </div>
+        <section class="ops-panel" aria-label="{{ __('Account event stream') }}">
+            <div class="ops-panel__head">
+                <h3 class="ops-panel__title">{{ __('Account event stream') }}</h3>
+                <p class="ops-panel__meta">{{ __('Recent Activity') }}</p>
             </div>
 
             @if ($account->eventLogs->isEmpty())
-                <div class="table-empty-state card-shell-muted px-6 py-12 text-center">
+                <div class="table-empty-state px-6 py-12 text-center">
                     <x-icon name="document" class="table-empty-icon" />
                     <p class="table-empty-title">{{ __('No activity found for this account.') }}</p>
                     <p class="table-empty-copy">{{ __('Recent account events will appear here once they are recorded.') }}</p>
                 </div>
             @else
-                <div class="space-y-4">
+                <div>
                     @foreach ($account->eventLogs as $log)
                         @php
                             $eventBadge = match ($log->event_level) {
@@ -359,19 +298,16 @@
                             };
                         @endphp
 
-                        <div class="card-shell-muted space-y-4 p-5">
-                            <div class="flex flex-wrap items-start justify-between gap-3">
+                        <div class="ops-kv flex-col items-stretch gap-2">
+                            <div class="flex flex-wrap items-center justify-between gap-3">
                                 <div class="flex flex-wrap items-center gap-2">
                                     <x-status-badge :status="$eventBadge" :text="$log->event_type" />
-                                    <span class="app-shell-body-copy text-sm">{{ $log->created_at->diffForHumans() }}</span>
+                                    <span class="ops-panel__meta">{{ $log->created_at->diffForHumans() }}</span>
                                 </div>
-
                                 <span class="badge badge-default">{{ __('ID:') }} {{ $log->id }}</span>
                             </div>
 
-                            <div class="card-shell-muted p-4">
-                                <pre class="table-code app-shell-body-copy overflow-x-auto whitespace-pre-wrap break-all bg-transparent text-xs">{{ json_encode($log->details, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) }}</pre>
-                            </div>
+                            <pre class="table-code overflow-x-auto whitespace-pre-wrap break-all text-xs">{{ json_encode($log->details, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) }}</pre>
                         </div>
                     @endforeach
                 </div>
@@ -386,7 +322,6 @@
                     </span>
 
                     <div class="space-y-1">
-                        <p class="section-kicker">{{ __('Account actions') }}</p>
                         <h3 class="card-heading text-lg font-semibold">{{ __('Suspend Account') }}</h3>
                     </div>
                 </div>
@@ -424,7 +359,6 @@
                     </span>
 
                     <div class="space-y-1">
-                        <p class="section-kicker">{{ __('Device actions') }}</p>
                         <h3 class="card-heading text-lg font-semibold">{{ __('Reset HWID') }}</h3>
                     </div>
                 </div>

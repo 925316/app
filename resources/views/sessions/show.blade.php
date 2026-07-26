@@ -1,10 +1,10 @@
 <x-app-sidebar-layout>
     <x-slot name="header">
-        {{ __('Session Details') }}
+        {{ __('Session') }} #{{ $session->id }}
     </x-slot>
 
     <x-slot name="subheader">
-        {{ __('Inspect a single heartbeat session with the same atelier framing used on the management index while preserving copy and termination behavior.') }}
+        {{ __('Heartbeat session record') }}
     </x-slot>
 
     @php
@@ -13,7 +13,6 @@
         $sessionTokenPreview = \Illuminate\Support\Str::limit($sessionToken, 28, '...');
         $sessionClientVersion = (string) ($session->client_version ?? __('Unknown'));
         $sessionClientVersionPreview = \Illuminate\Support\Str::limit($sessionClientVersion, 22, '...');
-        $sessionClientVersionMetric = \Illuminate\Support\Str::limit($sessionClientVersion, 18, '...');
         $deviceHash = (string) ($session->device->hwid_hash ?? '');
         $deviceHashPreview = $deviceHash !== ''
             ? \Illuminate\Support\Str::limit($deviceHash, 28, '...')
@@ -21,215 +20,163 @@
         $deviceDisplayName = (string) ($session->device->device_name ?? $session->device->hwid_hash ?? __('Unknown Device'));
     @endphp
 
-    <div class="space-y-8" data-page="sessions-show">
-        <section class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4" aria-label="{{ __('Session statistics') }}">
-            <x-stat-card :title="__('Status')" :value="$session->isActive() ? __('Active') : __('Expired')" icon="server" :iconColor="$session->isActive() ? 'icon-green' : 'icon-red'" />
-            <x-stat-card :title="__('Last Heartbeat')" :value="$session->last_heartbeat_at ? $session->last_heartbeat_at->diffForHumans() : __('Never')" icon="success" iconColor="icon-blue" />
-            <x-stat-card :title="__('Session Age')" :value="$session->age_in_minutes !== null ? number_format($session->age_in_minutes, 2).' '.__('min') : __('Unknown')" icon="document" iconColor="icon-purple" />
-            <x-stat-card :title="__('Client')" :value="$sessionClientVersionMetric" icon="desktop" iconColor="icon-orange" />
+    <x-slot name="actions">
+        <a href="{{ route('sessions.index') }}" class="btn btn-secondary btn-sm">{{ __('Back to Sessions') }}</a>
+        <form action="{{ route('sessions.destroy', $session) }}" method="POST" onsubmit="return confirm('{{ $terminateSessionConfirmation }}')">
+            @csrf
+            @method('DELETE')
+            <button type="submit" class="btn btn-danger btn-sm">{{ __('Terminate Session') }}</button>
+        </form>
+    </x-slot>
+
+    <div class="ops-page" data-page="sessions-show">
+        <section class="ops-metrics" aria-label="{{ __('Session statistics') }}">
+            <x-ops-metric :label="__('Status')" :value="$session->isActive() ? __('Active') : __('Expired')" />
+            <x-ops-metric :label="__('Last Heartbeat')" :value="$session->last_heartbeat_at ? $session->last_heartbeat_at->diffForHumans() : __('Never')" />
+            <x-ops-metric :label="__('Session Age')" :value="$session->age_in_minutes !== null ? number_format($session->age_in_minutes, 2).' '.__('min') : __('Unknown')" />
+            <x-ops-metric :label="__('Client')" :value="\Illuminate\Support\Str::limit($sessionClientVersion, 18, '...')" />
         </section>
 
-        <section class="card-shell space-y-6">
-            <div class="app-toolbar">
+        <div class="ops-split">
+            <section class="ops-panel" aria-label="{{ __('Session basics') }}">
+                <div class="ops-panel__head">
+                    <h3 class="ops-panel__title">{{ __('Session basics') }}</h3>
+                </div>
                 <div>
-                    <p class="section-kicker">{{ __('Heartbeat Session') }}</p>
-                    <h2 class="app-toolbar-title">{{ __('Session') }} #{{ $session->id }}</h2>
-                    <div class="mt-3 flex flex-wrap items-center gap-2">
-                        <x-status-badge :status="$session->isActive() ? 'active' : 'error'" :text="$session->isActive() ? __('Active') : __('Expired')" />
-                        <span class="app-shell-body-copy text-sm">{{ __('Review token, heartbeat, and relationship details without changing session semantics.') }}</span>
+                    <div class="ops-kv">
+                        <span class="ops-kv__label">{{ __('Status') }}</span>
+                        <span class="ops-kv__value">
+                            <x-status-badge :status="$session->isActive() ? 'active' : 'error'" :text="$session->isActive() ? __('Active') : __('Expired')" />
+                        </span>
+                    </div>
+                    <div class="ops-kv">
+                        <span class="ops-kv__label">{{ __('Session token') }}</span>
+                        <span class="ops-kv__value min-w-0">
+                            <button
+                                type="button"
+                                class="badge badge-default table-inline-copy max-w-full justify-start"
+                                title="{{ $sessionToken }}"
+                                aria-label="{{ __('Copy full session token') }}"
+                                data-copy-value="{{ $sessionToken }}"
+                                onclick="copySessionField(this)">
+                                <span class="table-truncate font-mono text-xs">{{ $sessionTokenPreview }}</span>
+                            </button>
+                        </span>
+                    </div>
+                    <div class="ops-kv">
+                        <span class="ops-kv__label">{{ __('IP address') }}</span>
+                        <span class="ops-kv__value table-code">{{ $session->ip_address ?? __('N/A') }}</span>
+                    </div>
+                    <div class="ops-kv">
+                        <span class="ops-kv__label">{{ __('Client version') }}</span>
+                        <span class="ops-kv__value min-w-0">
+                            <button
+                                type="button"
+                                class="badge badge-default table-inline-copy max-w-full justify-start"
+                                title="{{ $sessionClientVersion }}"
+                                aria-label="{{ __('Copy full client version') }}"
+                                data-copy-value="{{ $sessionClientVersion }}"
+                                onclick="copySessionField(this)">
+                                <span class="table-truncate text-xs">{{ $sessionClientVersionPreview }}</span>
+                            </button>
+                        </span>
                     </div>
                 </div>
+            </section>
 
-                <div class="app-toolbar-actions">
-                    <a href="{{ route('sessions.index') }}" class="btn btn-secondary btn-sm gap-2">
-                        <x-icon name="reset" class="h-4 w-4" />
-                        {{ __('Back to Sessions') }}
-                    </a>
-
-                    <form action="{{ route('sessions.destroy', $session) }}" method="POST" onsubmit="return confirm('{{ $terminateSessionConfirmation }}')">
-                        @csrf
-                        @method('DELETE')
-
-                        <button type="submit" class="btn btn-danger btn-sm gap-2">
-                            <x-icon name="trash" class="h-4 w-4" />
-                            {{ __('Terminate Session') }}
-                        </button>
-                    </form>
+            <section class="ops-panel" aria-label="{{ __('Heartbeat timeline') }}">
+                <div class="ops-panel__head">
+                    <h3 class="ops-panel__title">{{ __('Heartbeat timeline') }}</h3>
                 </div>
-            </div>
-
-            <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
-                <div class="card-shell-muted space-y-5 p-6">
-                    <div>
-                        <p class="section-kicker">{{ __('Identifiers') }}</p>
-                        <h3 class="card-heading text-lg font-semibold">{{ __('Session basics') }}</h3>
+                <div>
+                    <div class="ops-kv">
+                        <span class="ops-kv__label">{{ __('Created at') }}</span>
+                        <span class="ops-kv__value">{{ $session->created_at ? $session->created_at->format('Y-m-d H:i:s') : __('Unknown') }}</span>
                     </div>
-
-                    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                        <div class="card-shell-muted space-y-2 p-4 sm:col-span-2">
-                            <p class="section-kicker">{{ __('Session token') }}</p>
-                            <div class="min-w-0">
-                                <button
-                                    type="button"
-                                    class="badge badge-default table-inline-copy w-full max-w-full justify-start"
-                                    title="{{ $sessionToken }}"
-                                    aria-label="{{ __('Copy full session token') }}"
-                                    data-copy-value="{{ $sessionToken }}"
-                                    onclick="copySessionField(this)">
-                                    <span class="table-truncate font-mono text-xs sm:text-sm">
-                                        {{ $sessionTokenPreview }}
-                                    </span>
-                                </button>
-                            </div>
-                        </div>
-
-                        <div class="card-shell-muted space-y-2 p-4">
-                            <p class="section-kicker">{{ __('IP address') }}</p>
-                            <p class="card-value font-mono text-sm">{{ $session->ip_address ?? __('N/A') }}</p>
-                        </div>
-
-                        <div class="card-shell-muted space-y-2 p-4">
-                            <p class="section-kicker">{{ __('Client version') }}</p>
-                            <div class="min-w-0">
-                                <button
-                                    type="button"
-                                    class="badge badge-default table-inline-copy w-full max-w-full justify-start"
-                                    title="{{ $sessionClientVersion }}"
-                                    aria-label="{{ __('Copy full client version') }}"
-                                    data-copy-value="{{ $sessionClientVersion }}"
-                                    onclick="copySessionField(this)">
-                                    <span class="table-truncate text-xs sm:text-sm">
-                                        {{ $sessionClientVersionPreview }}
-                                    </span>
-                                </button>
-                            </div>
-                        </div>
+                    <div class="ops-kv">
+                        <span class="ops-kv__label">{{ __('Last updated') }}</span>
+                        <span class="ops-kv__value">{{ $session->updated_at ? $session->updated_at->format('Y-m-d H:i:s') : __('Unknown') }}</span>
+                    </div>
+                    <div class="ops-kv">
+                        <span class="ops-kv__label">{{ __('Last heartbeat') }}</span>
+                        <span class="ops-kv__value">{{ $session->last_heartbeat_at ? $session->last_heartbeat_at->format('Y-m-d H:i:s') : __('Never') }}</span>
+                    </div>
+                    <div class="ops-kv">
+                        <span class="ops-kv__label">{{ __('Since last heartbeat') }}</span>
+                        <span class="ops-kv__value">{{ $session->time_since_last_heartbeat !== null ? number_format($session->time_since_last_heartbeat, 2).' '.__('minutes') : __('Never') }}</span>
                     </div>
                 </div>
+            </section>
+        </div>
 
-                <div class="card-shell-muted space-y-5 p-6">
-                    <div>
-                        <p class="section-kicker">{{ __('Timing') }}</p>
-                        <h3 class="card-heading text-lg font-semibold">{{ __('Heartbeat timeline') }}</h3>
-                    </div>
-
-                    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                        <div class="card-shell-muted space-y-2 p-4">
-                            <p class="section-kicker">{{ __('Created at') }}</p>
-                            <p class="card-value text-sm font-semibold">{{ $session->created_at ? $session->created_at->format('Y-m-d H:i:s') : __('Unknown') }}</p>
-                            @if ($session->created_at)
-                                <p class="app-shell-body-copy text-sm">{{ $session->created_at->diffForHumans() }}</p>
-                            @endif
-                        </div>
-
-                        <div class="card-shell-muted space-y-2 p-4">
-                            <p class="section-kicker">{{ __('Last updated') }}</p>
-                            <p class="card-value text-sm font-semibold">{{ $session->updated_at ? $session->updated_at->format('Y-m-d H:i:s') : __('Unknown') }}</p>
-                            @if ($session->updated_at)
-                                <p class="app-shell-body-copy text-sm">{{ $session->updated_at->diffForHumans() }}</p>
-                            @endif
-                        </div>
-
-                        <div class="card-shell-muted space-y-2 p-4">
-                            <p class="section-kicker">{{ __('Last heartbeat') }}</p>
-                            @if ($session->last_heartbeat_at)
-                                <p class="card-value text-sm font-semibold">{{ $session->last_heartbeat_at->format('Y-m-d H:i:s') }}</p>
-                                <p class="app-shell-body-copy text-sm">{{ $session->last_heartbeat_at->diffForHumans() }}</p>
-                            @else
-                                <p class="card-value text-sm font-semibold">{{ __('Never') }}</p>
-                            @endif
-                        </div>
-
-                        <div class="card-shell-muted space-y-2 p-4">
-                            <p class="section-kicker">{{ __('Since last heartbeat') }}</p>
-                            <p class="card-value text-sm font-semibold">
-                                {{ $session->time_since_last_heartbeat !== null ? number_format($session->time_since_last_heartbeat, 2).' '.__('minutes') : __('Never') }}
-                            </p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <section class="grid grid-cols-1 gap-6 xl:grid-cols-2">
-            <div class="card-shell-muted space-y-5 p-6">
-                <div class="flex flex-wrap items-start justify-between gap-4">
-                    <div>
-                        <p class="section-kicker">{{ __('Relationship') }}</p>
-                        <h3 class="card-heading text-lg font-semibold">{{ __('Related account') }}</h3>
-                    </div>
-
-                    @if ($session->account)
-                        <a href="{{ route('accounts.show', $session->account) }}" class="btn btn-primary btn-sm gap-2">
-                            <x-icon name="users" class="h-4 w-4" />
-                            {{ __('View Account') }}
-                        </a>
-                    @endif
+        <div class="ops-split">
+            <section class="ops-panel" aria-label="{{ __('Related account') }}">
+                <div class="ops-panel__head">
+                    <h3 class="ops-panel__title">{{ __('Related account') }}</h3>
                 </div>
 
                 @if ($session->account)
-                    <div class="card-shell-muted p-5">
-                        <div class="flex items-center gap-4">
-                            <div class="table-avatar">
-                                {{ $session->account->initials() }}
-                            </div>
-
-                            <div class="table-stack min-w-0">
-                                <div class="table-title table-truncate text-base" title="{{ $session->account->username }}">{{ $session->account->username }}</div>
-                                <div class="table-meta break-all">{{ $session->account->email }}</div>
-                            </div>
+                    <div class="flex items-center gap-4">
+                        <div class="table-avatar">
+                            {{ $session->account->initials() }}
                         </div>
+
+                        <div class="table-stack min-w-0 flex-1">
+                            <div class="table-title table-truncate text-base" title="{{ $session->account->username }}">{{ $session->account->username }}</div>
+                            <div class="table-meta break-all">{{ $session->account->email }}</div>
+                        </div>
+
+                        <a href="{{ route('accounts.show', $session->account) }}" class="btn btn-secondary btn-sm shrink-0">
+                            {{ __('View Account') }}
+                        </a>
                     </div>
                 @else
-                    <div class="card-shell-muted p-5">
-                        <p class="app-shell-body-copy text-sm">{{ __('No account is associated with this session. This can happen when the related account has been removed.') }}</p>
-                    </div>
+                    <p class="ops-panel__meta">{{ __('No account is associated with this session. This can happen when the related account has been removed.') }}</p>
                 @endif
-            </div>
+            </section>
 
-            <div class="card-shell-muted space-y-5 p-6">
-                <div>
-                    <p class="section-kicker">{{ __('Relationship') }}</p>
-                    <h3 class="card-heading text-lg font-semibold">{{ __('Related device') }}</h3>
+            <section class="ops-panel" aria-label="{{ __('Related device') }}">
+                <div class="ops-panel__head">
+                    <h3 class="ops-panel__title">{{ __('Related device') }}</h3>
                 </div>
 
                 @if ($session->device)
-                    <div class="card-shell-muted p-5">
-                        <div class="flex items-start gap-4">
-                            <span class="card-icon-container icon-purple shrink-0">
-                                <x-icon name="desktop" class="h-6 w-6" />
-                            </span>
-
-                            <div class="table-stack min-w-0 gap-3">
-                                <div class="table-title break-words text-base" title="{{ $deviceDisplayName }}">{{ $deviceDisplayName }}</div>
-                                <div class="table-meta">{{ __('Device ID:') }} {{ $session->device->id }}</div>
-                                @if ($deviceHashPreview)
-                                    <div class="min-w-0">
-                                        <button
-                                            type="button"
-                                            class="badge badge-default table-inline-copy w-full max-w-full justify-start"
-                                            title="{{ $deviceHash }}"
-                                            aria-label="{{ __('Copy full device hash') }}"
-                                            data-copy-value="{{ $deviceHash }}"
-                                            onclick="copySessionField(this)">
-                                            <span class="table-truncate font-mono text-xs sm:text-sm">
-                                                {{ $deviceHashPreview }}
-                                            </span>
-                                        </button>
-                                    </div>
-                                @endif
-                                @if ($session->device->bound_at)
-                                    <div class="table-meta">{{ __('Bound since:') }} {{ $session->device->bound_at->format('Y-m-d H:i:s') }}</div>
-                                @endif
-                            </div>
+                    <div>
+                        <div class="ops-kv">
+                            <span class="ops-kv__label">{{ __('Device') }}</span>
+                            <span class="ops-kv__value break-words" title="{{ $deviceDisplayName }}">{{ $deviceDisplayName }}</span>
                         </div>
+                        <div class="ops-kv">
+                            <span class="ops-kv__label">{{ __('Device ID:') }}</span>
+                            <span class="ops-kv__value">{{ $session->device->id }}</span>
+                        </div>
+                        @if ($deviceHashPreview)
+                            <div class="ops-kv">
+                                <span class="ops-kv__label">{{ __('Hardware hash') }}</span>
+                                <span class="ops-kv__value min-w-0">
+                                    <button
+                                        type="button"
+                                        class="badge badge-default table-inline-copy max-w-full justify-start"
+                                        title="{{ $deviceHash }}"
+                                        aria-label="{{ __('Copy full device hash') }}"
+                                        data-copy-value="{{ $deviceHash }}"
+                                        onclick="copySessionField(this)">
+                                        <span class="table-truncate font-mono text-xs">{{ $deviceHashPreview }}</span>
+                                    </button>
+                                </span>
+                            </div>
+                        @endif
+                        @if ($session->device->bound_at)
+                            <div class="ops-kv">
+                                <span class="ops-kv__label">{{ __('Bound since:') }}</span>
+                                <span class="ops-kv__value">{{ $session->device->bound_at->format('Y-m-d H:i:s') }}</span>
+                            </div>
+                        @endif
                     </div>
                 @else
-                    <div class="card-shell-muted p-5">
-                        <p class="app-shell-body-copy text-sm">{{ __('No device is associated with this session. This may indicate a deleted device or an unbound session.') }}</p>
-                    </div>
+                    <p class="ops-panel__meta">{{ __('No device is associated with this session. This may indicate a deleted device or an unbound session.') }}</p>
                 @endif
-            </div>
-        </section>
+            </section>
+        </div>
     </div>
 </x-app-sidebar-layout>

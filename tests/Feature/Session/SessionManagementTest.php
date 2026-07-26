@@ -176,7 +176,7 @@ it('admin can view session details', function () {
         ->assertSuccessful()
         ->assertViewIs('sessions.show')
         ->assertSee('data-page="sessions-show"', false)
-        ->assertSee('card-value text-sm font-semibold', false)
+        ->assertSee('ops-kv__value', false)
         ->assertViewHas('session');
 });
 
@@ -226,7 +226,7 @@ it('session detail page renders bounded copy buttons for full session token devi
         ->assertSee('data-copy-value="'.$longToken.'"', false)
         ->assertSee('data-copy-value="'.$device->hwid_hash.'"', false)
         ->assertSee('onclick="copySessionField(this)"', false)
-        ->assertSee('table-inline-copy w-full max-w-full justify-start', false)
+        ->assertSee('table-inline-copy max-w-full justify-start', false)
         ->assertSee('aria-label="Copy full device hash"', false)
         ->assertDontSee('hover:border-cool-400', false)
         ->assertDontSee('function copySessionField', false)

@@ -16,8 +16,8 @@ it('admin can view account details', function () {
         ->assertSuccessful()
         ->assertViewIs('accounts.show')
         ->assertSee('data-page="accounts-show"', false)
-        ->assertSee('card-value text-sm font-semibold', false)
-        ->assertSee('table-empty-state card-shell-muted', false)
+        ->assertSee('ops-kv__value', false)
+        ->assertSee('table-empty-state', false)
         ->assertDontSee('border-cool-200/80', false);
 });
 

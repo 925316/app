@@ -1,10 +1,14 @@
 <x-app-sidebar-layout>
     <x-slot name="header">
-        {{ __('Log Details') }}
+        {{ $log->event_type }}
     </x-slot>
 
     <x-slot name="subheader">
-        {{ __('Inspect a single system event with the same surface hierarchy used across the management shell while preserving payload readability and navigation behavior.') }}
+        {{ __('Event record and payload') }}
+    </x-slot>
+
+    <x-slot name="actions">
+        <a href="{{ route('logs.index') }}" class="btn btn-secondary btn-sm">{{ __('Back to Logs') }}</a>
     </x-slot>
 
     @php
@@ -24,144 +28,108 @@
         $logRawJson = json_encode($log->toArray(), JSON_PRETTY_PRINT);
     @endphp
 
-    <div class="space-y-8" data-page="logs-show">
-        <section class="card-shell space-y-6">
-            <div class="app-toolbar">
-                <div>
-                    <p class="section-kicker">{{ __('Event log') }}</p>
-                    <h2 class="app-toolbar-title">{{ $log->event_type }}</h2>
-                    <div class="mt-3 flex flex-wrap items-center gap-2">
-                        <x-status-badge :status="$eventBadge" :text="$eventLevelLabel" />
-                        <span class="badge badge-default">{{ __('ID:') }} {{ $log->id }}</span>
-                        <span class="app-shell-body-copy text-sm">{{ $log->created_at->diffForHumans() }}</span>
-                    </div>
-                </div>
-
-                <div class="app-toolbar-actions">
-                    <a href="{{ route('logs.index') }}" class="btn btn-secondary btn-sm gap-2">
-                        <x-icon name="reset" class="h-4 w-4" />
-                        {{ __('Back to Logs') }}
-                    </a>
-                </div>
+    <div class="ops-page" data-page="logs-show">
+        <section class="ops-signals" aria-label="{{ __('Event state') }}">
+            <div class="ops-signal">
+                <span class="ops-signal__label">{{ __('Event level') }}</span>
+                <span class="ops-signal__value">
+                    <x-status-badge :status="$eventBadge" :text="$eventLevelLabel" />
+                </span>
             </div>
-
-            <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
-                <div class="card-shell-muted space-y-5 p-6">
-                    <div>
-                        <p class="section-kicker">{{ __('Overview') }}</p>
-                        <h3 class="card-heading text-lg font-semibold">{{ __('Event basics') }}</h3>
-                    </div>
-
-                    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                        <div class="card-shell-muted space-y-2 p-4 sm:col-span-2">
-                            <p class="section-kicker">{{ __('Event type') }}</p>
-                            <p class="card-value text-sm font-semibold">{{ $log->event_type }}</p>
-                        </div>
-
-                        <div class="card-shell-muted space-y-2 p-4">
-                            <p class="section-kicker">{{ __('Event level') }}</p>
-                            <div class="flex flex-wrap items-center gap-2">
-                                <x-status-badge :status="$eventBadge" :text="$eventLevelLabel" />
-                            </div>
-                        </div>
-
-                        <div class="card-shell-muted space-y-2 p-4">
-                            <p class="section-kicker">{{ __('IP address') }}</p>
-                            <p class="card-value font-mono text-sm font-semibold">{{ $log->ip_address }}</p>
-                        </div>
-
-                        <div class="card-shell-muted space-y-2 p-4">
-                            <p class="section-kicker">{{ __('Logged at') }}</p>
-                            <p class="card-value text-sm font-semibold">{{ $log->created_at->format('Y-m-d H:i:s') }}</p>
-                            <p class="app-shell-body-copy text-sm">{{ $log->created_at->diffForHumans() }}</p>
-                        </div>
-
-                        <div class="card-shell-muted space-y-2 p-4">
-                            <p class="section-kicker">{{ __('Last updated') }}</p>
-                            <p class="card-value text-sm font-semibold">{{ $log->updated_at->format('Y-m-d H:i:s') }}</p>
-                            <p class="app-shell-body-copy text-sm">{{ $log->updated_at->diffForHumans() }}</p>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="card-shell-muted space-y-5 p-6">
-                    <div>
-                        <p class="section-kicker">{{ __('Relationships') }}</p>
-                        <h3 class="card-heading text-lg font-semibold">{{ __('Related entities') }}</h3>
-                    </div>
-
-                    <div class="grid grid-cols-1 gap-4">
-                        <div class="card-shell-muted space-y-2 p-4">
-                            <p class="section-kicker">{{ __('Account') }}</p>
-                            <div class="min-w-0">
-                                @if ($log->account)
-                                    <p class="table-title table-truncate text-sm" title="{{ $log->account->username }}">
-                                        {{ $log->account->username }}
-                                    </p>
-                                @else
-                                    <p class="card-value text-sm font-semibold">{{ __('System') }}</p>
-                                @endif
-                            </div>
-                        </div>
-
-                        <div class="card-shell-muted space-y-2 p-4">
-                            <p class="section-kicker">{{ __('Actor') }}</p>
-                            <div class="min-w-0">
-                                @if ($log->actor)
-                                    <p class="table-title table-truncate text-sm" title="{{ $log->actor->username }}">
-                                        {{ $log->actor->username }}
-                                    </p>
-                                @else
-                                    <p class="card-value text-sm font-semibold">{{ __('System') }}</p>
-                                @endif
-                            </div>
-                        </div>
-
-                        <div class="card-shell-muted space-y-2 p-4">
-                            <p class="section-kicker">{{ __('License') }}</p>
-                            <div class="min-w-0">
-                                @if ($log->license)
-                                    <a href="{{ route('licenses.show', $log->license) }}" class="table-title table-truncate text-sm hover:underline" title="{{ $log->license->key }}">
-                                        {{ $log->license->key }}
-                                    </a>
-                                @else
-                                    <p class="card-value text-sm font-semibold">{{ __('N/A') }}</p>
-                                @endif
-                            </div>
-                        </div>
-                    </div>
-                </div>
+            <div class="ops-signal">
+                <span class="ops-signal__label">{{ __('Event ID') }}</span>
+                <span class="ops-signal__value">#{{ $log->id }}</span>
+            </div>
+            <div class="ops-signal">
+                <span class="ops-signal__label">{{ __('Logged at') }}</span>
+                <span class="ops-signal__value">{{ $log->created_at->format('Y-m-d H:i:s') }}
+                    <span class="ops-panel__meta">{{ $log->created_at->diffForHumans() }}</span>
+                </span>
             </div>
         </section>
 
-        @if ($logDetailsJson)
-            <section class="card-shell space-y-6">
-                <div class="app-toolbar">
-                    <div>
-                        <p class="section-kicker">{{ __('Payload') }}</p>
-                        <h2 class="app-toolbar-title">{{ __('Event details') }}</h2>
-                        <p class="app-toolbar-subtitle">{{ __('Keep the structured event payload legible in both themes without changing the underlying data.') }}</p>
+        <div class="ops-split">
+            <section class="ops-panel" aria-label="{{ __('Event basics') }}">
+                <div class="ops-panel__head">
+                    <h3 class="ops-panel__title">{{ __('Event basics') }}</h3>
+                </div>
+                <div>
+                    <div class="ops-kv">
+                        <span class="ops-kv__label">{{ __('Event type') }}</span>
+                        <span class="ops-kv__value">{{ $log->event_type }}</span>
+                    </div>
+                    <div class="ops-kv">
+                        <span class="ops-kv__label">{{ __('IP address') }}</span>
+                        <span class="ops-kv__value table-code">{{ $log->ip_address }}</span>
+                    </div>
+                    <div class="ops-kv">
+                        <span class="ops-kv__label">{{ __('Logged at') }}</span>
+                        <span class="ops-kv__value">{{ $log->created_at->format('Y-m-d H:i:s') }}</span>
+                    </div>
+                    <div class="ops-kv">
+                        <span class="ops-kv__label">{{ __('Last updated') }}</span>
+                        <span class="ops-kv__value">{{ $log->updated_at->format('Y-m-d H:i:s') }}</span>
                     </div>
                 </div>
+            </section>
 
-                <div class="card-shell-muted p-5">
-                    <pre class="table-code app-shell-body-copy overflow-x-auto whitespace-pre-wrap break-all bg-transparent text-xs">{{ $logDetailsJson }}</pre>
+            <section class="ops-panel" aria-label="{{ __('Related entities') }}">
+                <div class="ops-panel__head">
+                    <h3 class="ops-panel__title">{{ __('Related entities') }}</h3>
                 </div>
+                <div>
+                    <div class="ops-kv">
+                        <span class="ops-kv__label">{{ __('Account') }}</span>
+                        <span class="ops-kv__value">
+                            @if ($log->account)
+                                <span class="table-truncate" title="{{ $log->account->username }}">{{ $log->account->username }}</span>
+                            @else
+                                {{ __('System') }}
+                            @endif
+                        </span>
+                    </div>
+                    <div class="ops-kv">
+                        <span class="ops-kv__label">{{ __('Actor') }}</span>
+                        <span class="ops-kv__value">
+                            @if ($log->actor)
+                                <span class="table-truncate" title="{{ $log->actor->username }}">{{ $log->actor->username }}</span>
+                            @else
+                                {{ __('System') }}
+                            @endif
+                        </span>
+                    </div>
+                    <div class="ops-kv">
+                        <span class="ops-kv__label">{{ __('License') }}</span>
+                        <span class="ops-kv__value">
+                            @if ($log->license)
+                                <a href="{{ route('licenses.show', $log->license) }}" class="table-code hover:underline" title="{{ $log->license->key }}">
+                                    {{ $log->license->key }}
+                                </a>
+                            @else
+                                {{ __('N/A') }}
+                            @endif
+                        </span>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        @if ($logDetailsJson)
+            <section class="ops-panel" aria-label="{{ __('Event details') }}">
+                <div class="ops-panel__head">
+                    <h3 class="ops-panel__title">{{ __('Event details') }}</h3>
+                    <p class="ops-panel__meta">{{ __('Structured event payload') }}</p>
+                </div>
+                <pre class="table-code overflow-x-auto whitespace-pre-wrap break-all text-xs">{{ $logDetailsJson }}</pre>
             </section>
         @endif
 
-        <section class="card-shell space-y-6">
-            <div class="app-toolbar">
-                <div>
-                    <p class="section-kicker">{{ __('Payload') }}</p>
-                    <h2 class="app-toolbar-title">{{ __('Raw data') }}</h2>
-                    <p class="app-toolbar-subtitle">{{ __('Render the full event record inside the shared shell surfaces so raw inspection still feels part of the same interface.') }}</p>
-                </div>
+        <section class="ops-panel" aria-label="{{ __('Raw data') }}">
+            <div class="ops-panel__head">
+                <h3 class="ops-panel__title">{{ __('Raw data') }}</h3>
+                <p class="ops-panel__meta">{{ __('Full event record') }}</p>
             </div>
-
-            <div class="card-shell-muted p-5">
-                <pre class="table-code app-shell-body-copy overflow-x-auto whitespace-pre-wrap break-all bg-transparent text-xs">{{ $logRawJson }}</pre>
-            </div>
+            <pre class="table-code overflow-x-auto whitespace-pre-wrap break-all text-xs">{{ $logRawJson }}</pre>
         </section>
     </div>
 </x-app-sidebar-layout>
