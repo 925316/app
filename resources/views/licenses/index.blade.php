@@ -74,8 +74,6 @@
                 <x-filter-box
                     class="ops-bar"
                     :action="route('licenses.index')"
-                    :totalCount="$licenses->total()"
-                    :showTotal="true"
                     :title="__('Query')"
                 >
                     <div class="grid grid-cols-1 items-end gap-3 md:grid-cols-12">

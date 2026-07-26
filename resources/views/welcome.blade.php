@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="landing-page">
 
 <head>
@@ -62,25 +62,25 @@
             'axis' => __('Axis 01'),
             'title' => __('Licenses'),
             'description' => __('Issue, suspend, extend, and upgrade access while keeping privilege tiers explicit.'),
-            'meta' => __('Activation keys 路 expiry windows'),
+            'meta' => __('Activation keys · expiry windows'),
         ],
         [
             'axis' => __('Axis 02'),
             'title' => __('Devices'),
             'description' => __('Track hardware bindings, recover identity safely, and watch session behavior with context.'),
-            'meta' => __('Bound state 路 HWID reset 路 session trace'),
+            'meta' => __('Bound state · HWID reset · session trace'),
         ],
         [
             'axis' => __('Axis 03'),
             'title' => __('Packages'),
             'description' => __('Ship releases through stable and dev channels with cleaner rollout confidence.'),
-            'meta' => __('Release channels 路 changelog control'),
+            'meta' => __('Release channels · changelog control'),
         ],
         [
             'axis' => __('Axis 04'),
             'title' => __('Logs'),
             'description' => __('Read event trails instantly and preserve compliance-grade visibility under pressure.'),
-            'meta' => __('Actors 路 IPs 路 warnings 路 errors'),
+            'meta' => __('Actors · IPs · warnings · errors'),
         ],
     ];
 
@@ -97,19 +97,19 @@
 
     $controlSequenceSteps = [
         [
-            'label' => __('01 路 Issue or Extend'),
+            'label' => __('01 · Issue or Extend'),
             'description' => __('Operators can move from account review to license action without losing privilege or expiry context.'),
         ],
         [
-            'label' => __('02 路 Bind or Recover'),
+            'label' => __('02 · Bind or Recover'),
             'description' => __('Device resets and binding state changes remain visible, deliberate, and easy to audit.'),
         ],
         [
-            'label' => __('03 路 Release and Trace'),
+            'label' => __('03 · Release and Trace'),
             'description' => __('Package promotions and event logs stay visually connected so a release decision can be explained after the fact, not just executed in the moment.'),
             'span' => 'sm:col-span-2',
             'showProgress' => true,
-            'meta' => __('11 customer groups synchronized 路 37 policy changes propagated in the last 24 hours'),
+            'meta' => __('11 customer groups synchronized · 37 policy changes propagated in the last 24 hours'),
         ],
     ];
 
@@ -139,13 +139,13 @@
             'label' => __('Admin Workflow'),
             'title' => __('Operators keep licenses, devices, sessions, and logs in one working scene.'),
             'description' => __('Admins can inspect license state, device recovery history, session visibility, package releases, and audit trails from the Laravel web application without splitting the story across separate tools.'),
-            'meta' => __('License actions 路 Device recovery 路 Session visibility 路 Audit logs'),
+            'meta' => __('License actions · Device recovery · Session visibility · Audit logs'),
         ],
         [
             'label' => __('Signed-In Workflow'),
             'title' => __('Authenticated teams move from review to action without a dead handoff.'),
             'description' => __('Signed-in operators can move from account review into entitlement action, release checks, and operational follow-up while the public homepage continues to frame the truthful product surface for guests.'),
-            'meta' => __('Account review 路 Entitlement changes 路 Release follow-up'),
+            'meta' => __('Account review · Entitlement changes · Release follow-up'),
         ],
     ];
 @endphp
@@ -179,7 +179,7 @@
             <section class="mt-10 grid gap-8 lg:grid-cols-[1.15fr_0.85fr] lg:items-end">
                 <div class="landing-fade-up" style="animation-delay: 90ms;">
                     <p class="text-xs font-semibold uppercase tracking-[0.22em] text-[rgb(var(--landing-glow))]">
-                        {{ __('Licenses 路 Devices 路 Package Releases 路 Event Logs') }}
+                        {{ __('Licenses · Devices · Package Releases · Event Logs') }}
                     </p>
                     <h1 class="landing-display mt-4 max-w-4xl text-[2.6rem] font-semibold leading-[1.02] sm:text-[3.5rem] lg:text-[4.25rem]">
                         {{ __('Operational control for licenses, devices, packages, and logs.') }}
@@ -274,7 +274,7 @@
                                         x-text="formatNumber(animated.boundDevices)">9,847</p>
                                     <p class="mt-2 text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-[rgb(var(--landing-muted))]">
                                         {{ __('today') }} +<span x-text="stats.boundDevices.todayChange">0</span>
-                                        路 {{ __('midnight') }} +<span x-text="stats.boundDevices.projectedChange">0</span>
+                                        · {{ __('midnight') }} +<span x-text="stats.boundDevices.projectedChange">0</span>
                                     </p>
                                 </article>
                                 <article class="landing-panel-metric rounded-2xl p-4">
@@ -427,7 +427,7 @@
 
             <footer class="landing-fade-up mt-10 flex flex-col gap-4 border-t border-[rgb(var(--landing-line)/0.75)] pt-6 text-sm text-[rgb(var(--landing-muted))] sm:flex-row sm:items-center sm:justify-between lg:mt-12" style="animation-delay: 390ms;">
                 <p>&copy; {{ date('Y') }} {{ config('app.name') }}</p>
-                <p>{{ __('Public homepage 路 atelier operational landing page') }}</p>
+                <p>{{ __('Public homepage · atelier operational landing page') }}</p>
             </footer>
         </main>
     </div>

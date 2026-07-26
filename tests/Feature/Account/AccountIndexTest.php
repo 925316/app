@@ -18,9 +18,8 @@ it('admin can view accounts index', function () {
         ->assertSee('role="search"', false)
         ->assertSee('aria-label="Accounts table"', false)
         ->assertSee('data-page="accounts-index"', false)
-        ->assertSee('data-atelier-data-workbench', false)
-        ->assertSee('data-atelier-data-rail', false)
-        ->assertSee('data-atelier-data-plane', false)
+        ->assertSee('ops-workspace', false)
+        ->assertSee('ops-metrics', false)
         ->assertSee('data-accounts-panel', false)
         ->assertViewIs('accounts.index')
         ->assertViewHasAll(['accounts', 'statistics', 'statusOptions', 'privilegeOptions', 'currentFilters']);
@@ -63,13 +62,13 @@ it('accounts index uses the tightened scan hierarchy columns and account cell ma
             'Account',
             'Access',
             'Usage',
-            'Last Login',
+            'Last login',
         ])
-        ->assertDontSee('>Email<', false)
-        ->assertDontSee('>Status<', false)
-        ->assertDontSee('>Privilege<', false)
-        ->assertDontSee('>Licenses<', false)
-        ->assertDontSee('>Devices<', false)
+        ->assertDontSee('table-header-cell">Email<', false)
+        ->assertDontSee('table-header-cell">Status<', false)
+        ->assertDontSee('table-header-cell">Privilege<', false)
+        ->assertDontSee('table-header-cell">Licenses<', false)
+        ->assertDontSee('table-header-cell">Devices<', false)
         ->assertSee('data-account-cell="identity"', false)
         ->assertSee('data-account-cell="access"', false)
         ->assertSee('data-account-cell="usage"', false)

@@ -12,7 +12,8 @@ it('shared css exposes the atelier redesign instead of the previous cinematic th
 
     expect($shell)
         ->toContain('.shell-atelier__skip-link')
-        ->toContain('font-family: \'Fraunces\', serif')
+        // DESIGN.md forbids serif display faces — the shell must not reintroduce Fraunces
+        ->not->toContain('Fraunces')
         ->not->toContain('.shell-cinematic__skip-link')
         ->not->toContain("[data-shell-theme='cinematic']");
 });
@@ -111,7 +112,7 @@ it('filter box can opt in to total summary when the page needs emphasis', functi
     expect($html)
         ->toContain('filter-box-summary')
         ->toContain('Showing')
-        ->toContain('42 total');
+        ->toContain('<span class="filter-box-total">42</span>');
 });
 
 it('filter dropdown renders hidden input state and accessible listbox semantics for filter forms', function () {

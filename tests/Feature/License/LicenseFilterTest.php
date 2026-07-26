@@ -90,9 +90,8 @@ it('regular user cannot see filter section', function () {
         ->get('/licenses');
 
     $response->assertStatus(200);
-    $response->assertDontSee('Filter Licenses');
-    $response->assertDontSee('All Statuses');
-    $response->assertDontSee('All Privileges');
+    $response->assertDontSee('data-filter-box', false);
+    $response->assertDontSee('data-active-filters', false);
 });
 
 it('regular user only sees their own licenses', function () {
@@ -115,10 +114,7 @@ it('empty filter values maintain all statuses selection', function () {
     $response->assertSee('TEST2-67890-VWXYZ-12345-67890');
     $response->assertSee('TEST3-ABCDE-12345-VWXYZ-ABCDE');
 
-    $response->assertSee('All Statuses');
-    $response->assertSee('All Privileges');
-
-    $response->assertDontSee('Active filters:');
+    $response->assertDontSee('data-active-filters', false);
 });
 
 it('single filter only includes non-empty parameters', function () {
@@ -131,7 +127,8 @@ it('single filter only includes non-empty parameters', function () {
     $response->assertSee('TEST3-ABCDE-12345-VWXYZ-ABCDE');
     $response->assertDontSee('TEST2-67890-VWXYZ-12345-67890');
 
-    $response->assertSee('Active Filters');
+    $response->assertSee('data-active-filters', false);
+    $response->assertSee('Active filters');
     $response->assertSee('Privilege:');
     $response->assertDontSee('Status:');
     $response->assertDontSee('Search:');
