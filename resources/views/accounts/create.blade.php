@@ -19,7 +19,7 @@
                 <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
                     <div>
                         <label for="username" class="form-label">{{ __('Username') }}</label>
-                        <input type="text" name="username" id="username" value="{{ old('username') }}" required class="form-input">
+                        <input type="text" name="username" id="username" value="{{ old('username') }}" required class="form-input font-mono">
                         @error('username')
                             <p class="form-error">{{ $message }}</p>
                         @enderror

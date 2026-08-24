@@ -30,7 +30,7 @@
     </x-slot>
 
     <div class="ops-page" data-page="sessions-show">
-        <section class="ops-metrics" aria-label="{{ __('Session statistics') }}">
+        <section class="ops-metrics page-load-stagger" aria-label="{{ __('Session statistics') }}">
             <x-ops-metric :label="__('Status')" :value="$session->isActive() ? __('Active') : __('Expired')" />
             <x-ops-metric :label="__('Last Heartbeat')" :value="$session->last_heartbeat_at ? $session->last_heartbeat_at->diffForHumans() : __('Never')" />
             <x-ops-metric :label="__('Session Age')" :value="$session->age_in_minutes !== null ? number_format($session->age_in_minutes, 2).' '.__('min') : __('Unknown')" />
@@ -59,7 +59,7 @@
                                 aria-label="{{ __('Copy full session token') }}"
                                 data-copy-value="{{ $sessionToken }}"
                                 onclick="copySessionField(this)">
-                                <span class="table-truncate font-mono text-xs">{{ $sessionTokenPreview }}</span>
+                                <span class="table-truncate font-mono tabular-nums text-xs">{{ $sessionTokenPreview }}</span>
                             </button>
                         </span>
                     </div>
@@ -77,7 +77,7 @@
                                 aria-label="{{ __('Copy full client version') }}"
                                 data-copy-value="{{ $sessionClientVersion }}"
                                 onclick="copySessionField(this)">
-                                <span class="table-truncate text-xs">{{ $sessionClientVersionPreview }}</span>
+                                <span class="table-truncate font-mono tabular-nums text-xs">{{ $sessionClientVersionPreview }}</span>
                             </button>
                         </span>
                     </div>
@@ -161,7 +161,7 @@
                                         aria-label="{{ __('Copy full device hash') }}"
                                         data-copy-value="{{ $deviceHash }}"
                                         onclick="copySessionField(this)">
-                                        <span class="table-truncate font-mono text-xs">{{ $deviceHashPreview }}</span>
+                                        <span class="table-truncate font-mono tabular-nums text-xs">{{ $deviceHashPreview }}</span>
                                     </button>
                                 </span>
                             </div>

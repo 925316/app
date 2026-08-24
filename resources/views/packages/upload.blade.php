@@ -18,7 +18,7 @@
 
                 <div>
                     <label for="version" class="form-label">{{ __('Version') }}</label>
-                    <input type="text" name="version" id="version" value="{{ old('version') }}" class="form-input"
+                    <input type="text" name="version" id="version" value="{{ old('version') }}" class="form-input table-code"
                         placeholder="{{ __('e.g., 1.0.0 (semantic versioning)') }}">
                     @error('version')
                         <p class="form-error">{{ $message }}</p>
@@ -41,7 +41,7 @@
 
                 <div>
                     <label for="download_url" class="form-label">{{ __('Download URL') }}</label>
-                    <input type="url" name="download_url" id="download_url" value="{{ old('download_url') }}" class="form-input"
+                    <input type="url" name="download_url" id="download_url" value="{{ old('download_url') }}" class="form-input table-code"
                         placeholder="{{ __('https://example.com/downloads/package.zip') }}">
                     @error('download_url')
                         <p class="form-error">{{ $message }}</p>
@@ -53,7 +53,7 @@
 
                 <div>
                     <label for="virus_detection_url" class="form-label">{{ __('Virus Detection Link (Optional)') }}</label>
-                    <textarea name="virus_detection_url" id="virus_detection_url" rows="3" class="form-textarea"
+                    <textarea name="virus_detection_url" id="virus_detection_url" rows="3" class="form-textarea table-code"
                         placeholder="{{ __('https://www.virustotal.com/gui/file/abc123') }}&#10;{{ __('https://www.hybrid-analysis.com/sample/def456') }}&#10;{{ __('https://www.joesandbox.com/analysis/789') }}">{{ old('virus_detection_url') }}</textarea>
                     @error('virus_detection_url')
                         <p class="form-error">{{ $message }}</p>

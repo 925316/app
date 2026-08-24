@@ -49,7 +49,7 @@
     @endphp
 
     <div class="ops-page" data-page="devices-admin-index">
-        <section class="ops-metrics" aria-label="{{ __('Device statistics') }}">
+        <section class="ops-metrics page-load-stagger" aria-label="{{ __('Device statistics') }}">
             <x-ops-metric :label="__('Total Devices')" :value="$totalDevices" />
             <x-ops-metric :label="__('Bound Devices')" :value="$boundDevices" />
             <x-ops-metric :label="__('Unbound')" :value="$unboundDevices" />
@@ -96,10 +96,9 @@
                         />
                     </div>
 
-                    <div class="space-y-2 md:col-span-12 xl:col-span-3 filter-box-actions">
-                        <span class="form-label text-transparent">{{ __('Actions') }}</span>
+                    <div class="md:col-span-12 xl:col-span-3 filter-box-actions">
                         <div class="form-actions-cluster">
-                            <button type="submit" class="btn btn-primary btn-sm flex-1 justify-center gap-2 xl:flex-none">
+                            <button type="submit" class="btn btn-primary btn-sm justify-center gap-2">
                                 <x-icon name="search" class="h-4 w-4" />
                                 {{ __('Apply Filters') }}
                             </button>
@@ -153,11 +152,11 @@
 
                         <div class="active-filters__list">
                             @if ($searchFilterLabel)
-                                <x-filter-badge :label="$searchFilterLabel" color="purple" :removeUrl="request()->fullUrlWithQuery(['search' => null])" />
+                                <x-filter-badge :label="$searchFilterLabel" color="neutral" :removeUrl="request()->fullUrlWithQuery(['search' => null])" />
                             @endif
 
                             @if ($statusLabel)
-                                <x-filter-badge :label="__('Status:').' '.$statusLabel" color="blue" :removeUrl="request()->fullUrlWithQuery(['status' => null])" />
+                                <x-filter-badge :label="__('Status:').' '.$statusLabel" color="green" :removeUrl="request()->fullUrlWithQuery(['status' => null])" />
                             @endif
 
                             @if ($dateRangeLabel)
@@ -224,12 +223,12 @@
                                         data-device-hwid-copy="true"
                                         onclick="copyDeviceValue(this)"
                                     >
-                                        <span class="table-truncate table-truncate-md font-mono text-xs sm:text-sm">
+                                        <span class="table-truncate table-truncate-md font-mono text-xs sm:text-sm tabular-nums">
                                             {{ \Illuminate\Support\Str::limit($device->hwid_hash, 20, '...') }}
                                         </span>
                                     </button>
                                     <div class="table-meta">{{ __('Device ID:') }} {{ $device->id }}</div>
-                                    <div class="table-meta table-truncate table-truncate-sm" title="{{ $device->ip_address ?? __('Unknown') }}">
+                                    <div class="table-meta table-code table-truncate table-truncate-sm" title="{{ $device->ip_address ?? __('Unknown') }}">
                                         {{ $device->ip_address ?? __('Unknown') }} · {{ $device->country_code ?? __('Unknown') }}
                                     </div>
                                 </div>
@@ -239,7 +238,7 @@
                         </td>
 
                         <td class="table-cell">
-                            <div class="table-stack table-stack-tight">
+                            <div class="table-stack table-stack-tight table-code">
                                 <div>{{ __('Last:') }} {{ $device->last_seen_at ? $device->last_seen_at->format('Y-m-d H:i') : __('Unknown') }}</div>
                                 <div class="table-meta">{{ __('First:') }} {{ $device->first_seen_at ? $device->first_seen_at->format('Y-m-d H:i') : __('Unknown') }}</div>
                             </div>
@@ -265,7 +264,7 @@
 
                         <td class="table-cell table-cell-fit">
                             <div class="table-stack table-stack-tight">
-                                <div>{{ $device->account?->hwid_reset_count ?? 0 }}</div>
+                                <div class="table-code">{{ $device->account?->hwid_reset_count ?? 0 }}</div>
                                 <div class="table-meta">
                                     {{ $device->account && $device->account->canResetHwid() ? __('Reset available') : __('Cooldown') }}
                                 </div>

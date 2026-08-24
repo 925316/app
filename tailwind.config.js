@@ -1,5 +1,4 @@
 ﻿import defaultTheme from 'tailwindcss/defaultTheme';
-import forms from '@tailwindcss/forms';
 
 /** @type {import('tailwindcss').Config} */
 export default {
@@ -14,15 +13,17 @@ export default {
     theme: {
         extend: {
             fontFamily: {
-                sans: ['Inter', ...defaultTheme.fontFamily.sans],
-                mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'Liberation Mono', 'Courier New', 'monospace'],
+                sans: ['IBM Plex Sans', ...defaultTheme.fontFamily.sans],
+                mono: ['IBM Plex Mono', ...defaultTheme.fontFamily.mono],
             },
             colors: {
                 brand: {
                     DEFAULT: 'rgb(var(--color-brand) / <alpha-value>)',
                     hover: 'rgb(var(--color-brand-hover) / <alpha-value>)',
                     soft: 'rgb(var(--color-brand-soft) / <alpha-value>)',
+                    deep: 'rgb(var(--color-brand-deep) / <alpha-value>)',
                 },
+                'on-brand': 'rgb(var(--color-on-brand) / <alpha-value>)',
                 surface: {
                     page: 'rgb(var(--color-surface-page) / <alpha-value>)',
                     'page-alt': 'rgb(var(--color-surface-page-alt) / <alpha-value>)',
@@ -38,32 +39,6 @@ export default {
                 line: {
                     DEFAULT: 'rgb(var(--color-border-subtle) / <alpha-value>)',
                     strong: 'rgb(var(--color-border-strong) / <alpha-value>)',
-                },
-                // Keep existing palette aliases used in Blade for compatibility
-                primary: {
-                    50: '#eef0ff',
-                    100: '#e0e3ff',
-                    200: '#c7cbff',
-                    300: '#a5a9ff',
-                    400: '#828fff',
-                    500: '#7170ff',
-                    600: '#5e6ad2',
-                    700: '#4c56b0',
-                    800: '#3f4790',
-                    900: '#363d75',
-                },
-                cool: {
-                    50: '#f7f8f8',
-                    100: '#f0f1f2',
-                    200: '#e2e4e7',
-                    300: '#c8ccd2',
-                    400: '#8a8f98',
-                    500: '#62666d',
-                    600: '#3e3e44',
-                    700: '#28282c',
-                    800: '#191a1b',
-                    900: '#0f1011',
-                    950: '#08090a',
                 },
             },
             borderRadius: {
@@ -93,5 +68,7 @@ export default {
         },
     },
 
-    plugins: [forms],
+    // Forms are styled entirely by the CSS modules (resources/css/modules/forms.css);
+    // @tailwindcss/forms base defaults (blue focus ring, white fields) are intentionally
+    // NOT registered so token styles win the cascade.
 };

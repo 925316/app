@@ -48,7 +48,7 @@
     </div>
 
     <div x-show="show"
-        class="modal-content modal-panel mb-6 transform overflow-hidden rounded-lg shadow-xl sm:mx-auto sm:w-full {{ $maxWidth }}"
+        class="modal-content modal-panel mb-6 transform overflow-hidden rounded-lg shadow-lg sm:mx-auto sm:w-full {{ $maxWidth }}"
         role="dialog" aria-modal="true" aria-label="{{ $dialogLabel }}"
         x-transition:enter="ease-out duration-300"
         x-transition:enter-start="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"

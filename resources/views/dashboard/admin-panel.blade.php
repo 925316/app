@@ -17,7 +17,7 @@
     @endphp
 
     <div class="ops-page" data-page="dashboard-admin">
-        <section class="ops-metrics" aria-label="{{ __('Dashboard statistics') }}" data-dashboard-stat-grid>
+        <section class="ops-metrics page-load-stagger tabular-nums" aria-label="{{ __('Dashboard statistics') }}" data-dashboard-stat-grid>
             <x-ops-metric :label="__('Accounts')" :value="$stats['total_accounts'] ?? 0" />
             <x-ops-metric :label="__('Active licenses')" :value="$stats['active_licenses'] ?? 0" />
             <x-ops-metric :label="__('Suspended')" :value="$stats['suspended_accounts'] ?? 0" />
@@ -38,7 +38,7 @@
             </article>
             <article class="ops-signal">
                 <span class="ops-signal__label">{{ __('Last updated') }}</span>
-                <div class="ops-signal__value" style="font-size: 0.9375rem; font-weight: 500;">{{ now()->format('M d, Y H:i') }}</div>
+                <div class="ops-signal__value text-[0.9375rem] font-medium">{{ now()->format('M d, Y H:i') }}</div>
             </article>
         </section>
 
@@ -91,7 +91,7 @@
         </section>
 
         <section class="dash-infra" data-dashboard-database>
-            <div class="ops-panel__head" style="padding-inline: 0.125rem;">
+            <div class="ops-panel__head px-0.5">
                 <h2 class="ops-panel__title">{{ __('Infrastructure') }}</h2>
                 <p class="ops-panel__meta">{{ __('Database and runtime') }}</p>
             </div>
@@ -131,10 +131,11 @@
                     <div class="dash-progress">
                         <div class="dashboard-metric-label flex items-center justify-between text-xs">
                             <span>{{ __('Utilization') }}</span>
-                            <span>{{ $connectionUsage }}%</span>
+                            <span class="font-mono tabular-nums">{{ $connectionUsage }}%</span>
                         </div>
                         <div class="dash-progress__track">
-                            <div class="dash-progress__fill" style="width: {{ $connectionUsage }}%"></div>
+                            {{-- Semantic fill: amber when pool pressure is high, brand green when healthy --}}
+                            <div class="dash-progress__fill" style="width: {{ $connectionUsage }}%;{{ $connectionUsage >= 90 ? ' background-color: rgb(var(--color-warning));' : '' }}"></div>
                         </div>
                     </div>
                 </article>

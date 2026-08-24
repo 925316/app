@@ -22,7 +22,7 @@
     @endphp
 
     <div class="ops-page" data-page="accounts-show">
-        <section class="ops-metrics" aria-label="{{ __('Account statistics') }}">
+        <section class="ops-metrics page-load-stagger" aria-label="{{ __('Account statistics') }}">
             <x-ops-metric :label="__('Licenses')" :value="$account->licenses->count()" />
             <x-ops-metric :label="__('Devices')" :value="$account->devices_count" />
             <x-ops-metric :label="__('Bound Devices')" :value="$boundDevicesCount" />
@@ -149,7 +149,7 @@
                     <tr class="table-row">
                         <td class="table-cell-primary whitespace-nowrap">
                             <div class="table-stack table-stack-tight">
-                                <div class="table-title text-sm">{{ $license->key }}</div>
+                                <div class="table-title font-mono tabular-nums text-sm">{{ $license->key }}</div>
                                 <div class="table-meta">{{ __('ID:') }} {{ $license->id }}</div>
                             </div>
                         </td>
@@ -161,7 +161,7 @@
                         </td>
                         <td class="table-cell whitespace-nowrap">
                             <div class="table-stack table-stack-tight">
-                                <div>{{ $license->expires_at ? $license->expires_at->format('Y-m-d H:i:s') : __('N/A') }}</div>
+                                <div class="font-mono tabular-nums">{{ $license->expires_at ? $license->expires_at->format('Y-m-d H:i:s') : __('N/A') }}</div>
                                 @if ($license->expires_at)
                                     <div class="table-meta">{{ $license->expires_at->diffForHumans() }}</div>
                                 @endif
@@ -219,7 +219,7 @@
                         <td class="table-cell">
                             @if ($device->first_seen_at)
                                 <div class="table-stack table-stack-tight">
-                                    <div>{{ $device->first_seen_at->format('Y-m-d H:i:s') }}</div>
+                                    <div class="font-mono tabular-nums">{{ $device->first_seen_at->format('Y-m-d H:i:s') }}</div>
                                     <div class="table-meta">{{ $device->first_seen_at->diffForHumans() }}</div>
                                 </div>
                             @else
@@ -229,7 +229,7 @@
                         <td class="table-cell">
                             @if ($device->last_seen_at)
                                 <div class="table-stack table-stack-tight">
-                                    <div>{{ $device->last_seen_at->format('Y-m-d H:i:s') }}</div>
+                                    <div class="font-mono tabular-nums">{{ $device->last_seen_at->format('Y-m-d H:i:s') }}</div>
                                     <div class="table-meta">{{ $device->last_seen_at->diffForHumans() }}</div>
                                 </div>
                             @else
@@ -239,7 +239,7 @@
                         <td class="table-cell">
                             @if ($device->bound_at)
                                 <div class="table-stack table-stack-tight">
-                                    <div>{{ $device->bound_at->format('Y-m-d H:i:s') }}</div>
+                                    <div class="font-mono tabular-nums">{{ $device->bound_at->format('Y-m-d H:i:s') }}</div>
                                     <div class="table-meta">{{ $device->bound_at->diffForHumans() }}</div>
                                 </div>
                             @else
@@ -302,9 +302,9 @@
                             <div class="flex flex-wrap items-center justify-between gap-3">
                                 <div class="flex flex-wrap items-center gap-2">
                                     <x-status-badge :status="$eventBadge" :text="$log->event_type" />
-                                    <span class="ops-panel__meta">{{ $log->created_at->diffForHumans() }}</span>
+                                    <span class="ops-panel__meta font-mono tabular-nums">{{ $log->created_at->diffForHumans() }}</span>
                                 </div>
-                                <span class="badge badge-default">{{ __('ID:') }} {{ $log->id }}</span>
+                                <span class="badge badge-default font-mono tabular-nums">{{ __('ID:') }} {{ $log->id }}</span>
                             </div>
 
                             <pre class="table-code overflow-x-auto whitespace-pre-wrap break-all text-xs">{{ json_encode($log->details, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) }}</pre>

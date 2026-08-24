@@ -9,7 +9,8 @@
         content="{{ __('Operational control for licenses, devices, package releases, and event logs in one atelier command surface.') }}">
 
     <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=inter:400,500,600,700&display=swap" rel="stylesheet" />
+    <link rel="preconnect" href="https://fonts.bunny.net" crossorigin>
+    <link href="https://fonts.bunny.net/css?family=ibm-plex-sans:400,500,600,700|ibm-plex-mono:400,500,600&display=swap" rel="stylesheet" />
 
     @include('components.theme-init-script')
 
@@ -181,7 +182,7 @@
                     <p class="text-xs font-semibold uppercase tracking-[0.22em] text-[rgb(var(--landing-glow))]">
                         {{ __('Licenses · Devices · Package Releases · Event Logs') }}
                     </p>
-                    <h1 class="landing-display mt-4 max-w-4xl text-[2.6rem] font-semibold leading-[1.02] sm:text-[3.5rem] lg:text-[4.25rem]">
+                    <h1 class="landing-display mt-4 max-w-4xl text-[2.75rem] font-semibold leading-[1.02] sm:text-[4rem] lg:text-[5rem]">
                         {{ __('Operational control for licenses, devices, packages, and logs.') }}
                     </h1>
                     <p class="mt-6 max-w-2xl text-base leading-8 text-[rgb(var(--landing-muted))] sm:text-lg">

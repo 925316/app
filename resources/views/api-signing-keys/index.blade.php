@@ -15,7 +15,7 @@
     </x-slot>
 
     <div class="ops-page" data-page="api-signing-keys-index">
-        <section class="ops-metrics" aria-label="{{ __('Signing key summary') }}">
+        <section class="ops-metrics page-load-stagger" aria-label="{{ __('Signing key summary') }}">
             <x-ops-metric :label="__('Active Key')" :value="$activeKey?->key_id ?? $configKeyId" />
             <x-ops-metric :label="__('Stored Keys')" :value="$keys->total()" />
             <x-ops-metric :label="__('Algorithm')" :value="$activeKey?->algorithm ?? config('services.api_signing.algorithm', 'RSA-2048-SHA256')" />
@@ -33,7 +33,7 @@
                     <tr class="table-row">
                         <td class="table-cell-primary">
                             <div class="table-stack table-stack-tight min-w-0">
-                                <div class="table-title table-truncate table-truncate-md text-sm" title="{{ $key->key_id }}">{{ $key->key_id }}</div>
+                                <div class="table-title table-code table-truncate table-truncate-md text-sm" title="{{ $key->key_id }}">{{ $key->key_id }}</div>
                                 <div class="table-meta">{{ $key->algorithm }}</div>
                             </div>
                         </td>
@@ -54,7 +54,7 @@
                         </td>
                         <td class="table-cell">
                             <div class="table-stack table-stack-tight">
-                                <div>{{ $key->activated_at?->format('Y-m-d H:i') ?? __('Never') }}</div>
+                                <div class="table-code">{{ $key->activated_at?->format('Y-m-d H:i') ?? __('Never') }}</div>
                                 <div class="table-meta">{{ $key->creator?->username ?? __('System') }}</div>
                             </div>
                         </td>
@@ -76,7 +76,7 @@
                     <tr class="table-row">
                         <td colspan="6" class="table-cell">
                             <details class="space-y-3">
-                                <summary class="cursor-pointer text-sm font-medium text-gray-700 dark:text-gray-200">{{ __('Show public key') }}</summary>
+                                <summary class="cursor-pointer text-sm font-medium text-ink-secondary">{{ __('Show public key') }}</summary>
                                 <textarea readonly rows="5" class="form-textarea font-mono text-xs">{{ $key->public_key }}</textarea>
                             </details>
                         </td>
@@ -125,8 +125,8 @@
                         {{ __('A new RSA key pair will be generated, the private key will be written to the configured key directory, and the new key becomes active immediately.') }}
                     </p>
 
-                    <label class="flex items-start gap-3 text-sm text-gray-700 dark:text-gray-200">
-                        <input type="checkbox" name="confirm_rotation" value="1" class="mt-1 rounded border-gray-300 text-indigo-600 shadow-sm focus:ring-indigo-500">
+                    <label class="flex items-start gap-3 text-sm text-ink-secondary">
+                        <input type="checkbox" name="confirm_rotation" value="1" class="form-checkbox mt-1">
                         <span>{{ __('I understand clients must trust the new public key for the new key_id.') }}</span>
                     </label>
 

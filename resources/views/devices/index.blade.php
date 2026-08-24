@@ -24,7 +24,7 @@
     @endphp
 
     <div class="ops-page" data-page="devices-index">
-        <section class="ops-metrics" aria-label="{{ __('Device statistics') }}">
+        <section class="ops-metrics page-load-stagger" aria-label="{{ __('Device statistics') }}">
             <x-ops-metric :label="__('Total History Entries')" :value="$historyTotal" />
             <x-ops-metric :label="__('Visible On This Page')" :value="$visibleHistoryCount" />
             <x-ops-metric :label="__('Current Binding')" :value="$currentDevice ? __('Bound') : __('None')" />
@@ -46,7 +46,7 @@
                                 data-device-hwid-copy="true"
                                 onclick="copyDeviceValue(this)"
                             >
-                                <span class="table-truncate table-truncate-lg font-mono text-sm">
+                                <span class="table-truncate table-truncate-lg font-mono text-sm tabular-nums">
                                     {{ $currentDeviceShortHwid }}
                                 </span>
                             </button>
@@ -119,12 +119,12 @@
                                         data-device-hwid-copy="true"
                                         onclick="copyDeviceValue(this)"
                                     >
-                                        <span class="table-truncate table-truncate-md font-mono text-xs sm:text-sm">
+                                        <span class="table-truncate table-truncate-md font-mono text-xs sm:text-sm tabular-nums">
                                             {{ \Illuminate\Support\Str::limit($device->hwid_hash, 18, '...') }}
                                         </span>
                                     </button>
                                     <div class="table-meta">{{ __('Device ID:') }} {{ $device->id }}</div>
-                                    <div class="table-meta table-truncate table-truncate-sm" title="{{ $device->ip_address ?? __('Unknown') }}">
+                                    <div class="table-meta table-code table-truncate table-truncate-sm" title="{{ $device->ip_address ?? __('Unknown') }}">
                                         {{ $device->ip_address ?? __('Unknown') }} · {{ $device->country_code ?? __('Unknown') }}
                                     </div>
                                 </div>
@@ -134,7 +134,7 @@
                         </td>
 
                         <td class="table-cell">
-                            <div class="table-stack table-stack-tight">
+                            <div class="table-stack table-stack-tight table-code">
                                 <div>{{ __('Last:') }} {{ $device->last_seen_at ? $device->last_seen_at->format('Y-m-d H:i') : __('Unknown') }}</div>
                                 <div class="table-meta">{{ __('First:') }} {{ $device->first_seen_at ? $device->first_seen_at->format('Y-m-d H:i') : __('Unknown') }}</div>
                             </div>

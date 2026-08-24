@@ -24,13 +24,13 @@ $initials = collect(explode(' ', $user->username ?? 'U'))
     <div class="ops-page" data-page="profile-edit">
         <section class="ops-panel" aria-label="{{ __('Account overview') }}">
             <div class="flex min-w-0 items-center gap-4">
-                <div class="user-avatar flex h-14 w-14 shrink-0 items-center justify-center shadow-lg">
-                    <span class="text-lg font-bold text-white">{{ $initials }}</span>
+                <div class="user-avatar flex h-14 w-14 shrink-0 items-center justify-center">
+                    <span class="text-base font-semibold">{{ $initials }}</span>
                 </div>
 
                 <div class="min-w-0 flex-1">
                     <h3 class="ops-panel__title truncate">{{ $user->username }}</h3>
-                    <p class="ops-panel__meta truncate">{{ $user->email }}</p>
+                    <p class="ops-panel__meta truncate font-mono">{{ $user->email }}</p>
                 </div>
 
                 <div class="flex shrink-0 flex-wrap items-center gap-2">
@@ -39,7 +39,7 @@ $initials = collect(explode(' ', $user->username ?? 'U'))
                     @else
                         <x-status-badge status="warning" :text="__('Unverified')" />
                     @endif
-                    <span class="badge badge-default">{{ __('User ID') }}: #{{ $user->id }}</span>
+                    <span class="badge badge-default">{{ __('User ID') }} <span class="font-mono">#{{ $user->id }}</span></span>
                 </div>
             </div>
 

@@ -26,79 +26,13 @@
     @endphp
 
     <div class="ops-page" data-page="packages-index">
-        <section class="ops-metrics" aria-label="{{ __('Package statistics') }}">
+        <section class="ops-metrics page-load-stagger" aria-label="{{ __('Package statistics') }}">
             <x-ops-metric :label="__('Total Releases')" :value="$stats['total_releases'] ?? 0" />
             <x-ops-metric :label="__('Stable')" :value="$stats['stable_releases'] ?? 0" />
             @if ($showDevStats)
                 <x-ops-metric :label="__('Dev')" :value="$stats['dev_releases'] ?? 0" />
             @endif
             <x-ops-metric :label="__('Latest Stable')" :value="$latestStable?->version ?? __('None')" />
-        </section>
-
-        <section class="ops-panel" data-latest-package-panel aria-label="{{ __('Latest stable release') }}">
-            @if ($latestStable)
-                <div class="flex flex-wrap items-start justify-between gap-4">
-                    <div class="ops-panel__head">
-                        <h3 class="ops-panel__title">{{ __('Version') }} {{ $latestStable->version }}</h3>
-                        <div class="flex flex-wrap items-center gap-2">
-                            <x-status-badge status="active" :text="__('Stable')" />
-                            <span class="badge badge-info">{{ __('Latest') }}</span>
-                            @if ($latestStable->virus_detection_url)
-                                <x-status-badge status="verified" :text="__('Verified')" />
-                            @endif
-                        </div>
-                    </div>
-
-                    <div class="flex flex-wrap gap-2">
-                        <a href="{{ route('packages.show', $latestStable) }}" class="btn btn-primary btn-sm">
-                            {{ __('View Details') }}
-                        </a>
-
-                        @if ($canDownload ?? false)
-                            <a href="{{ route('packages.download', ['release' => $latestStable->id]) }}" class="btn btn-secondary btn-sm">
-                                {{ __('Download') }}
-                            </a>
-                        @endif
-                    </div>
-                </div>
-
-                <div>
-                    <div class="ops-kv">
-                        <span class="ops-kv__label">{{ __('Released') }}</span>
-                        <span class="ops-kv__value">
-                            {{ $latestStable->created_at ? $latestStable->created_at->format('Y-m-d H:i:s') : __('Unknown') }}
-                            @if ($latestStable->created_at)
-                                <span class="ops-panel__meta">{{ $latestStable->created_at->diffForHumans() }}</span>
-                            @endif
-                        </span>
-                    </div>
-                    <div class="ops-kv">
-                        <span class="ops-kv__label">{{ __('Security verification') }}</span>
-                        <span class="ops-kv__value">
-                            @if ($latestStable->virus_detection_url)
-                                {{ __('Verified') }}
-                            @else
-                                {{ __('Not available') }}
-                            @endif
-                        </span>
-                    </div>
-                </div>
-
-                @if ($latestStable->changelog)
-                    <div class="form-divider">
-                        <p class="ops-panel__meta mb-2">{{ __('Changelog') }}</p>
-                        <div class="max-w-none text-sm leading-6">
-                            {!! nl2br(e($latestStable->changelog)) !!}
-                        </div>
-                    </div>
-                @endif
-            @else
-                <div class="table-empty-state px-6 py-12 text-center">
-                    <x-icon name="cube" class="table-empty-icon" />
-                    <p class="table-empty-title">{{ __('No stable releases available yet.') }}</p>
-                    <p class="table-empty-copy">{{ __('Publish a stable build to populate this spotlight surface.') }}</p>
-                </div>
-            @endif
         </section>
 
         @if (Auth::user()->isAdmin())
@@ -160,7 +94,7 @@
                         <tr class="table-row">
                             <td class="table-cell-primary">
                                 <div class="table-stack table-stack-tight">
-                                    <div class="table-title text-sm">{{ $release->version }}</div>
+                                    <div class="table-title table-code text-sm">{{ $release->version }}</div>
                                     <div class="table-meta">{{ __('Release ID:') }} {{ $release->id }}</div>
                                 </div>
                             </td>
@@ -177,7 +111,7 @@
 
                             <td class="table-cell">
                                 @if ($release->created_at)
-                                    <div class="table-stack table-stack-tight">
+                                    <div class="table-stack table-stack-tight table-code">
                                         <div>{{ $release->created_at->format('Y-m-d H:i') }}</div>
                                         <div class="table-meta">{{ $release->created_at->diffForHumans() }}</div>
                                     </div>

@@ -18,7 +18,7 @@
 
                 <div>
                     <label for="key" class="form-label mb-1">{{ __('License Key') }}</label>
-                    <input type="text" name="key" id="key" value="{{ old('key') }}" class="form-input"
+                    <input type="text" name="key" id="key" value="{{ old('key') }}" class="form-input font-mono"
                         placeholder="{{ __('Leave blank to auto-generate (Format: XXXXX-XXXXX-XXXXX-XXXXX-XXXXX)') }}">
                     @error('key')
                         <p class="form-error mt-1">{{ $message }}</p>
@@ -70,7 +70,7 @@
 
                 <div>
                     <label for="expires_at" class="form-label mb-1">{{ __('Expiration Date') }}</label>
-                    <input type="date" name="expires_at" id="expires_at" value="{{ old('expires_at', now()->addYear()->format('Y-m-d')) }}" class="form-input">
+                    <input type="date" name="expires_at" id="expires_at" value="{{ old('expires_at', now()->addYear()->format('Y-m-d')) }}" class="form-input font-mono">
                     @error('expires_at')
                         <p class="form-error mt-1">{{ $message }}</p>
                     @enderror

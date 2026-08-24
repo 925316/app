@@ -47,7 +47,7 @@
     @endphp
 
     <div class="ops-page" data-page="packages-manage">
-        <section class="ops-metrics" aria-label="{{ __('Package statistics') }}">
+        <section class="ops-metrics page-load-stagger" aria-label="{{ __('Package statistics') }}">
             <x-ops-metric :label="__('Total Releases')" :value="$stats['total_releases'] ?? 0" />
             <x-ops-metric :label="__('Stable Releases')" :value="$stats['stable_releases'] ?? 0" />
             <x-ops-metric :label="__('Dev Releases')" :value="$stats['dev_releases'] ?? 0" />
@@ -117,7 +117,7 @@
                         @endif
 
                         <td class="table-cell-primary">
-                            {{ $release->version }}
+                            <span class="table-code text-sm">{{ $release->version }}</span>
                         </td>
 
                         <td class="table-cell">
@@ -130,7 +130,7 @@
                             </div>
                         </td>
 
-                        <td class="table-cell">
+                        <td class="table-cell table-code">
                             {{ $release->created_at ? $release->created_at->format('Y-m-d H:i') : __('Unknown') }}
                         </td>
 

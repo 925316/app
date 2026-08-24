@@ -23,7 +23,7 @@
 
     <div class="ops-page" data-page="logs-index">
         @if ($isStaff)
-            <section class="ops-metrics" aria-label="{{ __('Log statistics') }}">
+            <section class="ops-metrics page-load-stagger" aria-label="{{ __('Log statistics') }}">
                 <x-ops-metric :label="__('Total Logs')" :value="$statistics['total']" />
                 <x-ops-metric :label="__('Info')" :value="$statistics['info']" />
                 <x-ops-metric :label="__('Warnings')" :value="$statistics['warning']" />
@@ -136,7 +136,7 @@
                     <tr class="table-row">
                         <td class="table-cell">
                             <div class="table-stack table-stack-tight">
-                                <div>{{ $log->created_at->format('Y-m-d H:i') }}</div>
+                                <div class="font-mono tabular-nums">{{ $log->created_at->format('Y-m-d H:i') }}</div>
                                 <div class="table-meta">{{ $log->created_at->diffForHumans() }}</div>
                             </div>
                         </td>

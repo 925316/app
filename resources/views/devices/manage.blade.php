@@ -25,7 +25,7 @@
                 <div class="flex flex-wrap items-start justify-between gap-4">
                     <div class="ops-panel__head">
                         <h3 class="ops-panel__title">
-                            <span title="{{ $currentDevice->hwid_hash }}" class="cursor-help break-all font-mono">
+                            <span title="{{ $currentDevice->hwid_hash }}" class="cursor-help break-all font-mono tabular-nums">
                                 {{ $currentDeviceShortHwid }}
                             </span>
                         </h3>
@@ -87,7 +87,7 @@
                     <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
                         <div class="space-y-2 md:col-span-2">
                             <label for="hwid" class="form-label">{{ __('HWID') }}</label>
-                            <input type="text" name="hwid" id="hwid" value="{{ old('hwid') }}" class="form-input w-full" placeholder="{{ __('Enter your device HWID string') }}">
+                            <input type="text" name="hwid" id="hwid" value="{{ old('hwid') }}" class="form-input table-code w-full" placeholder="{{ __('Enter your device HWID string') }}">
                             <x-input-error :messages="$errors->get('hwid')" />
                             <p class="form-note text-xs">
                                 {{ __('Your raw HWID string will be hashed on the server side and stored as an irreversible SHA-256 hash.') }}
@@ -96,7 +96,7 @@
 
                         <div class="space-y-2">
                             <label for="ip_address" class="form-label">{{ __('IP Address') }}</label>
-                            <input type="text" name="ip_address" id="ip_address" value="{{ old('ip_address', request()->ip()) }}" class="form-input w-full" placeholder="{{ __('Your current IP address') }}">
+                            <input type="text" name="ip_address" id="ip_address" value="{{ old('ip_address', request()->ip()) }}" class="form-input table-code w-full" placeholder="{{ __('Your current IP address') }}">
                             <x-input-error :messages="$errors->get('ip_address')" />
                         </div>
 

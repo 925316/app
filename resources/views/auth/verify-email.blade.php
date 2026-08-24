@@ -15,7 +15,7 @@
                 <form method="POST" action="{{ route('verification.send') }}" class="w-full">
                     @csrf
 
-                    <x-primary-button class="w-full justify-center gap-2 py-3">
+                    <x-primary-button class="w-full justify-center gap-2">
                         <x-icon name="mail" class="h-4 w-4" />
                         {{ __('Resend Verification Email') }}
                     </x-primary-button>
@@ -23,17 +23,17 @@
 
                 <div class="relative" aria-hidden="true">
                     <div class="absolute inset-0 flex items-center">
-                        <span class="app-shell-divider w-full border-t"></span>
+                        <span class="app-shell-divider w-full"></span>
                     </div>
-                    <div class="relative flex justify-center text-xs uppercase tracking-[0.2em]">
-                        <span class="app-shell-chip px-3">{{ __('Or') }}</span>
+                    <div class="relative flex justify-center font-mono text-xs uppercase tracking-[0.2em] text-ink-muted">
+                        <span class="bg-surface-card px-3">{{ __('Or') }}</span>
                     </div>
                 </div>
 
                 <form method="POST" action="{{ route('logout') }}" class="w-full">
                     @csrf
 
-                    <x-secondary-button type="submit" class="w-full justify-center gap-2 py-3">
+                    <x-secondary-button type="submit" class="w-full justify-center gap-2">
                         <x-icon name="logout" class="h-4 w-4" />
                         {{ __('Log Out') }}
                     </x-secondary-button>

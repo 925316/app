@@ -1,4 +1,6 @@
-﻿/* Dashboard — infra grid and progress meters (layout now comes from ops.css) */
+﻿/* Dashboard — infra grid and progress meters (layout comes from ops.css).
+   The admin health strip carries the scanline texture (one of the three
+   allowed locations per DESIGN.md). */
 
 .dash-infra {
     display: flex;
@@ -43,14 +45,14 @@
     line-height: 1.45;
 }
 
-[data-shell-theme='atelier'] .dashboard-metric-label {
-    color: rgb(var(--shell-muted));
-}
-
-[data-shell-theme='atelier'] .dash-progress__track {
-    background: rgb(var(--shell-line));
-}
-
-[data-shell-theme='atelier'] .dash-progress__fill {
-    background: rgb(var(--shell-brand));
+/* Admin health strip: scanline texture over the raised surface */
+[data-dashboard-card='system-health'] {
+    background-color: rgb(var(--color-surface-card));
+    background-image: repeating-linear-gradient(
+        to bottom,
+        rgb(var(--color-text-primary) / 0.03) 0px,
+        rgb(var(--color-text-primary) / 0.03) 1px,
+        transparent 1px,
+        transparent 3px
+    );
 }

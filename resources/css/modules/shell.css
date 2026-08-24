@@ -1,14 +1,17 @@
-/* App shell — Minimal Dark SaaS */
+/* App shell — Signal Console
+   Near-black green-cast canvas, hairline separation, 14px data-dense body.
+   Auth backdrop carries the scanline texture (allowed location #2). */
 
 .app-shell-page {
     min-height: 100vh;
+    font-size: 0.875rem;
     background: rgb(var(--color-surface-page));
     color: rgb(var(--color-text-primary));
 }
 
 .shell-atelier {
-    background: rgb(var(--shell-canvas));
-    color: rgb(var(--shell-ink));
+    background: rgb(var(--color-surface-page));
+    color: rgb(var(--color-text-primary));
 }
 
 .shell-atelier__skip-link {
@@ -16,9 +19,9 @@
     left: 1rem;
     top: -3rem;
     z-index: 100;
-    border-radius: var(--radius-md);
-    background: rgb(var(--shell-brand));
-    color: #fff;
+    border-radius: var(--radius-sm);
+    background: rgb(var(--color-brand));
+    color: rgb(var(--color-surface-page));
     padding: 0.5rem 0.75rem;
     font-size: 0.875rem;
     font-weight: 500;
@@ -34,13 +37,16 @@
     inset: 0;
     z-index: -1;
     pointer-events: none;
+    background: transparent;
 }
 
 .app-shell-frame {
     position: relative;
     min-height: 100vh;
+    background: transparent;
 }
 
+/* Sticky translucent header with hairline bottom edge */
 .app-shell-header {
     position: sticky;
     top: 0;
@@ -76,11 +82,17 @@
     min-width: 0;
     flex: 1 1 auto;
     flex-direction: column;
-    gap: 0.2rem;
+    gap: 0.15rem;
 }
 
+.app-shell-header-actions {
+    flex-shrink: 0;
+}
+
+/* Kicker/eyebrow: 11px mono uppercase dim */
 .app-shell-page-kicker,
 .app-shell-page-eyebrow {
+    font-family: var(--font-mono);
     font-size: 0.6875rem;
     font-weight: 500;
     letter-spacing: 0.08em;
@@ -88,11 +100,17 @@
     color: rgb(var(--color-text-muted));
 }
 
+/* Header carries a single title line only (DESIGN.md) */
+[data-shell-theme='atelier'] .app-shell-page-kicker {
+    display: none;
+}
+
+/* Single title line per page (DESIGN.md information architecture) */
 .app-shell-page-title,
 .app-shell-heading {
-    font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.625rem);
+    font-size: clamp(1.125rem, 1rem + 0.45vw, 1.375rem);
     font-weight: 600;
-    letter-spacing: -0.025em;
+    letter-spacing: -0.02em;
     line-height: 1.2;
     color: rgb(var(--color-text-primary));
 }
@@ -134,16 +152,16 @@
 .app-shell-footer {
     border-top: 1px solid rgb(var(--color-border-subtle));
     background: rgb(var(--color-surface-page-alt) / 0.6);
-    padding: 1rem var(--layout-content-padding-x);
+    padding: 0.75rem var(--layout-content-padding-x);
 }
 
 .app-shell-mobile-toggle {
     display: inline-flex;
-    height: 2.5rem;
-    width: 2.5rem;
+    height: 2.25rem;
+    width: 2.25rem;
     align-items: center;
     justify-content: center;
-    border-radius: var(--radius-lg);
+    border-radius: var(--radius-sm);
     border: 1px solid rgb(var(--color-border-subtle));
     background: rgb(var(--color-surface-card));
     color: rgb(var(--color-text-muted));
@@ -157,7 +175,7 @@
 }
 
 .app-shell-mobile-toggle:focus-visible {
-    outline: 2px solid rgb(var(--color-brand) / 0.4);
+    outline: 2px solid rgb(var(--color-brand) / 0.55);
     outline-offset: 2px;
 }
 
@@ -180,16 +198,24 @@
     gap: 0.35rem;
 }
 
-/* Guest / auth shell */
+/* Guest / auth shell — textured scanline backdrop, faint brand glow */
 .guest-shell {
     min-height: 100vh;
     display: grid;
     place-items: center;
     padding: 1.5rem;
-    background:
-        radial-gradient(circle at 20% 0%, rgb(var(--color-brand) / 0.14), transparent 28rem),
-        radial-gradient(circle at 90% 100%, rgb(var(--color-brand) / 0.08), transparent 24rem),
-        rgb(var(--color-surface-page));
+    font-size: 1rem;
+    background-color: rgb(var(--color-surface-page-alt));
+    background-image:
+        repeating-linear-gradient(
+            to bottom,
+            rgb(var(--color-text-primary) / 0.03) 0px,
+            rgb(var(--color-text-primary) / 0.03) 1px,
+            transparent 1px,
+            transparent 3px
+        ),
+        radial-gradient(circle at 20% 0%, rgb(var(--color-brand) / 0.1), transparent 28rem),
+        radial-gradient(circle at 90% 100%, rgb(var(--color-brand) / 0.06), transparent 24rem);
 }
 
 .guest-shell__frame {
@@ -204,7 +230,7 @@
 }
 
 .shell-atelier--guest {
-    background: rgb(var(--shell-canvas));
+    background: rgb(var(--color-surface-page-alt));
 }
 
 /* Topnav (public / alternate layouts) */
@@ -230,7 +256,7 @@
 .topnav-responsive-toggle {
     color: rgb(var(--color-text-muted));
     border: 1px solid transparent;
-    border-radius: var(--radius-lg);
+    border-radius: var(--radius-sm);
 }
 
 .topnav-utility-link:hover,
@@ -248,167 +274,6 @@
 .topnav-user-block {
     border-top: 1px solid rgb(var(--color-border-subtle));
     background: rgb(var(--color-surface-card) / 0.4);
-}
-
-/* Atelier shell overrides — minimal identity */
-[data-shell-theme='atelier'] .app-shell-page,
-[data-shell-theme='atelier'].app-shell-page {
-    background: rgb(var(--shell-canvas));
-    color: rgb(var(--shell-ink));
-}
-
-[data-shell-theme='atelier'] .app-shell-canvas {
-    background: transparent;
-}
-
-[data-shell-theme='atelier'] .app-shell-header {
-    border-color: rgb(var(--shell-line));
-    background: rgb(var(--shell-surface-panel) / 0.82);
-    box-shadow: none;
-    backdrop-filter: blur(16px);
-}
-
-[data-shell-theme='atelier'] .app-shell-footer {
-    border-color: rgb(var(--shell-line));
-    background: rgb(var(--shell-surface-panel) / 0.55);
-}
-
-[data-shell-theme='atelier'] .app-shell-page-title,
-[data-shell-theme='atelier'] .app-shell-heading {
-    font-family: inherit;
-    letter-spacing: -0.025em;
-    line-height: 1.2;
-    color: rgb(var(--shell-ink));
-}
-
-[data-shell-theme='atelier'] .app-shell-page-kicker {
-    color: rgb(var(--shell-brand));
-    font-size: 0.6875rem;
-    font-weight: 500;
-    letter-spacing: 0.08em;
-}
-
-[data-shell-theme='atelier'] .app-shell-page-subtitle,
-[data-shell-theme='atelier'] .app-shell-page-eyebrow,
-[data-shell-theme='atelier'] .app-shell-footer-copy,
-[data-shell-theme='atelier'] .app-shell-prose,
-[data-shell-theme='atelier'] .app-shell-body-copy {
-    color: rgb(var(--shell-muted));
-}
-
-[data-shell-theme='atelier'] .app-shell-page-meta-separator {
-    color: rgb(var(--shell-line-strong));
-}
-
-[data-shell-theme='atelier'] .app-shell-content-wrap {
-    padding-block: 1.125rem 1.75rem;
-}
-
-[data-shell-theme='atelier'] #app-main-content {
-    position: relative;
-}
-
-[data-shell-theme='atelier'] #app-main-content::before {
-    display: none;
-}
-
-[data-shell-theme='atelier'] .app-shell-mobile-toggle {
-    border: 1px solid rgb(var(--shell-line));
-    background: rgb(var(--shell-surface) / 0.7);
-    color: rgb(var(--shell-muted));
-    box-shadow: none;
-    border-radius: var(--radius-lg);
-}
-
-[data-shell-theme='atelier'] .app-shell-mobile-toggle:hover {
-    color: rgb(var(--shell-ink));
-    background: rgb(var(--shell-surface-soft));
-}
-
-[data-shell-theme='atelier'] .app-shell-mobile-toggle:focus-visible {
-    outline: 2px solid rgb(var(--shell-focus) / 0.4);
-    outline-offset: 2px;
-}
-
-[data-shell-theme='atelier'] .app-shell-stack {
-    gap: 1rem;
-}
-
-[data-shell-theme='atelier'] .app-shell-frame {
-    background: transparent;
-}
-
-[data-shell-theme='atelier'] .app-shell-frame::before {
-    display: none;
-}
-
-[data-shell-theme='atelier'] .topnav-shell {
-    border-bottom: 1px solid rgb(var(--shell-line));
-    background: rgb(var(--shell-surface) / 0.88);
-    box-shadow: none;
-    backdrop-filter: blur(16px);
-}
-
-[data-shell-theme='atelier'] .topnav-brand-mark {
-    color: rgb(var(--shell-ink));
-}
-
-[data-shell-theme='atelier'] .topnav-user-meta {
-    color: rgb(var(--shell-muted));
-}
-
-[data-shell-theme='atelier'] .topnav-utility-link,
-[data-shell-theme='atelier'] .topnav-mobile-toggle,
-[data-shell-theme='atelier'] .topnav-responsive-toggle {
-    border: 1px solid transparent;
-    color: rgb(var(--shell-muted));
-}
-
-[data-shell-theme='atelier'] .topnav-utility-link:hover,
-[data-shell-theme='atelier'] .topnav-mobile-toggle:hover,
-[data-shell-theme='atelier'] .topnav-responsive-toggle:hover {
-    border-color: rgb(var(--shell-line));
-    background: rgb(var(--shell-surface-soft));
-    color: rgb(var(--shell-ink));
-}
-
-[data-shell-theme='atelier'] .topnav-user-block {
-    border-top: 1px solid rgb(var(--shell-line));
-    background: rgb(var(--shell-surface) / 0.35);
-}
-
-[data-shell-theme='atelier'] .app-shell-divider {
-    background: rgb(var(--shell-line));
-}
-
-:root.dark [data-shell-theme='atelier'] {
-    background: rgb(var(--shell-canvas));
-}
-
-:root.dark [data-shell-theme='atelier'] .app-shell-header {
-    border-color: rgb(var(--shell-line));
-    background: rgb(var(--shell-surface-panel) / 0.78);
-    box-shadow: none;
-}
-
-:root.dark [data-shell-theme='atelier'] .app-shell-footer {
-    border-color: rgb(var(--shell-line));
-    background: rgb(var(--shell-surface-panel) / 0.5);
-}
-
-:root.dark [data-shell-theme='atelier'] .app-shell-frame {
-    border-color: transparent;
-    background: transparent;
-}
-
-:root.dark [data-shell-theme='atelier'] .app-shell-mobile-toggle {
-    border-color: rgb(var(--shell-line));
-    background: rgb(var(--shell-surface) / 0.55);
-    color: rgb(var(--shell-muted));
-}
-
-:root.dark [data-shell-theme='atelier'] .app-shell-mobile-toggle:hover {
-    background: rgb(var(--shell-surface-soft));
 }
 
 /* Restored layout utilities used across Blade views */
@@ -433,7 +298,13 @@
     display: flex;
     min-width: 0;
     flex-direction: column;
-    gap: 0.5rem;
+    gap: 0.15rem;
+}
+
+.app-shell-page-lead .app-shell-page-subtitle {
+    order: -1;
+    font-size: 0.75rem;
+    line-height: 1.3;
 }
 
 .app-shell-page-dot {
@@ -441,15 +312,19 @@
     width: 0.4rem;
     flex-shrink: 0;
     border-radius: 9999px;
-    background: rgb(var(--shell-brand));
-    box-shadow: 0 0 0 0.25rem rgb(var(--shell-brand) / 0.12);
+    background: rgb(var(--color-brand));
+    box-shadow: 0 0 0 0.25rem rgb(var(--color-brand) / 0.12);
 }
 
 .app-shell-header-rule {
     height: 1px;
     width: min(6rem, 28vw);
     border-radius: 9999px;
-    background: rgb(var(--shell-line-strong) / 0.55);
+    background: rgb(var(--color-border-strong) / 0.55);
+}
+
+#app-main-content {
+    position: relative;
 }
 
 .app-toolbar {
@@ -467,68 +342,16 @@
 }
 
 .app-toolbar-title {
-    font-size: 1.25rem;
+    font-size: 1.125rem;
     font-weight: 600;
     line-height: 1.4;
-    letter-spacing: -0.025em;
+    letter-spacing: -0.02em;
     color: rgb(var(--color-text-primary));
 }
 
 .app-toolbar-subtitle {
     margin-top: 0.25rem;
-    font-size: 0.875rem;
+    font-size: 0.8125rem;
     line-height: 1.45;
     color: rgb(var(--color-text-muted));
-}
-
-[data-shell-theme='atelier'] .app-toolbar-title {
-    color: rgb(var(--shell-ink));
-    font-family: inherit;
-}
-
-[data-shell-theme='atelier'] .app-toolbar-subtitle {
-    color: rgb(var(--shell-muted));
-}
-
-[data-shell-theme='atelier'] .app-shell-page-dot {
-    background: rgb(var(--shell-brand));
-    box-shadow: 0 0 0 0.25rem rgb(var(--shell-brand) / 0.14);
-}
-
-/* Command surface shell refinements */
-.app-shell-header-bar {
-    min-height: var(--layout-header-height);
-}
-
-.app-shell-header-actions {
-    flex-shrink: 0;
-}
-
-.app-shell-page-lead {
-    display: flex;
-    flex-direction: column;
-    gap: 0.15rem;
-}
-
-.app-shell-page-lead .app-shell-page-subtitle {
-    order: -1;
-    font-size: 0.75rem;
-    line-height: 1.3;
-}
-
-.app-shell-page-title {
-    font-size: clamp(1.125rem, 1rem + 0.45vw, 1.375rem);
-    letter-spacing: -0.03em;
-}
-
-[data-shell-theme='atelier'] .app-shell-page-kicker {
-    display: none;
-}
-
-[data-shell-theme='atelier'] .app-shell-header {
-    min-height: var(--layout-header-height);
-}
-
-[data-shell-theme='atelier'] .app-shell-footer {
-    padding-block: 0.75rem;
 }

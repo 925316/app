@@ -10,7 +10,8 @@
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=inter:400,500,600,700&display=swap" rel="stylesheet" />
+    <link rel="preconnect" href="https://fonts.bunny.net" crossorigin>
+    <link href="https://fonts.bunny.net/css?family=ibm-plex-sans:400,500,600,700|ibm-plex-mono:400,500,600&display=swap" rel="stylesheet" />
 
     <!-- Early theme detection to prevent FOUC -->
     @include('components.theme-init-script')
@@ -39,7 +40,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
-<body class="app-shell-page app-shell-grid shell-atelier shell-atelier--sidebar font-sans antialiased min-h-screen overflow-x-hidden transition-colors duration-300"
+<body class="app-shell-page app-shell-grid shell-atelier shell-atelier--sidebar font-sans text-sm antialiased min-h-screen overflow-x-hidden transition-colors duration-300"
     data-shell-theme="atelier" data-shell-variant="sidebar">
     <a href="#app-main-content" class="shell-atelier__skip-link">
         {{ __('Skip to main content') }}

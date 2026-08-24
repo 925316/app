@@ -8,7 +8,7 @@
     </x-slot>
 
     <div class="ops-page" data-page="dashboard-user">
-        <section class="ops-metrics" data-dashboard-summary>
+        <section class="ops-metrics page-load-stagger tabular-nums" data-dashboard-summary>
             <x-ops-metric :label="__('Bound devices')" :value="$boundDevices" />
             <x-ops-metric :label="__('Usage')" :value="$usageTimeFormatted" />
             <x-ops-metric :label="__('Logins')" :value="$userStats['login_count'] ?? 0" />
@@ -32,7 +32,7 @@
                     </div>
                     <div class="ops-kv">
                         <span class="ops-kv__label">{{ __('Key') }}</span>
-                        <span class="ops-kv__value table-code" style="font-size: 0.75rem;">{{ $activeLicense->key }}</span>
+                        <span class="ops-kv__value table-code text-xs">{{ $activeLicense->key }}</span>
                     </div>
                     <div class="ops-kv">
                         <span class="ops-kv__label">{{ __('Expires') }}</span>

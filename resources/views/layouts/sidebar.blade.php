@@ -47,7 +47,7 @@
     <nav class="sidebar-nav" :class="{ 'sidebar-nav-collapsed': isDesktop && !$store.sidebar.open }"
         aria-label="{{ __('Primary navigation') }}">
         <div class="sidebar-nav-panel sidebar-nav-section space-y-1.5" data-sidebar-nav-panel>
-            <p class="sidebar-nav-heading" x-cloak x-show="isDesktop ? $store.sidebar.open : mobileSidebarOpen">
+            <p class="sidebar-nav-heading font-mono" x-cloak x-show="isDesktop ? $store.sidebar.open : mobileSidebarOpen">
                 {{ __('Navigate') }}
             </p>
 
@@ -104,7 +104,7 @@
                 <div class="sidebar-account-row" data-sidebar-profile-row>
                     <a href="{{ route('profile.edit') }}"
                         class="sidebar-account-entry flex min-w-0 flex-1 items-center gap-3 px-1 py-1 text-sm font-medium transition-colors duration-150">
-                        <div class="user-avatar flex h-8 w-8 shrink-0 items-center justify-center text-sm font-semibold text-white">
+                        <div class="user-avatar flex h-8 w-8 shrink-0 items-center justify-center text-sm font-semibold text-surface-page">
                             {{ strtoupper(substr(Auth::user()->username, 0, 1)) }}
                         </div>
 
@@ -239,7 +239,7 @@
 
             <a href="{{ route('profile.edit') }}" class="sidebar-account-collapsed" x-cloak
                 x-show="isDesktop && !$store.sidebar.open" aria-label="{{ __('Profile') }}">
-                <div class="user-avatar flex h-8 w-8 items-center justify-center text-sm font-semibold text-white"
+                <div class="user-avatar flex h-8 w-8 items-center justify-center text-sm font-semibold text-surface-page"
                     :class="{ 'h-6 w-6 text-xs': !$store.sidebar.open && !mobileSidebarOpen }">
                     {{ strtoupper(substr(Auth::user()->username, 0, 1)) }}
                 </div>

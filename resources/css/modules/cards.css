@@ -1,13 +1,12 @@
-﻿/* Card Styles — Minimal Dark SaaS */
+﻿/* Card Styles — Signal Console: raised surfaces, hairline borders,
+   10px card radius, soft shadows only on elevated layers. */
 
 .card-glass {
-    border-radius: var(--radius-xl);
+    border-radius: var(--radius-lg);
     border: 1px solid rgb(var(--color-border-subtle));
-    background: rgb(var(--color-surface-card) / 0.86);
+    background: rgb(var(--color-surface-card));
     box-shadow: var(--shadow-sm);
-    backdrop-filter: blur(12px);
 }
-
 
 .card-modal-title {
     font-weight: 600;
@@ -20,7 +19,7 @@
     color: rgb(var(--color-text-muted));
 }
 
-
+/* Filter chips (pill + removable) */
 .filter-badge {
     display: inline-flex;
     align-items: center;
@@ -54,12 +53,42 @@
     color: rgb(var(--color-text-primary));
 }
 
+.filter-badge--blue {
+    background: rgb(var(--color-brand) / 0.12);
+    color: rgb(var(--color-brand));
+    border-color: rgb(var(--color-brand) / 0.24);
+}
+
+.filter-badge--green {
+    background: rgb(var(--color-success) / 0.12);
+    color: rgb(var(--color-success));
+    border-color: rgb(var(--color-success) / 0.24);
+}
+
+.filter-badge--purple {
+    background: rgb(var(--color-brand) / 0.12);
+    color: rgb(var(--color-brand-deep));
+    border-color: rgb(var(--color-brand) / 0.24);
+}
+
+.filter-badge--orange,
+.filter-badge--yellow {
+    background: rgb(var(--color-warning) / 0.12);
+    color: rgb(var(--color-warning));
+    border-color: rgb(var(--color-warning) / 0.24);
+}
+
+.filter-badge--neutral {
+    background: rgb(var(--color-surface-card-muted));
+    color: rgb(var(--color-text-secondary));
+}
+
+/* Filter band (standalone variant; inside ops-workspace use .ops-bar) */
 .filter-box-shell {
     margin: 0;
     padding: 0.875rem 1rem;
-    border: 0;
-    border-bottom: 1px solid rgb(var(--color-border-subtle));
-    border-radius: 0;
+    border: 1px solid rgb(var(--color-border-subtle));
+    border-radius: var(--radius-lg);
     background: rgb(var(--color-surface-card-muted) / 0.35);
     box-shadow: none;
 }
@@ -69,7 +98,6 @@
     flex-direction: column;
     gap: 0.75rem;
 }
-
 
 .filter-box-summary {
     display: inline-flex;
@@ -97,14 +125,16 @@
 }
 
 .filter-box-total-label {
-    font-size: 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
     font-weight: 500;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
     color: rgb(var(--color-text-muted));
 }
 
 .filter-box-total {
+    font-family: var(--font-mono);
     font-size: 0.875rem;
     font-weight: 600;
     color: rgb(var(--color-text-primary));
@@ -117,6 +147,7 @@
     gap: 0.75rem;
 }
 
+/* Filter dropdown */
 .filter-dropdown {
     display: flex;
     flex-direction: column;
@@ -129,14 +160,14 @@
 
 .filter-dropdown-trigger {
     display: inline-flex;
-    min-height: 2.5rem;
+    min-height: 2.25rem;
     width: 100%;
     align-items: center;
     justify-content: space-between;
     gap: 0.75rem;
     border: 1px solid rgb(var(--color-border-subtle));
-    border-radius: var(--radius-lg);
-    background: rgb(var(--color-surface-card));
+    border-radius: var(--radius-sm);
+    background: rgb(var(--color-surface-card-muted));
     color: rgb(var(--color-text-primary));
     padding: 0.375rem 0.875rem;
     text-align: left;
@@ -146,14 +177,14 @@
 }
 
 .filter-dropdown-trigger:hover {
-    background: rgb(var(--color-surface-card-muted));
+    background: rgb(var(--color-surface-elevated));
+    border-color: rgb(var(--color-border-strong));
 }
 
 .filter-dropdown-trigger:focus-visible {
     outline: none;
-    --tw-ring-color: rgb(var(--color-brand) / 0.35);
-    border-color: rgb(var(--color-brand) / 0.45);
-    box-shadow: 0 0 0 1px rgb(var(--color-brand) / 0.2);
+    border-color: rgb(var(--color-brand) / 0.5);
+    box-shadow: 0 0 0 3px rgb(var(--color-brand) / 0.22);
 }
 
 .filter-dropdown-trigger-text,
@@ -170,7 +201,7 @@
     width: 1rem;
     flex-shrink: 0;
     color: rgb(var(--color-text-muted));
-    transition: transform var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
+    transition: transform var(--duration-normal) var(--ease-out), color var(--duration-fast) var(--ease-out);
 }
 
 .filter-dropdown-trigger[aria-expanded='true'] .filter-dropdown-trigger-icon {
@@ -190,9 +221,8 @@
     padding: 0.375rem;
     border: 1px solid rgb(var(--color-border-subtle));
     border-radius: var(--radius-lg);
-    background: rgb(var(--color-surface-elevated) / 0.98);
+    background: rgb(var(--color-surface-elevated));
     box-shadow: var(--shadow-lg);
-    backdrop-filter: blur(12px);
 }
 
 .filter-dropdown-option {
@@ -201,7 +231,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 0.75rem;
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-sm);
     background: transparent;
     color: rgb(var(--color-text-primary));
     padding: 0.625rem 0.75rem;
@@ -217,8 +247,7 @@
 
 .filter-dropdown-option:focus-visible {
     outline: none;
-    --tw-ring-color: rgb(var(--color-brand) / 0.35);
-    box-shadow: 0 0 0 1px rgb(var(--color-brand) / 0.2);
+    box-shadow: inset 0 0 0 2px rgb(var(--color-brand) / 0.35);
 }
 
 .filter-dropdown-option.is-active {
@@ -226,13 +255,14 @@
     color: rgb(var(--color-brand));
 }
 
+/* Active filters summary */
 .active-filters {
     display: flex;
     flex-direction: column;
     gap: 0.875rem;
     border: 1px solid rgb(var(--color-border-subtle));
-    border-radius: var(--radius-lg);
-    background: rgb(var(--color-surface-card-muted) / 0.55);
+    border-radius: var(--radius-md);
+    background: rgb(var(--color-surface-page) / 0.45);
     padding: 1rem;
 }
 
@@ -270,7 +300,7 @@
 }
 
 .active-filters__clear:hover {
-    color: rgb(var(--color-brand-hover));
+    color: rgb(var(--color-brand-deep));
 }
 
 .active-filters__list {
@@ -279,47 +309,18 @@
     gap: 0.5rem;
 }
 
-.filter-badge--blue {
-    background: rgb(var(--color-brand) / 0.12);
-    color: rgb(var(--color-brand));
-    border-color: rgb(var(--color-brand) / 0.2);
-}
-
-.filter-badge--green {
-    background: rgb(var(--color-success) / 0.12);
-    color: rgb(var(--color-success));
-    border-color: rgb(var(--color-success) / 0.2);
-}
-
-.filter-badge--purple {
-    background: rgb(var(--color-brand) / 0.12);
-    color: rgb(var(--color-brand-hover));
-    border-color: rgb(var(--color-brand) / 0.2);
-}
-
-.filter-badge--orange,
-.filter-badge--yellow {
-    background: rgb(var(--color-warning) / 0.12);
-    color: rgb(var(--color-warning));
-    border-color: rgb(var(--color-warning) / 0.2);
-}
-
-.filter-badge--neutral {
-    background: rgb(var(--color-surface-card-muted));
-    color: rgb(var(--color-text-secondary));
-}
-
+/* Error surface with brand top rule */
 .error-card {
     position: relative;
     overflow: hidden;
-    border-radius: var(--radius-xl);
+    border-radius: var(--radius-lg);
 }
 
 .error-card::before {
     content: '';
     position: absolute;
     inset: 0 auto auto 0;
-    height: 0.125rem;
+    height: 2px;
     width: 100%;
     background: rgb(var(--color-brand));
 }
@@ -335,41 +336,34 @@
     width: 2.75rem;
     align-items: center;
     justify-content: center;
-    border-radius: var(--radius-lg);
+    border-radius: var(--radius-sm);
     border: 1px solid transparent;
     box-shadow: none;
 }
 
-.icon-blue,
-.icon-indigo {
+.icon-blue {
     background-color: rgb(var(--color-brand) / 0.12);
-    border-color: rgb(var(--color-brand) / 0.18);
+    border-color: rgb(var(--color-brand) / 0.2);
     color: rgb(var(--color-brand));
 }
 
 .icon-green {
     background-color: rgb(var(--color-success) / 0.12);
-    border-color: rgb(var(--color-success) / 0.18);
+    border-color: rgb(var(--color-success) / 0.2);
     color: rgb(var(--color-success));
 }
 
 .icon-red {
     background-color: rgb(var(--color-danger) / 0.12);
-    border-color: rgb(var(--color-danger) / 0.18);
+    border-color: rgb(var(--color-danger) / 0.2);
     color: rgb(var(--color-danger));
 }
 
 .icon-yellow,
 .icon-orange {
     background-color: rgb(var(--color-warning) / 0.12);
-    border-color: rgb(var(--color-warning) / 0.18);
+    border-color: rgb(var(--color-warning) / 0.2);
     color: rgb(var(--color-warning));
-}
-
-.icon-purple {
-    background-color: rgb(var(--color-brand) / 0.12);
-    border-color: rgb(var(--color-brand) / 0.18);
-    color: rgb(var(--color-brand-hover));
 }
 
 .icon-gray {
@@ -378,11 +372,11 @@
     color: rgb(var(--color-text-secondary));
 }
 
-/* Auth card */
+/* Auth card — centered raised surface, brand top rule, generous whitespace */
 .auth-card-shell {
     position: relative;
     overflow: hidden;
-    border-radius: var(--radius-xl);
+    border-radius: var(--radius-lg);
     border: 1px solid rgb(var(--color-border-subtle));
     background: rgb(var(--color-surface-card));
     box-shadow: var(--shadow-md);
@@ -399,7 +393,7 @@
     content: '';
     position: absolute;
     inset: 0 auto auto 0;
-    height: 0.125rem;
+    height: 2px;
     width: 100%;
     background: rgb(var(--color-brand));
 }
@@ -412,73 +406,10 @@
     font-family: inherit;
     font-size: 1.375rem;
     font-weight: 600;
-    letter-spacing: -0.03em;
+    letter-spacing: -0.02em;
     color: rgb(var(--color-text-primary));
 }
 
 .auth-header-subtitle {
     color: rgb(var(--color-text-muted));
-}
-
-/* Shell-themed cards */
-[data-shell-theme='atelier'] .card-glass,
-[data-shell-theme='atelier'] .filter-box-shell,
-[data-shell-theme='atelier'] .auth-card-shell {
-    border-color: rgb(var(--shell-line));
-    box-shadow: var(--shell-shadow-sm);
-    border-radius: var(--radius-xl);
-}
-
-[data-shell-theme='atelier'] .card-glass,
-[data-shell-theme='atelier'] .filter-box-shell,
-[data-shell-theme='atelier'] .auth-card-shell {
-    background: rgb(var(--shell-surface));
-}
-
-[data-shell-theme='atelier'] .card-glass::before {
-    display: none;
-}
-
-[data-shell-theme='atelier'] .auth-card-shell::before {
-    height: 0.125rem;
-    background: rgb(var(--shell-brand));
-}
-
-[data-shell-theme='atelier'] .auth-header-mark {
-    color: rgb(var(--shell-ink));
-}
-
-[data-shell-theme='atelier'] .auth-header-title {
-    font-family: inherit;
-    letter-spacing: -0.03em;
-    color: rgb(var(--shell-ink));
-}
-
-[data-shell-theme='atelier'] .auth-header-subtitle {
-    color: rgb(var(--shell-muted));
-}
-
-
-[data-shell-theme='atelier'] .card-icon-container {
-    background: rgb(var(--shell-surface-soft) / 0.7);
-    border-color: rgb(var(--shell-line));
-    box-shadow: none;
-}
-
-
-[data-shell-theme='atelier'] .filter-dropdown-trigger,
-[data-shell-theme='atelier'] .filter-dropdown-menu {
-    border-color: rgb(var(--shell-line));
-    background: rgb(var(--shell-surface));
-    color: rgb(var(--shell-ink));
-}
-
-[data-shell-theme='atelier'] .filter-dropdown-option.is-active {
-    background: rgb(var(--shell-brand) / 0.12);
-    color: rgb(var(--shell-brand));
-}
-
-[data-shell-theme='atelier'] .active-filters {
-    border-color: rgb(var(--shell-line));
-    background: rgb(var(--shell-surface-soft) / 0.55);
 }

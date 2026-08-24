@@ -10,7 +10,8 @@
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=inter:400,500,600,700&display=swap" rel="stylesheet" />
+    <link rel="preconnect" href="https://fonts.bunny.net" crossorigin>
+    <link href="https://fonts.bunny.net/css?family=ibm-plex-sans:400,500,600,700|ibm-plex-mono:400,500,600&display=swap" rel="stylesheet" />
 
     <!-- Early theme detection to prevent FOUC -->
     @include('components.theme-init-script')
@@ -26,8 +27,8 @@
     </a>
 
     <main id="guest-content" class="guest-shell" aria-label="{{ __('Guest content') }}">
-        <div class="guest-shell__frame">
-            <div class="auth-shell-stack">
+        <div class="guest-shell__frame scanline-texture">
+            <div class="auth-shell-stack page-load-stagger">
                 {{ $slot }}
             </div>
         </div>

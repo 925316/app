@@ -17,7 +17,7 @@
     @endphp
 
     <div class="ops-page" data-page="accounts-index">
-        <section class="ops-metrics" aria-label="{{ __('Account statistics') }}">
+        <section class="ops-metrics page-load-stagger" aria-label="{{ __('Account statistics') }}">
             <x-ops-metric :label="__('Total')" :value="$statistics['total']" />
             <x-ops-metric :label="__('Active')" :value="$statistics['active']" />
             <x-ops-metric :label="__('Suspended')" :value="$statistics['suspended']" />
@@ -247,14 +247,14 @@
                         </td>
                         <td class="table-cell table-cell-fit">
                             <div class="table-stack table-stack-tight" data-account-cell="usage">
-                                <div>{{ trans_choice(':count license|:count licenses', $account->licenses_count, ['count' => $account->licenses_count]) }}</div>
+                                <div class="font-mono tabular-nums">{{ trans_choice(':count license|:count licenses', $account->licenses_count, ['count' => $account->licenses_count]) }}</div>
                                 <div class="table-meta">{{ trans_choice(':count device|:count devices', $account->devices_count, ['count' => $account->devices_count]) }}</div>
                             </div>
                         </td>
                         <td class="table-cell">
                             @if ($account->last_login_at)
                                 <div class="table-stack table-stack-tight">
-                                    <div>{{ $account->last_login_at->diffForHumans() }}</div>
+                                    <div class="font-mono tabular-nums">{{ $account->last_login_at->diffForHumans() }}</div>
                                     <div class="table-meta">{{ $account->last_login_at->format('Y-m-d H:i') }}</div>
                                 </div>
                             @else

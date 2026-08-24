@@ -17,7 +17,7 @@
                     <x-input-error :messages="$errors->get('password')" class="mt-2" />
                 </div>
 
-                <x-primary-button class="w-full justify-center gap-2 py-3">
+                <x-primary-button class="w-full justify-center gap-2">
                     <x-icon name="check" class="h-4 w-4" />
                     {{ __('Confirm Password') }}
                 </x-primary-button>

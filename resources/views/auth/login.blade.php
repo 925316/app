@@ -34,7 +34,7 @@
                     @endif
                 </div>
 
-                <x-primary-button class="w-full justify-center gap-2 py-3">
+                <x-primary-button class="w-full justify-center gap-2">
                     <x-icon name="login" class="h-4 w-4" />
                     {{ __('Sign in') }}
                 </x-primary-button>

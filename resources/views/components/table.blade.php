@@ -52,7 +52,7 @@
     <div class="table-scroll atelier-table-stage__scroll">
         <table class="data-table {{ $striped ? 'striped' : '' }} {{ $compact ? 'compact' : '' }} {{ $hover ? 'with-hover' : '' }}"
                id="{{ $name }}" aria-label="{{ __($ariaLabel) }}">
-            <thead class="table-header">
+            <thead class="table-header sticky top-0 z-10">
                 <tr>
                     @if($headers instanceof \Illuminate\View\ComponentSlot)
                         {{-- Custom header slot --}}

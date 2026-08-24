@@ -1,97 +1,106 @@
-﻿/* Landing page — Minimal Dark SaaS */
+﻿/* Landing page — Signal Console
+   Phosphor-green palette on cool paper / green-cast dark canvas.
+   Hero band is ALWAYS dark with the scanline texture (allowed location #1).
+   All --landing-* variable names are kept: welcome.blade.php consumes them
+   via arbitrary-value Tailwind utilities. */
 
 html.landing-page {
     scroll-behavior: smooth;
     color-scheme: light;
 
-    --landing-bg: 247 248 248;
-    --landing-bg-alt: 243 244 245;
+    /* Light theme: cool paper + deep phosphor green */
+    --landing-bg: 244 246 243;
+    --landing-bg-alt: 236 240 236;
     --landing-surface: 255 255 255;
-    --landing-surface-soft: 245 246 247;
+    --landing-surface-soft: 238 241 238;
     --landing-surface-strong: 255 255 255;
-    --landing-ink: 15 16 17;
-    --landing-muted: 107 112 122;
-    --landing-brand: 94 106 210;
-    --landing-accent: 113 112 255;
-    --landing-accent-2: 130 143 255;
-    --landing-line: 226 228 232;
-    --landing-line-strong: 198 202 210;
-    --landing-glow: 113 112 255;
+    --landing-ink: 23 32 26;
+    --landing-muted: 107 120 112;
+    --landing-brand: 31 157 97;
+    --landing-accent: 47 191 113;
+    --landing-accent-2: 91 228 155;
+    --landing-line: 223 229 223;
+    --landing-line-strong: 201 210 202;
+    --landing-glow: 31 157 97;
     --landing-shadow: 15 16 17;
 }
 
 html.landing-page.dark {
     color-scheme: dark;
 
-    --landing-bg: 8 9 10;
-    --landing-bg-alt: 15 16 17;
-    --landing-surface: 25 26 27;
-    --landing-surface-soft: 32 33 35;
-    --landing-surface-strong: 28 29 31;
-    --landing-ink: 247 248 248;
-    --landing-muted: 138 143 152;
-    --landing-brand: 113 112 255;
-    --landing-accent: 130 143 255;
-    --landing-accent-2: 165 180 252;
-    --landing-line: 35 37 42;
-    --landing-line-strong: 62 62 68;
-    --landing-glow: 130 143 255;
+    /* Dark theme: near-black green cast + bright phosphor */
+    --landing-bg: 12 15 13;
+    --landing-bg-alt: 18 22 19;
+    --landing-surface: 18 22 19;
+    --landing-surface-soft: 23 28 24;
+    --landing-surface-strong: 23 28 24;
+    --landing-ink: 232 237 233;
+    --landing-muted: 138 150 144;
+    --landing-brand: 91 228 155;
+    --landing-accent: 47 191 113;
+    --landing-accent-2: 158 240 195;
+    --landing-line: 35 43 37;
+    --landing-line-strong: 57 68 59;
+    --landing-glow: 91 228 155;
     --landing-shadow: 0 0 0;
 }
 
-.landing-display,
+/* Oversized mono headline — the landing's signature type */
+.landing-display {
+    font-family: var(--font-mono);
+    letter-spacing: -0.03em;
+    font-weight: 600;
+}
+
 .landing-body {
     font-family: var(--font-sans);
 }
 
-.landing-display {
-    letter-spacing: -0.04em;
-    font-weight: 600;
-}
-
+/* Hero band: forced dark regardless of site theme. Local variable
+   overrides keep blade-authored text/pill colors readable on it.
+   Scanline texture lives in the background stack (~3% opacity). */
 .landing-hero-mesh {
+    --landing-bg: 12 15 13;
+    --landing-bg-alt: 18 22 19;
+    --landing-surface: 18 22 19;
+    --landing-surface-soft: 23 28 24;
+    --landing-surface-strong: 23 28 24;
+    --landing-ink: 232 237 233;
+    --landing-muted: 138 150 144;
+    --landing-line: 35 43 37;
+    --landing-line-strong: 57 68 59;
+    --landing-glow: 91 228 155;
+    color: rgb(var(--landing-ink));
     background:
-        radial-gradient(circle at 18% 12%, rgb(var(--landing-brand) / 0.16), transparent 34rem),
-        radial-gradient(circle at 88% 8%, rgb(var(--landing-accent) / 0.1), transparent 28rem),
-        linear-gradient(180deg, rgb(var(--landing-bg)) 0%, rgb(var(--landing-bg-alt)) 100%);
+        repeating-linear-gradient(
+            to bottom,
+            rgb(232 237 233 / 0.03) 0px,
+            rgb(232 237 233 / 0.03) 1px,
+            transparent 1px,
+            transparent 3px
+        ),
+        radial-gradient(circle at 18% 12%, rgb(var(--landing-brand) / 0.14), transparent 34rem),
+        radial-gradient(circle at 88% 8%, rgb(var(--landing-accent) / 0.08), transparent 28rem),
+        linear-gradient(180deg, rgb(12 15 13) 0%, rgb(18 22 19) 100%);
 }
 
-html.landing-page.dark .landing-hero-mesh {
-    background:
-        radial-gradient(circle at 16% 10%, rgb(var(--landing-brand) / 0.22), transparent 30rem),
-        radial-gradient(circle at 90% 6%, rgb(var(--landing-accent) / 0.12), transparent 26rem),
-        linear-gradient(180deg, rgb(var(--landing-bg)) 0%, rgb(var(--landing-bg-alt)) 100%);
-}
-
+/* Faint blueprint grid behind the hero */
 .landing-grid-overlay {
     background-image:
         linear-gradient(to right, rgb(var(--landing-line) / 0.35) 1px, transparent 1px),
         linear-gradient(to bottom, rgb(var(--landing-line) / 0.35) 1px, transparent 1px);
     background-size: 48px 48px;
     mask-image: radial-gradient(circle at center, black 40%, transparent 100%);
-    opacity: 0.45;
+    opacity: 0.4;
 }
 
 html.landing-page.dark .landing-grid-overlay {
-    background-image:
-        linear-gradient(to right, rgb(var(--landing-line) / 0.55) 1px, transparent 1px),
-        linear-gradient(to bottom, rgb(var(--landing-line) / 0.55) 1px, transparent 1px);
-    opacity: 0.35;
+    opacity: 0.3;
 }
 
+/* Kept for markup compatibility; scanline replaces the old grain dots */
 .landing-grain::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    opacity: 0.03;
-    background-image: radial-gradient(circle at 20% 20%, rgb(var(--landing-ink) / 0.2) 0 1px, transparent 1.3px);
-    background-size: 6px 6px;
-}
-
-html.landing-page.dark .landing-grain::before {
-    opacity: 0.05;
-    background-image: radial-gradient(circle at 20% 20%, rgb(255 255 255 / 0.18) 0 1px, transparent 1.3px);
+    content: none;
 }
 
 .landing-fade-up {
@@ -100,48 +109,27 @@ html.landing-page.dark .landing-grain::before {
     animation: fade-up 520ms var(--ease-out) forwards;
 }
 
-.landing-sweep {
-    position: relative;
-    overflow: hidden;
-}
-
-.landing-sweep::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    transform: translateX(-100%);
-    background: linear-gradient(100deg, transparent 20%, rgb(255 255 255 / 0.08) 50%, transparent 80%);
-    animation: sweep 7s ease-in-out infinite;
-}
-
 .landing-section-anchor {
     scroll-margin-top: 5rem;
 }
 
 .landing-focus-ring:focus-visible {
-    outline: 2px solid rgb(var(--landing-brand));
-    outline-offset: 3px;
+    outline: 2px solid rgb(var(--color-brand));
+    outline-offset: 2px;
 }
 
-.landing-nav {
-    border-bottom: 1px solid rgb(var(--landing-line) / 0.7);
-    background: rgb(var(--landing-surface) / 0.78);
-    backdrop-filter: blur(16px);
-}
-
-.landing-card,
+/* Hairline surfaces */
 .landing-panel,
 .landing-panel-soft,
 .landing-panel-strong,
 .landing-panel-metric {
     border: 1px solid rgb(var(--landing-line));
-    border-radius: var(--radius-xl);
-    box-shadow: var(--shadow-sm);
+    border-radius: var(--radius-lg);
 }
 
-.landing-card,
 .landing-panel {
     background: rgb(var(--landing-surface));
+    box-shadow: var(--shadow-sm);
 }
 
 .landing-panel-soft {
@@ -159,13 +147,7 @@ html.landing-page.dark .landing-grain::before {
     box-shadow: none;
 }
 
-.landing-card-soft {
-    border: 1px solid rgb(var(--landing-line));
-    background: rgb(var(--landing-surface-soft));
-    border-radius: var(--radius-xl);
-}
-
-.landing-chip,
+/* Pills / chips */
 .landing-pill,
 .landing-pill-accent {
     display: inline-flex;
@@ -181,9 +163,9 @@ html.landing-page.dark .landing-grain::before {
 }
 
 .landing-pill-accent {
-    border-color: rgb(var(--landing-brand) / 0.25);
-    background: rgb(var(--landing-brand) / 0.1);
-    color: rgb(var(--landing-accent));
+    border-color: rgb(var(--landing-brand) / 0.3);
+    background: rgb(var(--landing-brand) / 0.12);
+    color: rgb(var(--landing-brand));
 }
 
 .landing-toggle-shell {
@@ -192,8 +174,10 @@ html.landing-page.dark .landing-grain::before {
     backdrop-filter: blur(12px);
 }
 
+/* Live status dot: brand glow ring */
 .landing-status-dot {
-    box-shadow: 0 0 0 3px rgb(var(--landing-accent) / 0.16);
+    background: rgb(var(--landing-brand));
+    box-shadow: 0 0 0 3px rgb(var(--landing-brand) / 0.16);
 }
 
 .landing-progress-track {
@@ -201,14 +185,16 @@ html.landing-page.dark .landing-grain::before {
     background: rgb(var(--landing-line) / 0.55);
 }
 
+/* Telemetry bar: phosphor gradient */
 .landing-rainbow-bar {
-    height: 0.125rem;
+    height: 2px;
     width: 100%;
     background: linear-gradient(90deg, rgb(var(--landing-brand)), rgb(var(--landing-accent)), rgb(var(--landing-accent-2)));
-    opacity: 0.75;
+    opacity: 0.85;
 }
 
-.landing-cta,
+/* Actions: solid brand primary, hairline ghost secondary.
+   !important wins over blade utility text colors (kept from prior spec). */
 .landing-action-primary,
 .landing-action-secondary {
     display: inline-flex;
@@ -216,48 +202,36 @@ html.landing-page.dark .landing-grain::before {
     justify-content: center;
     gap: 0.5rem;
     min-height: 2.75rem;
-    border-radius: var(--radius-lg);
-    padding: 0.75rem 1.25rem;
+    border-radius: var(--radius-sm);
+    padding: 0.625rem 1.25rem;
     font-size: 0.9375rem;
     font-weight: 500;
-    letter-spacing: -0.01em;
-    transition: background-color var(--duration-fast) var(--ease-out), border-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out);
+    letter-spacing: 0.01em;
+    transition: background-color var(--duration-fast) var(--ease-out), border-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out), transform var(--duration-normal) var(--ease-out);
 }
 
-.landing-cta-primary,
 .landing-action-primary {
-    color: #fff !important;
+    /* on-brand ink: dark in dark theme, paper in light theme */
+    color: rgb(var(--color-on-brand)) !important;
     background: rgb(var(--landing-brand));
     border: 1px solid rgb(var(--landing-brand));
-    box-shadow: 0 1px 0 rgb(255 255 255 / 0.08) inset;
 }
 
-.landing-cta-primary:hover,
 .landing-action-primary:hover {
     background: rgb(var(--landing-accent));
     border-color: rgb(var(--landing-accent));
 }
 
-.landing-cta-secondary,
 .landing-action-secondary {
-    color: rgb(var(--landing-ink));
-    background: rgb(var(--landing-surface));
-    border: 1px solid rgb(var(--landing-line));
+    color: rgb(var(--landing-ink)) !important;
+    background: transparent;
+    border: 1px solid rgb(var(--landing-line-strong));
 }
 
-.landing-cta-secondary:hover,
 .landing-action-secondary:hover {
     background: rgb(var(--landing-surface-soft));
     border-color: rgb(var(--landing-line-strong));
-    color: rgb(var(--landing-ink));
-}
-
-.landing-kicker {
-    font-size: 0.75rem;
-    font-weight: 500;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: rgb(var(--landing-brand));
+    color: rgb(var(--landing-ink)) !important;
 }
 
 .landing-muted {
@@ -266,11 +240,6 @@ html.landing-page.dark .landing-grain::before {
 
 .landing-ink {
     color: rgb(var(--landing-ink));
-}
-
-.landing-divider {
-    height: 1px;
-    background: rgb(var(--landing-line));
 }
 
 @keyframes fade-up {
@@ -284,13 +253,10 @@ html.landing-page.dark .landing-grain::before {
     }
 }
 
-@keyframes sweep {
-    0%,
-    70%,
-    100% {
-        transform: translateX(-100%);
-    }
-    20% {
-        transform: translateX(100%);
+@media (prefers-reduced-motion: reduce) {
+    .landing-fade-up {
+        animation: none;
+        opacity: 1;
+        transform: none;
     }
 }

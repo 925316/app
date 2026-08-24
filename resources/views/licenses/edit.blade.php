@@ -21,7 +21,7 @@
                 <div>
                     <label for="key" class="form-label mb-1">{{ __('License Key') }}</label>
                     <input type="text" name="key" id="key" value="{{ old('key', $license->key) }}" readonly
-                        class="form-input cursor-not-allowed opacity-75">
+                        class="form-input table-code cursor-not-allowed opacity-75">
                 </div>
 
                 <div>
@@ -78,7 +78,7 @@
 
                 <div>
                     <label for="expires_at" class="form-label mb-1">{{ __('Expiration Date') }}</label>
-                    <input type="date" name="expires_at" id="expires_at" value="{{ old('expires_at', $license->expires_at->format('Y-m-d')) }}" class="form-input">
+                    <input type="date" name="expires_at" id="expires_at" value="{{ old('expires_at', $license->expires_at->format('Y-m-d')) }}" class="form-input font-mono">
                     @error('expires_at')
                         <p class="form-error mt-1">{{ $message }}</p>
                     @enderror

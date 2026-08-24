@@ -24,7 +24,7 @@ it('user with license can view package list', function () {
         ->get(route('packages.index'))
         ->assertSuccessful()
         ->assertSee('data-page="packages-index"', false)
-        ->assertSee('max-w-none text-sm leading-6', false)
+        ->assertSee('ops-metrics', false)
         ->assertDontSee('text-gray-700 dark:prose-invert dark:text-gray-300', false)
         ->assertViewIs('packages.index');
 });

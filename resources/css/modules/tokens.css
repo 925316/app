@@ -1,22 +1,24 @@
-/* Design tokens — Minimal Dark SaaS (dark-first) */
+/* Design tokens - Signal Console design language (dark-first) */
 
 :root {
-    /* Light mode (secondary) */
-    --color-surface-page: 247 248 248;
-    --color-surface-page-alt: 243 244 245;
+    /* Light mode */
+    --color-surface-page: 244 246 243;
+    --color-surface-page-alt: 236 240 236;
     --color-surface-card: 255 255 255;
-    --color-surface-card-muted: 245 246 247;
+    --color-surface-card-muted: 238 241 238;
     --color-surface-elevated: 255 255 255;
 
-    --color-text-primary: 15 16 17;
-    --color-text-secondary: 62 66 77;
-    --color-text-muted: 107 112 122;
-    --color-border-subtle: 226 228 232;
-    --color-border-strong: 198 202 210;
+    --color-text-primary: 23 32 26;
+    --color-text-secondary: 69 81 74;
+    --color-text-muted: 107 120 112;
+    --color-border-subtle: 223 229 223;
+    --color-border-strong: 201 210 202;
 
-    --color-brand: 94 106 210;
-    --color-brand-hover: 113 112 255;
-    --color-brand-soft: 232 234 255;
+    --color-brand: 31 157 97;
+    --color-brand-hover: 47 191 113;
+    --color-brand-deep: 47 191 113;
+    --color-brand-soft: 223 240 230;
+    --color-on-brand: 255 255 255;
     --color-success: 39 166 68;
     --color-warning: 217 145 48;
     --color-danger: 229 72 77;
@@ -37,8 +39,8 @@
     --layout-sidebar-collapsed: 4.25rem;
     --layout-auth-max: 26rem;
 
-    --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+    --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
 
     --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
     --duration-fast: 150ms;
@@ -46,21 +48,23 @@
 }
 
 :root.dark {
-    --color-surface-page: 8 9 10;
-    --color-surface-page-alt: 15 16 17;
-    --color-surface-card: 25 26 27;
-    --color-surface-card-muted: 32 33 35;
-    --color-surface-elevated: 28 29 31;
+    --color-surface-page: 12 15 13;
+    --color-surface-page-alt: 18 22 19;
+    --color-surface-card: 18 22 19;
+    --color-surface-card-muted: 23 28 24;
+    --color-surface-elevated: 23 28 24;
 
-    --color-text-primary: 247 248 248;
-    --color-text-secondary: 208 214 224;
-    --color-text-muted: 138 143 152;
-    --color-border-subtle: 35 37 42;
-    --color-border-strong: 62 62 68;
+    --color-text-primary: 232 237 233;
+    --color-text-secondary: 138 150 144;
+    --color-text-muted: 138 150 144;
+    --color-border-subtle: 35 43 37;
+    --color-border-strong: 57 68 59;
 
-    --color-brand: 113 112 255;
-    --color-brand-hover: 130 143 255;
-    --color-brand-soft: 36 38 72;
+    --color-brand: 91 228 155;
+    --color-brand-hover: 47 191 113;
+    --color-brand-deep: 47 191 113;
+    --color-brand-soft: 23 48 35;
+    --color-on-brand: 12 15 13;
     --color-success: 39 166 68;
     --color-warning: 217 145 48;
     --color-danger: 229 72 77;
@@ -115,4 +119,48 @@ body {
     color: rgb(var(--color-text-primary));
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+}
+
+/* Subtle horizontal scanline texture (~3% opacity, follows currentColor).
+   Per DESIGN.md: only welcome hero band, auth card backdrop, health strip. */
+.scanline-texture {
+    background-image: repeating-linear-gradient(
+        to bottom,
+        color-mix(in srgb, currentColor 3%, transparent) 0px,
+        color-mix(in srgb, currentColor 3%, transparent) 1px,
+        transparent 1px,
+        transparent 3px
+    );
+}
+
+/* Orchestrated page-load moment: staggered fade + rise (12px, 40ms steps). */
+@keyframes page-load-rise {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.page-load-stagger > * {
+    animation: page-load-rise 150ms ease-out backwards;
+}
+
+.page-load-stagger > *:nth-child(2) { animation-delay: 40ms; }
+.page-load-stagger > *:nth-child(3) { animation-delay: 80ms; }
+.page-load-stagger > *:nth-child(4) { animation-delay: 120ms; }
+.page-load-stagger > *:nth-child(5) { animation-delay: 160ms; }
+.page-load-stagger > *:nth-child(6) { animation-delay: 200ms; }
+.page-load-stagger > *:nth-child(7) { animation-delay: 240ms; }
+.page-load-stagger > *:nth-child(8) { animation-delay: 280ms; }
+.page-load-stagger > *:nth-child(9) { animation-delay: 320ms; }
+.page-load-stagger > *:nth-child(10) { animation-delay: 360ms; }
+
+@media (prefers-reduced-motion: reduce) {
+    .page-load-stagger > * {
+        animation: none;
+    }
 }

@@ -1,13 +1,30 @@
-﻿/* Badge Styles — Minimal Dark SaaS */
+﻿/* Badge Styles — Signal Console: full pill, dot indicator, ~12% tinted fill */
 
 .badge {
-    @apply inline-flex items-center gap-1.5 px-2 py-0.5 text-xs font-medium;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.125rem 0.625rem;
     border-radius: 9999px;
     border: 1px solid transparent;
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.125rem;
     letter-spacing: 0.01em;
-    line-height: 1.25rem;
+    white-space: nowrap;
 }
 
+/* Dot indicator inherits the badge's semantic color */
+.badge::before {
+    content: '';
+    flex-shrink: 0;
+    height: 0.375rem;
+    width: 0.375rem;
+    border-radius: 9999px;
+    background: currentColor;
+}
+
+/* Green: valid / active / online */
 .badge-success,
 .badge-active,
 .badge-verified,
@@ -15,9 +32,10 @@
 .badge-stable {
     color: rgb(var(--color-success));
     background: rgb(var(--color-success) / 0.12);
-    border-color: rgb(var(--color-success) / 0.22);
+    border-color: rgb(var(--color-success) / 0.24);
 }
 
+/* Red: revoked / blocked / error / restricted roles */
 .badge-danger,
 .badge-error,
 .badge-inactive,
@@ -27,95 +45,42 @@
 .badge-staff {
     color: rgb(var(--color-danger));
     background: rgb(var(--color-danger) / 0.12);
-    border-color: rgb(var(--color-danger) / 0.22);
+    border-color: rgb(var(--color-danger) / 0.24);
 }
 
+/* Amber: expiring / pending / degraded */
 .badge-warning,
 .badge-pending,
 .badge-unverified {
     color: rgb(var(--color-warning));
     background: rgb(var(--color-warning) / 0.12);
-    border-color: rgb(var(--color-warning) / 0.22);
+    border-color: rgb(var(--color-warning) / 0.24);
 }
 
+/* Brand: informational / release channels */
 .badge-info,
 .badge-standard,
 .badge-latest {
     color: rgb(var(--color-brand));
     background: rgb(var(--color-brand) / 0.12);
-    border-color: rgb(var(--color-brand) / 0.22);
+    border-color: rgb(var(--color-brand) / 0.24);
 }
 
+/* Elevated tiers stay on the brand axis, deeper tone */
 .badge-premium,
 .badge-upgrade,
 .badge-dev,
 .badge-development,
 .badge-ultimate {
-    color: rgb(var(--color-brand-hover));
-    background: rgb(var(--color-brand) / 0.14);
-    border-color: rgb(var(--color-brand) / 0.28);
+    color: rgb(var(--color-brand-deep));
+    background: rgb(var(--color-brand) / 0.12);
+    border-color: rgb(var(--color-brand) / 0.26);
 }
 
+/* Neutral gray: inactive / expired / historical */
 .badge-historical,
 .badge-default {
     color: rgb(var(--color-text-muted));
     background: rgb(var(--color-surface-card-muted));
     border-color: rgb(var(--color-border-subtle));
-}
-
-[data-shell-theme='atelier'] .badge {
-    border-radius: 9999px;
-    font-weight: 500;
-    letter-spacing: 0.01em;
-    text-transform: none;
-}
-
-[data-shell-theme='atelier'] .badge-success,
-[data-shell-theme='atelier'] .badge-active,
-[data-shell-theme='atelier'] .badge-verified,
-[data-shell-theme='atelier'] .badge-bound,
-[data-shell-theme='atelier'] .badge-stable {
-    color: rgb(var(--color-success));
-    background: rgb(var(--color-success) / 0.12);
-    border-color: rgb(var(--color-success) / 0.22);
-}
-
-[data-shell-theme='atelier'] .badge-danger,
-[data-shell-theme='atelier'] .badge-error,
-[data-shell-theme='atelier'] .badge-inactive,
-[data-shell-theme='atelier'] .badge-suspended,
-[data-shell-theme='atelier'] .badge-expired,
-[data-shell-theme='atelier'] .badge-tester,
-[data-shell-theme='atelier'] .badge-staff {
-    color: rgb(var(--color-danger));
-    background: rgb(var(--color-danger) / 0.12);
-    border-color: rgb(var(--color-danger) / 0.22);
-}
-
-[data-shell-theme='atelier'] .badge-warning,
-[data-shell-theme='atelier'] .badge-pending,
-[data-shell-theme='atelier'] .badge-unverified,
-[data-shell-theme='atelier'] .badge-ultimate {
-    color: rgb(var(--color-warning));
-    background: rgb(var(--color-warning) / 0.12);
-    border-color: rgb(var(--color-warning) / 0.22);
-}
-
-[data-shell-theme='atelier'] .badge-info,
-[data-shell-theme='atelier'] .badge-standard,
-[data-shell-theme='atelier'] .badge-latest,
-[data-shell-theme='atelier'] .badge-premium,
-[data-shell-theme='atelier'] .badge-upgrade,
-[data-shell-theme='atelier'] .badge-dev,
-[data-shell-theme='atelier'] .badge-development {
-    color: rgb(var(--shell-brand));
-    background: rgb(var(--shell-brand) / 0.12);
-    border-color: rgb(var(--shell-brand) / 0.22);
-}
-
-[data-shell-theme='atelier'] .badge-historical,
-[data-shell-theme='atelier'] .badge-default {
-    color: rgb(var(--shell-muted));
-    background: rgb(var(--shell-surface-soft) / 0.8);
-    border-color: rgb(var(--shell-line));
 }

@@ -34,7 +34,7 @@
                     <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
                 </div>
 
-                <x-primary-button class="w-full justify-center gap-2 py-3">
+                <x-primary-button class="w-full justify-center gap-2">
                     <x-icon name="plus" class="h-4 w-4" />
                     {{ __('Create Account') }}
                 </x-primary-button>

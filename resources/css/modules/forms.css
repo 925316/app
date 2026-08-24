@@ -1,77 +1,89 @@
-﻿/* Form Styles — Minimal Dark SaaS */
+﻿/* Form Styles — Signal Console
+   Filled surface fields, hairline borders, brand focus ring, 36px controls. */
 
 .form-input,
 input.form-input,
 select.form-select,
 .form-select {
-    height: 2.5rem;
-    min-height: 2.5rem;
-    padding-block: 0.5rem;
-    padding-inline: 0.875rem;
-    border-radius: var(--radius-lg);
+    height: 2.25rem;
+    min-height: 2.25rem;
+    padding-block: 0.375rem;
+    padding-inline: 0.75rem;
+    border-radius: var(--radius-sm);
     line-height: 1.25rem;
 }
 
+/* Filled field: slightly raised surface + hairline border */
 .form-input {
-    @apply block w-full border;
-    @apply focus:outline-none focus:ring-2;
-    @apply focus:border-transparent;
-    @apply disabled:opacity-50 disabled:cursor-not-allowed;
-    border-color: rgb(var(--color-border-subtle));
-    background-color: rgb(var(--color-surface-card));
+    display: block;
+    width: 100%;
+    border: 1px solid rgb(var(--color-border-subtle));
+    background-color: rgb(var(--color-surface-card-muted));
     color: rgb(var(--color-text-primary));
     transition: border-color var(--duration-fast) var(--ease-out),
         box-shadow var(--duration-fast) var(--ease-out),
         background-color var(--duration-fast) var(--ease-out);
 }
 
-.dark .form-input {
-    background-color: rgb(var(--color-surface-card-muted));
-    border-color: rgb(var(--color-border-subtle));
+.form-input:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
 }
 
 .form-input::placeholder {
     color: rgb(var(--color-text-muted));
 }
 
+/* Brand focus ring: hairline border shift + soft outer ring */
 .form-input:focus {
-    --tw-ring-color: rgb(var(--color-brand) / 0.35);
-    box-shadow: 0 0 0 1px rgb(var(--color-brand) / 0.25);
+    outline: none;
+    border-color: rgb(var(--color-brand) / 0.5);
+    box-shadow: 0 0 0 3px rgb(var(--color-brand) / 0.22);
 }
 
 .input-icon-wrapper {
-    @apply relative;
+    position: relative;
 }
 
 .input-icon-slot {
-    @apply pointer-events-none absolute inset-y-0 left-0 flex items-center;
-    padding-inline-start: 0.875rem;
+    position: absolute;
+    inset-block: 0;
+    left: 0;
+    display: flex;
+    align-items: center;
+    pointer-events: none;
+    padding-inline-start: 0.75rem;
 }
 
 .input-icon {
-    @apply h-4 w-4;
+    height: 1rem;
+    width: 1rem;
     color: rgb(var(--color-text-muted));
 }
 
 .form-input.input-with-icon,
 input.form-input.input-with-icon {
-    padding-inline-start: 2.75rem;
-    padding-inline-end: 0.875rem;
+    padding-inline-start: 2.5rem;
+    padding-inline-end: 0.75rem;
 }
 
 .form-label {
-    @apply block text-sm font-medium mb-1.5;
-    color: rgb(var(--color-text-secondary));
+    display: block;
+    margin-bottom: 0.375rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
     letter-spacing: -0.01em;
+    color: rgb(var(--color-text-secondary));
 }
 
 .form-error {
-    @apply text-sm mt-1.5;
+    margin-top: 0.375rem;
+    font-size: 0.8125rem;
     color: rgb(var(--color-danger));
 }
 
-.form-group {
-    @apply space-y-1.5;
+.form-group > * + * {
+    margin-top: 0.375rem;
 }
 
 .form-field {
@@ -81,62 +93,68 @@ input.form-input.input-with-icon {
 }
 
 .form-checkbox {
-    @apply h-4 w-4 rounded;
-    @apply focus:ring-2 focus:ring-offset-0;
-    border-color: rgb(var(--color-border-strong));
+    height: 1rem;
+    width: 1rem;
+    border-radius: 0.25rem;
+    border: 1px solid rgb(var(--color-border-strong));
+    background-color: rgb(var(--color-surface-card-muted));
     color: rgb(var(--color-brand));
-    background-color: rgb(var(--color-surface-card));
+    accent-color: rgb(var(--color-brand));
+    cursor: pointer;
 }
 
+.form-checkbox:focus-visible {
+    outline: 2px solid rgb(var(--color-brand) / 0.55);
+    outline-offset: 2px;
+}
+
+/* Select: filled field with chevron */
 .form-select {
-    @apply block w-full border;
-    @apply focus:outline-none focus:ring-2;
-    @apply focus:border-transparent;
-    @apply disabled:opacity-50 disabled:cursor-not-allowed;
-    border-color: rgb(var(--color-border-subtle));
-    background-color: rgb(var(--color-surface-card));
+    display: block;
+    width: 100%;
+    border: 1px solid rgb(var(--color-border-subtle));
+    background-color: rgb(var(--color-surface-card-muted));
     color: rgb(var(--color-text-primary));
     appearance: none;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke-width='1.8' stroke='%238a8f98'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='m19.5 8.25-7.5 7.5-7.5-7.5' /%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke-width='1.8' stroke='%238a9690'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='m19.5 8.25-7.5 7.5-7.5-7.5' /%3E%3C/svg%3E");
     background-position: right 0.75rem center;
     background-repeat: no-repeat;
     background-size: 1rem 1rem;
-    padding-inline-end: 2.5rem;
+    padding-inline-end: 2.25rem;
     transition: border-color var(--duration-fast) var(--ease-out),
         box-shadow var(--duration-fast) var(--ease-out),
         background-color var(--duration-fast) var(--ease-out);
 }
 
-.dark .form-select {
-    background-color: rgb(var(--color-surface-card-muted));
-    border-color: rgb(var(--color-border-subtle));
+.form-select:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
 }
 
 .form-select:focus {
-    --tw-ring-color: rgb(var(--color-brand) / 0.35);
-    box-shadow: 0 0 0 1px rgb(var(--color-brand) / 0.25);
+    outline: none;
+    border-color: rgb(var(--color-brand) / 0.5);
+    box-shadow: 0 0 0 3px rgb(var(--color-brand) / 0.22);
 }
 
 .form-textarea {
-    @apply block w-full border;
-    @apply px-3.5 py-2.5 focus:outline-none focus:ring-2;
-    @apply focus:border-transparent;
-    @apply resize-y min-h-[100px];
-    border-radius: var(--radius-lg);
-    border-color: rgb(var(--color-border-subtle));
-    background-color: rgb(var(--color-surface-card));
+    display: block;
+    width: 100%;
+    min-height: 100px;
+    padding: 0.625rem 0.875rem;
+    border-radius: var(--radius-sm);
+    resize: vertical;
+    border: 1px solid rgb(var(--color-border-subtle));
+    background-color: rgb(var(--color-surface-card-muted));
     color: rgb(var(--color-text-primary));
     transition: border-color var(--duration-fast) var(--ease-out),
         box-shadow var(--duration-fast) var(--ease-out);
 }
 
-.dark .form-textarea {
-    background-color: rgb(var(--color-surface-card-muted));
-}
-
 .form-textarea:focus {
-    --tw-ring-color: rgb(var(--color-brand) / 0.35);
-    box-shadow: 0 0 0 1px rgb(var(--color-brand) / 0.25);
+    outline: none;
+    border-color: rgb(var(--color-brand) / 0.5);
+    box-shadow: 0 0 0 3px rgb(var(--color-brand) / 0.22);
 }
 
 .form-stack {
@@ -156,7 +174,7 @@ input.form-input.input-with-icon {
 }
 
 .form-link:hover {
-    color: rgb(var(--color-brand-hover));
+    color: rgb(var(--color-brand-deep));
 }
 
 .form-actions,
@@ -183,54 +201,6 @@ input.form-input.input-with-icon {
 .auth-hint {
     padding: 0.875rem 1rem;
     border: 1px solid rgb(var(--color-border-subtle));
-    border-radius: var(--radius-lg);
+    border-radius: var(--radius-md);
     background: rgb(var(--color-surface-card-muted) / 0.45);
-}
-
-[data-shell-theme='atelier'] .form-input,
-[data-shell-theme='atelier'] .form-select,
-[data-shell-theme='atelier'] .form-textarea {
-    border-radius: var(--radius-lg);
-    border-color: rgb(var(--shell-line));
-    background: rgb(var(--shell-surface) / 0.72);
-    color: rgb(var(--shell-ink));
-    box-shadow: none;
-}
-
-[data-shell-theme='atelier'] .form-input:focus,
-[data-shell-theme='atelier'] .form-select:focus,
-[data-shell-theme='atelier'] .form-textarea:focus {
-    --tw-ring-color: rgb(var(--shell-brand) / 0.35);
-    border-color: rgb(var(--shell-brand) / 0.45);
-    box-shadow: 0 0 0 1px rgb(var(--shell-brand) / 0.25);
-}
-
-[data-shell-theme='atelier'] .form-label {
-    color: rgb(var(--shell-muted));
-    font-weight: 500;
-    letter-spacing: -0.01em;
-    text-transform: none;
-}
-
-[data-shell-theme='atelier'] .form-link {
-    color: rgb(var(--shell-brand));
-}
-
-[data-shell-theme='atelier'] .form-link:hover {
-    color: rgb(var(--shell-accent));
-}
-
-[data-shell-theme='atelier'] .form-note,
-[data-shell-theme='atelier'] .form-hint {
-    color: rgb(var(--shell-muted));
-}
-
-[data-shell-theme='atelier'] .form-checkbox {
-    border-color: rgb(var(--shell-line-strong));
-    color: rgb(var(--shell-brand));
-    background-color: rgb(var(--shell-surface));
-}
-
-[data-shell-theme='atelier'] .auth-card-shell-footer {
-    border-color: rgb(var(--shell-line));
 }

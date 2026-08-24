@@ -1,8 +1,8 @@
-﻿/* Scrollbars — Minimal Dark SaaS */
+﻿/* Scrollbars — Signal Console: hairline thumbs on transparent tracks */
 
 * {
     scrollbar-width: thin;
-    scrollbar-color: rgb(var(--color-border-strong) / 0.7) transparent;
+    scrollbar-color: rgb(var(--color-border-strong)) transparent;
 }
 
 *::-webkit-scrollbar {
@@ -15,14 +15,14 @@
 }
 
 *::-webkit-scrollbar-thumb {
-    background-color: rgb(var(--color-border-strong) / 0.55);
+    background-color: rgb(var(--color-border-strong) / 0.7);
     border-radius: 9999px;
     border: 2px solid transparent;
     background-clip: content-box;
 }
 
 *::-webkit-scrollbar-thumb:hover {
-    background-color: rgb(var(--color-border-strong) / 0.85);
+    background-color: rgb(var(--color-border-strong));
 }
 
 .sidebar-nav::-webkit-scrollbar {

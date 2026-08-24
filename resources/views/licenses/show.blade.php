@@ -1,7 +1,20 @@
-@php use App\Enums\LicensePrivilege; @endphp
+@php
+    use App\Enums\LicensePrivilege;
+    use App\Enums\LicenseStatus;
+
+    // Map integer enum values to semantic badge names (Signal Console status semantics).
+    $licenseBadgeStatuses = [
+        LicenseStatus::UNUSED->value => 'default',
+        LicenseStatus::ACTIVE->value => 'success',
+        LicenseStatus::SUSPENDED->value => 'danger',
+        LicenseStatus::EXPIRED->value => 'default',
+        LicenseStatus::UPGRADED->value => 'upgrade',
+        LicenseStatus::REVOKED->value => 'danger',
+    ];
+@endphp
 <x-app-sidebar-layout>
     <x-slot name="header">
-        {{ $license->key }}
+        <span class="font-mono">{{ $license->key }}</span>
     </x-slot>
 
     <x-slot name="subheader">
@@ -20,7 +33,7 @@
             <div class="ops-signal">
                 <span class="ops-signal__label">{{ __('Status') }}</span>
                 <span class="ops-signal__value">
-                    <x-status-badge :status="$license->status->value" :text="$license->getStatusTextAttribute()" />
+                    <x-status-badge :status="$licenseBadgeStatuses[$license->status->value] ?? 'default'" :text="$license->getStatusTextAttribute()" />
                 </span>
             </div>
             <div class="ops-signal">
@@ -48,7 +61,17 @@
                 <div>
                     <div class="ops-kv">
                         <span class="ops-kv__label">{{ __('License Key') }}</span>
-                        <span class="ops-kv__value table-code">{{ $license->key }}</span>
+                        <span class="ops-kv__value min-w-0">
+                            <button
+                                type="button"
+                                class="badge badge-default table-inline-copy max-w-full justify-start"
+                                title="{{ $license->key }}"
+                                aria-label="{{ __('Copy full license key') }}"
+                                data-copy-value="{{ $license->key }}"
+                                onclick="copyTextValue(this)">
+                                <span class="table-truncate table-truncate-lg font-mono text-xs">{{ $license->key }}</span>
+                            </button>
+                        </span>
                     </div>
                     <div class="ops-kv">
                         <span class="ops-kv__label">{{ __('Created At') }}</span>
@@ -56,7 +79,7 @@
                     </div>
                     <div class="ops-kv">
                         <span class="ops-kv__label">{{ __('Created From IP') }}</span>
-                        <span class="ops-kv__value">{{ $license->created_from_ip ?? __('N/A') }}</span>
+                        <span class="ops-kv__value table-code">{{ $license->created_from_ip ?? __('N/A') }}</span>
                     </div>
                 </div>
             </section>
@@ -141,7 +164,7 @@
                         </form>
                     @endif
 
-                    <button type="button" onclick="showExtendModal()" class="btn btn-primary btn-sm">{{ __('Extend Expiration') }}</button>
+                    <button type="button" onclick="showExtendModal()" class="btn btn-secondary btn-sm">{{ __('Extend Expiration') }}</button>
                 </div>
             </section>
         @endif

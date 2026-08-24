@@ -20,7 +20,7 @@
 
     <div class="ops-page" data-page="sessions-index">
         @if ($isAdmin && $statistics)
-            <section class="ops-metrics" aria-label="{{ __('Session statistics') }}">
+            <section class="ops-metrics page-load-stagger" aria-label="{{ __('Session statistics') }}">
                 <x-ops-metric :label="__('Total Sessions')" :value="$statistics['total']" />
                 <x-ops-metric :label="__('Active Sessions')" :value="$statistics['active']" />
                 <x-ops-metric :label="__('Expired Sessions')" :value="$statistics['expired']" />
@@ -87,19 +87,16 @@
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 items-end gap-4 md:grid-cols-12">
-                    <div class="space-y-2 md:col-span-12 filter-box-actions">
-                        <span class="form-label text-transparent">{{ __('Actions') }}</span>
-                        <div class="form-actions-cluster">
-                            <button type="submit" class="btn btn-primary btn-sm flex-1 justify-center gap-2">
-                                <x-icon name="search" class="h-4 w-4" />
-                                {{ __('Filter') }}
-                            </button>
-                            <a href="{{ route('sessions.index') }}" class="btn btn-secondary btn-sm justify-center gap-2">
-                                <x-icon name="reset" class="h-4 w-4" />
-                                {{ __('Reset') }}
-                            </a>
-                        </div>
+                <div class="filter-box-actions">
+                    <div class="form-actions-cluster">
+                        <button type="submit" class="btn btn-primary btn-sm justify-center gap-2">
+                            <x-icon name="search" class="h-4 w-4" />
+                            {{ __('Filter') }}
+                        </button>
+                        <a href="{{ route('sessions.index') }}" class="btn btn-secondary btn-sm justify-center gap-2">
+                            <x-icon name="reset" class="h-4 w-4" />
+                            {{ __('Reset') }}
+                        </a>
                     </div>
                 </div>
 
@@ -204,7 +201,7 @@
                                         data-copy-value="{{ $deviceHash }}"
                                         onclick="copyTextValue(this)"
                                     >
-                                        <span class="table-truncate table-truncate-md font-mono text-xs sm:text-sm">
+                                        <span class="table-truncate table-truncate-md font-mono tabular-nums text-xs sm:text-sm">
                                             {{ $deviceHashPreview }}
                                         </span>
                                     </button>
@@ -232,7 +229,7 @@
                                     data-copy-value="{{ $clientVersion }}"
                                     onclick="copyTextValue(this)"
                                 >
-                                    <span class="table-truncate table-truncate-sm text-xs sm:text-sm">
+                                    <span class="table-truncate table-truncate-sm font-mono tabular-nums text-xs sm:text-sm">
                                         {{ $clientVersionPreview }}
                                     </span>
                                 </button>
@@ -242,7 +239,7 @@
                         <td class="table-cell">
                             <div class="table-stack table-stack-tight min-w-0">
                                 @if ($session->last_heartbeat_at)
-                                    <div>{{ $session->last_heartbeat_at->diffForHumans() }}</div>
+                                    <div class="font-mono tabular-nums">{{ $session->last_heartbeat_at->diffForHumans() }}</div>
                                     <div class="table-meta" title="{{ $session->last_heartbeat_at->format('Y-m-d H:i:s') }}">
                                         {{ __('Heartbeat:') }} {{ $session->last_heartbeat_at->format('Y-m-d H:i') }}
                                     </div>

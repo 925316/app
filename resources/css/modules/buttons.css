@@ -1,16 +1,22 @@
-﻿/* Button Styles — Minimal Dark SaaS */
+﻿/* Button Styles — Signal Console
+   Primary: solid brand fill. Secondary: hairline-outline ghost.
+   Danger: red outline that fills on hover. 36px controls, no ALL CAPS. */
 
 .btn {
-    @apply inline-flex items-center justify-center border border-transparent font-medium text-sm;
-    @apply focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-0;
-    @apply disabled:opacity-50 disabled:cursor-not-allowed;
-    border-radius: var(--radius-lg);
-    color: rgb(var(--color-text-primary));
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     gap: 0.5rem;
-    min-height: 2.5rem;
-    padding: 0.5rem 1rem;
-    letter-spacing: -0.01em;
-    transition: background-color var(--duration-fast) var(--ease-out),
+    min-height: 2.25rem;
+    padding: 0.375rem 0.875rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    font-size: 0.875rem;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    cursor: pointer;
+    transition:
+        background-color var(--duration-fast) var(--ease-out),
         border-color var(--duration-fast) var(--ease-out),
         color var(--duration-fast) var(--ease-out),
         box-shadow var(--duration-fast) var(--ease-out),
@@ -18,24 +24,29 @@
 }
 
 .btn:focus-visible {
-    --tw-ring-color: rgb(var(--color-brand) / 0.4);
+    outline: 2px solid rgb(var(--color-brand) / 0.55);
+    outline-offset: 2px;
+}
+
+.btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
 }
 
 .btn-primary {
-    color: #fff;
+    color: rgb(var(--color-surface-page));
     background-color: rgb(var(--color-brand));
     border-color: rgb(var(--color-brand));
-    box-shadow: 0 1px 0 rgb(255 255 255 / 0.08) inset;
 }
 
 .btn-primary:hover {
-    background-color: rgb(var(--color-brand-hover));
-    border-color: rgb(var(--color-brand-hover));
+    background-color: rgb(var(--color-brand-deep));
+    border-color: rgb(var(--color-brand-deep));
 }
 
 .btn-secondary {
     color: rgb(var(--color-text-secondary));
-    background-color: rgb(var(--color-surface-card));
+    background-color: transparent;
     border-color: rgb(var(--color-border-subtle));
 }
 
@@ -45,36 +56,60 @@
     border-color: rgb(var(--color-border-strong));
 }
 
+/* Danger: hairline red outline that fills on hover */
 .btn-danger {
-    color: #fff;
+    color: rgb(var(--color-danger));
+    background-color: transparent;
+    border-color: rgb(var(--color-danger) / 0.55);
+}
+
+.btn-danger:hover {
+    color: rgb(var(--color-surface-page));
     background-color: rgb(var(--color-danger));
     border-color: rgb(var(--color-danger));
 }
 
-.btn-danger:hover {
-    filter: brightness(1.08);
+/* Legacy semantic fills (kept for modal-confirm compatibility) */
+.btn-green {
+    color: rgb(var(--color-surface-page));
+    background-color: rgb(var(--color-success));
+    border-color: rgb(var(--color-success));
+}
+
+.btn-green:hover {
+    filter: brightness(1.06);
+}
+
+.btn-yellow {
+    color: rgb(var(--color-surface-page));
+    background-color: rgb(var(--color-warning));
+    border-color: rgb(var(--color-warning));
+}
+
+.btn-yellow:hover {
+    filter: brightness(1.06);
 }
 
 .btn-gradient {
-    color: #fff;
+    color: rgb(var(--color-surface-page));
     background-color: rgb(var(--color-brand));
     border-color: rgb(var(--color-brand));
-    padding: 0.75rem 1.5rem;
-    border-radius: var(--radius-xl);
-    box-shadow: var(--shadow-md);
+    padding: 0.625rem 1.25rem;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
 }
 
 .btn-gradient:hover {
-    background-color: rgb(var(--color-brand-hover));
-    border-color: rgb(var(--color-brand-hover));
+    background-color: rgb(var(--color-brand-deep));
+    border-color: rgb(var(--color-brand-deep));
 }
 
 .btn-icon {
-    @apply p-2;
+    padding: 0;
     color: rgb(var(--color-text-secondary));
-    min-height: 2.5rem;
-    min-width: 2.5rem;
-    border-radius: var(--radius-lg);
+    min-height: 2.25rem;
+    min-width: 2.25rem;
+    border-radius: var(--radius-sm);
 }
 
 .btn-icon:hover {
@@ -83,129 +118,13 @@
 }
 
 .btn-sm {
-    min-height: 2.25rem;
-    padding: 0.375rem 0.75rem;
-    font-size: 0.75rem;
+    min-height: 2rem;
+    padding: 0.25rem 0.625rem;
+    font-size: 0.8125rem;
 }
 
 .btn-lg {
     min-height: 2.75rem;
-    padding: 0.75rem 1.5rem;
-    font-size: 1rem;
-}
-
-.btn-blue,
-.btn-indigo {
-    color: #fff;
-    background-color: rgb(var(--color-brand));
-    border-color: rgb(var(--color-brand));
-}
-
-.btn-blue:hover,
-.btn-indigo:hover {
-    background-color: rgb(var(--color-brand-hover));
-    border-color: rgb(var(--color-brand-hover));
-}
-
-.btn-green {
-    color: #fff;
-    background-color: rgb(var(--color-success));
-    border-color: rgb(var(--color-success));
-}
-
-.btn-green:hover {
-    filter: brightness(1.08);
-}
-
-.btn-yellow {
-    color: #fff;
-    background-color: rgb(var(--color-warning));
-    border-color: rgb(var(--color-warning));
-}
-
-.btn-yellow:hover {
-    filter: brightness(1.08);
-}
-
-.btn-purple {
-    color: #fff;
-    background-color: rgb(var(--color-brand));
-    border-color: rgb(var(--color-brand));
-}
-
-.btn-purple:hover {
-    background-color: rgb(var(--color-brand-hover));
-}
-
-/* Shell-themed buttons — same system, no uppercase parade */
-[data-shell-theme='atelier'] .btn {
-    border-radius: var(--radius-lg);
-    font-weight: 500;
-    letter-spacing: -0.01em;
-    text-transform: none;
-    box-shadow: none;
-    backdrop-filter: none;
-}
-
-[data-shell-theme='atelier'] .btn-sm {
-    min-height: 2.25rem;
-    letter-spacing: -0.01em;
-}
-
-[data-shell-theme='atelier'] .btn:focus-visible {
-    --tw-ring-color: rgb(var(--shell-brand) / 0.4);
-    --tw-ring-offset-color: rgb(var(--shell-surface));
-}
-
-[data-shell-theme='atelier'] .btn-primary,
-[data-shell-theme='atelier'] .btn-blue,
-[data-shell-theme='atelier'] .btn-indigo,
-[data-shell-theme='atelier'] .btn-purple {
-    color: #fff;
-    border-color: rgb(var(--shell-brand));
-    background: rgb(var(--shell-brand));
-    box-shadow: 0 1px 0 rgb(255 255 255 / 0.08) inset;
-}
-
-[data-shell-theme='atelier'] .btn-primary:hover,
-[data-shell-theme='atelier'] .btn-blue:hover,
-[data-shell-theme='atelier'] .btn-indigo:hover,
-[data-shell-theme='atelier'] .btn-purple:hover {
-    border-color: rgb(var(--shell-accent));
-    background: rgb(var(--shell-accent));
-}
-
-[data-shell-theme='atelier'] .btn-secondary {
-    color: rgb(var(--shell-ink));
-    border-color: rgb(var(--shell-line));
-    background: rgb(var(--shell-surface) / 0.6);
-}
-
-[data-shell-theme='atelier'] .btn-secondary:hover {
-    background: rgb(var(--shell-surface-soft));
-    border-color: rgb(var(--shell-line-strong));
-}
-
-[data-shell-theme='atelier'] .btn-danger {
-    color: #fff;
-    border-color: rgb(var(--color-danger));
-    background: rgb(var(--color-danger));
-}
-
-[data-shell-theme='atelier'] .btn-green {
-    color: #fff;
-    border-color: rgb(var(--color-success));
-    background: rgb(var(--color-success));
-}
-
-[data-shell-theme='atelier'] .btn-yellow {
-    color: #fff;
-    border-color: rgb(var(--color-warning));
-    background: rgb(var(--color-warning));
-}
-
-[data-shell-theme='atelier'] .btn-danger:hover,
-[data-shell-theme='atelier'] .btn-green:hover,
-[data-shell-theme='atelier'] .btn-yellow:hover {
-    filter: brightness(1.08);
+    padding: 0.5625rem 1.25rem;
+    font-size: 0.9375rem;
 }

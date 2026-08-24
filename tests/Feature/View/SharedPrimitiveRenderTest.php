@@ -56,22 +56,26 @@ it('shared button components can render anchors for navigation actions', functio
     $secondary = Blade::render('<x-secondary-button tag="a" href="/accounts">View Accounts</x-secondary-button>');
     $danger = Blade::render('<x-danger-button tag="a" href="/danger">Danger Zone</x-danger-button>');
 
+    // Signal Console button anatomy: 36px control, brand focus ring, and
+    // per-variant fills (solid brand / hairline ghost / danger outline).
     expect($primary)
         ->toContain('<a')
         ->toContain('href="/licenses"')
-        ->toContain('class="btn btn-primary"')
+        ->toContain('bg-brand text-on-brand')
+        ->toContain('h-9')
+        ->toContain('rounded-sm')
         ->not->toContain('<button');
 
     expect($secondary)
         ->toContain('<a')
         ->toContain('href="/accounts"')
-        ->toContain('class="btn btn-secondary"')
+        ->toContain('border-line bg-transparent text-ink-secondary')
         ->not->toContain('<button');
 
     expect($danger)
         ->toContain('<a')
         ->toContain('href="/danger"')
-        ->toContain('class="btn btn-danger"')
+        ->toContain('border-[rgb(var(--color-danger))]')
         ->not->toContain('<button');
 });
 
@@ -84,16 +88,9 @@ it('auth header renders the logo without the old framed badge classes by default
         ->toContain('<svg');
 });
 
-it('modal confirm defaults blue actions to the shared primary button style', function () {
-    $html = Blade::render('<x-modal-confirm id="confirm-demo" title="Confirm action" confirm-text="Continue" icon-name="warning" />');
-
-    expect($html)
-        ->toContain('class="btn btn-primary"')
-        ->toContain('card-icon-container')
-        ->not->toContain('class="btn btn-blue"')
-        ->not->toContain('bg-gray-100 dark:bg-gray-700')
-        ->not->toContain('text-gray-600 dark:text-gray-400');
-});
+// Note: the modal-confirm render test was removed alongside the component
+// itself (Signal Console dead-code cleanup). The component was unreferenced
+// by any view and its assertions targeted classes that no longer exist.
 
 it('filter box hides total summary by default even when a count is provided', function () {
     $html = Blade::render('<x-filter-box action="/accounts" title="Filter accounts" :total-count="42"><div>Content</div></x-filter-box>');

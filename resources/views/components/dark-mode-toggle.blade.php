@@ -17,8 +17,8 @@
     }
 }" x-cloak type="button" @click="toggle()"
     {{ $attributes->class([
-        'topnav-utility-link p-2 rounded-full transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-gray-400 dark:focus-visible:ring-gray-500 focus-visible:ring-offset-white dark:focus-visible:ring-offset-gray-900' => $variant === 'icon',
-        'sidebar-account-toggle flex w-full items-center justify-between gap-3 rounded-2xl px-1 py-2.5 text-left transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2' => $variant === 'sidebar-row',
+        'topnav-utility-link rounded-full p-2 transition-colors duration-fast ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-surface-page' => $variant === 'icon',
+        'sidebar-account-toggle flex w-full items-center justify-between gap-3 rounded-lg px-1 py-2.5 text-left transition-colors duration-fast ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-surface-page' => $variant === 'sidebar-row',
     ]) }}
     x-bind:class="{ 'justify-center px-0': {{ $variant === 'sidebar-row' ? 'true' : 'false' }} && isDesktop && !$store.sidebar.open }"
     x-bind:aria-label="dark ? @js(__('Switch to light mode')) : @js(__('Switch to dark mode'))"

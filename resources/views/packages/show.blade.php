@@ -154,7 +154,7 @@
             <x-modal name="changelog-modal" :show="false" maxWidth="2xl">
                 <div class="modal-header">
                     <div class="flex items-start gap-4">
-                        <span class="card-icon-container icon-blue shrink-0">
+                        <span class="card-icon-container icon-gray shrink-0">
                             <x-icon name="document" class="h-6 w-6" />
                         </span>
 

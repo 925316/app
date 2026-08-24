@@ -1,40 +1,66 @@
-﻿/* Modal / Dropdown Styles — Minimal Dark SaaS */
+﻿/* Modal / Dropdown Styles — Signal Console
+   Raised surface + hairline border; backdrop dim 60% + blur 4px;
+   soft shadows reserved for elevated layers. */
 
 .modal-backdrop {
-    @apply fixed inset-0 overflow-y-auto h-full w-full;
-    background: rgb(0 0 0 / 0.65);
+    position: fixed;
+    inset: 0;
+    height: 100%;
+    width: 100%;
+    overflow-y: auto;
+    background: rgb(0 0 0 / 0.6);
     backdrop-filter: blur(4px);
 }
 
 .modal-container {
-    @apply fixed inset-0 overflow-y-auto px-4 py-6 sm:px-0 z-50;
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    overflow-y: auto;
+    padding: 1.5rem 1rem;
 }
 
+@media (min-width: 640px) {
+    .modal-container {
+        padding-inline: 0;
+    }
+}
+
+/* Raised surface, hairline border, 10px radius */
 .modal-content {
-    @apply relative rounded-lg shadow-xl;
-    background-color: rgb(var(--color-surface-card));
+    position: relative;
+    background-color: rgb(var(--color-surface-elevated));
     border: 1px solid rgb(var(--color-border-subtle));
+    border-radius: var(--radius-lg);
     color: rgb(var(--color-text-primary));
     box-shadow: var(--shadow-lg);
 }
 
-.modal-sm { @apply max-w-sm mx-auto; }
-.modal-md { @apply max-w-md mx-auto; }
-.modal-lg { @apply max-w-lg mx-auto; }
-.modal-xl { @apply max-w-xl mx-auto; }
-.modal-2xl { @apply max-w-2xl mx-auto; }
+.modal-sm { max-width: 24rem; margin-inline: auto; }
+.modal-md { max-width: 28rem; margin-inline: auto; }
+.modal-lg { max-width: 32rem; margin-inline: auto; }
+.modal-xl { max-width: 36rem; margin-inline: auto; }
+.modal-2xl { max-width: 42rem; margin-inline: auto; }
 
 .modal-header {
-    @apply flex items-center justify-between gap-3 px-5 py-4;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 1rem 1.25rem;
     border-bottom: 1px solid rgb(var(--color-border-subtle));
 }
 
 .modal-body {
-    @apply px-5 py-4;
+    padding: 1rem 1.25rem;
 }
 
 .modal-footer {
-    @apply flex items-center justify-end gap-3 px-5 py-4;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    padding: 1rem 1.25rem;
     border-top: 1px solid rgb(var(--color-border-subtle));
 }
 
@@ -46,16 +72,25 @@
 }
 
 .dropdown-menu {
-    @apply absolute z-50 mt-2 rounded-lg py-1;
+    position: absolute;
+    z-index: 50;
+    margin-top: 0.5rem;
     min-width: 12rem;
+    padding-block: 0.25rem;
     border: 1px solid rgb(var(--color-border-subtle));
-    background: rgb(var(--color-surface-elevated) / 0.98);
+    border-radius: var(--radius-lg);
+    background: rgb(var(--color-surface-elevated));
     box-shadow: var(--shadow-lg);
-    backdrop-filter: blur(12px);
 }
 
 .dropdown-item {
-    @apply flex w-full items-center gap-2 px-3 py-2 text-sm text-left;
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    text-align: left;
+    font-size: 0.875rem;
     color: rgb(var(--color-text-secondary));
     transition: background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
 }
@@ -63,35 +98,4 @@
 .dropdown-item:hover {
     background: rgb(var(--color-surface-card-muted));
     color: rgb(var(--color-text-primary));
-}
-
-[data-shell-theme='atelier'] .modal-content {
-    border-color: rgb(var(--shell-line));
-    background: rgb(var(--shell-surface));
-    box-shadow: var(--shell-shadow-lg);
-}
-
-[data-shell-theme='atelier'] .modal-header,
-[data-shell-theme='atelier'] .modal-footer {
-    border-color: rgb(var(--shell-line));
-}
-
-[data-shell-theme='atelier'] .modal-title {
-    color: rgb(var(--shell-ink));
-    font-family: inherit;
-}
-
-[data-shell-theme='atelier'] .dropdown-menu {
-    border-color: rgb(var(--shell-line));
-    background: rgb(var(--shell-surface) / 0.98);
-    box-shadow: var(--shell-shadow-md);
-}
-
-[data-shell-theme='atelier'] .dropdown-item {
-    color: rgb(var(--shell-muted));
-}
-
-[data-shell-theme='atelier'] .dropdown-item:hover {
-    background: rgb(var(--shell-surface-soft));
-    color: rgb(var(--shell-ink));
 }

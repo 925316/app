@@ -1,3 +1,4 @@
+@php use App\Enums\LicenseStatus; @endphp
 <x-app-sidebar-layout>
     <x-slot name="header">
         {{ __('Licenses') }}
@@ -18,11 +19,21 @@
 
     @php
         $hasAdminFilters = request()->filled('status') || request()->filled('privilege') || request()->filled('search');
+
+        // Map integer enum values to semantic badge names (Signal Console status semantics).
+        $licenseBadgeStatuses = [
+            LicenseStatus::UNUSED->value => 'default',
+            LicenseStatus::ACTIVE->value => 'success',
+            LicenseStatus::SUSPENDED->value => 'danger',
+            LicenseStatus::EXPIRED->value => 'default',
+            LicenseStatus::UPGRADED->value => 'upgrade',
+            LicenseStatus::REVOKED->value => 'danger',
+        ];
     @endphp
 
     <div class="ops-page" data-page="licenses-index">
         @if (Auth::user()->isAdmin())
-            <section class="ops-metrics" aria-label="{{ __('License statistics') }}">
+            <section class="ops-metrics page-load-stagger" aria-label="{{ __('License statistics') }}">
                 <x-ops-metric :label="__('Total')" :value="$statistics['total']" />
                 <x-ops-metric :label="__('Active')" :value="$statistics['active']" />
                 <x-ops-metric :label="__('Expired')" :value="$statistics['expired']" />
@@ -51,7 +62,7 @@
                                 name="license_key"
                                 value="{{ old('license_key') }}"
                                 placeholder="{{ __('XXXXX-XXXXX-XXXXX-XXXXX-XXXXX') }}"
-                                class="form-input table-code text-center text-sm uppercase tracking-[0.2em] sm:text-base @error('license_key') border-red-500 @enderror"
+                                class="form-input table-code text-center text-sm uppercase tracking-[0.2em] sm:text-base @error('license_key') border-[rgb(var(--color-danger))] @enderror"
                                 maxlength="29"
                                 required
                             >
@@ -159,7 +170,7 @@
                                     @php
                                         $searchFilterLabel = __('Search:').' "'.request('search').'"';
                                     @endphp
-                                    <x-filter-badge :label="$searchFilterLabel" color="purple"
+                                    <x-filter-badge :label="$searchFilterLabel" color="neutral"
                                         :removeUrl="request()->fullUrlWithQuery(['search' => null])" />
                                 @endif
                             </div>
@@ -194,14 +205,14 @@
                             </td>
                         @endif
                         <td class="table-cell table-cell-fit">
-                            <span class="table-title text-sm">{{ $license->getPrivilegeTextAttribute() }}</span>
+                            <span class="table-title font-mono text-sm">{{ $license->getPrivilegeTextAttribute() }}</span>
                         </td>
                         <td class="table-cell table-cell-fit">
-                            <x-status-badge :status="$license->status->value" :text="$license->getStatusTextAttribute()" />
+                            <x-status-badge :status="$licenseBadgeStatuses[$license->status->value] ?? 'default'" :text="$license->getStatusTextAttribute()" />
                         </td>
                         <td class="table-cell table-cell-fit">
                             <div class="table-stack table-stack-tight">
-                                <span title="{{ $license->expires_at->format('Y-m-d H:i:s') }}">
+                                <span class="table-code" title="{{ $license->expires_at->format('Y-m-d H:i:s') }}">
                                     {{ $license->expires_at->format('Y-m-d') }}
                                 </span>
                                 @if ($license->isActive() && ! $license->isExpired())

@@ -1,9 +1,9 @@
 <x-guest-layout>
     <div class="min-h-screen flex items-center justify-center px-4">
         <div class="card-glass error-card w-full max-w-xl p-8 text-center">
-            <div class="error-card-icon mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[rgb(var(--shell-glow)/0.16)] text-[rgb(var(--shell-glow))]">
-                <x-icon name="lock" class="h-7 w-7" />
-            </div>
+            <p class="font-mono text-6xl font-semibold tracking-tight text-brand sm:text-7xl" aria-hidden="true">
+                403
+            </p>
             <h1 class="app-shell-heading mt-6 text-2xl font-semibold">{{ __('Access Denied') }}</h1>
             <p class="app-shell-prose mt-2 text-sm">{{ __('You do not have permission to view this page. Please contact an administrator.') }}</p>
             <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
