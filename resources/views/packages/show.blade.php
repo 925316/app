@@ -22,12 +22,21 @@
         <a href="{{ route('packages.index') }}" class="btn btn-secondary btn-sm">{{ __('Back to List') }}</a>
     </x-slot>
 
+    @php
+        // View-layer channel label mapping: enum value stays untouched.
+        $channelLabel = match ($release->release_channel) {
+            'stable' => __('Stable'),
+            'dev' => __('Dev'),
+            default => ucfirst($release->release_channel),
+        };
+    @endphp
+
     <div class="ops-page" data-page="packages-show">
         <section class="ops-signals" aria-label="{{ __('Release state') }}">
             <div class="ops-signal">
                 <span class="ops-signal__label">{{ __('Channel') }}</span>
                 <span class="ops-signal__value">
-                    <x-status-badge :status="$release->release_channel === 'stable' ? 'active' : 'info'" :text="ucfirst($release->release_channel)" />
+                    <x-status-badge :status="$release->release_channel === 'stable' ? 'active' : 'info'" :text="$channelLabel" />
                 </span>
             </div>
             <div class="ops-signal">
@@ -67,7 +76,7 @@
                     <div class="ops-kv">
                         <span class="ops-kv__label">{{ __('Channel') }}</span>
                         <span class="ops-kv__value">
-                            {{ ucfirst($release->release_channel) }}
+                            {{ $channelLabel }}
                             <span class="ops-panel__meta">{{ $release->release_channel === 'stable' ? __('Production ready') : __('Testing channel') }}</span>
                         </span>
                     </div>

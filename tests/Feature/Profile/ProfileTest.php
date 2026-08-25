@@ -12,7 +12,6 @@ test('profile page is displayed', function () {
     $response->assertOk()
         ->assertSee('role="dialog"', false)
         ->assertSee('aria-modal="true"', false)
-        ->assertSee('Sidebar control only')
         ->assertDontSee('Language Preferences');
 });
 

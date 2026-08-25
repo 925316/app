@@ -34,10 +34,11 @@
 
     --layout-content-max: 90rem;
     --layout-content-padding-x: clamp(1rem, 1.4vw + 0.75rem, 2rem);
-    --layout-header-height: 3.25rem;
-    --layout-sidebar-expanded: 15rem;
-    --layout-sidebar-collapsed: 4.25rem;
     --layout-auth-max: 26rem;
+
+    /* App shell anatomy (V2 skeleton) */
+    --layout-sidebar-width: 15rem;
+    --layout-topbar-height: 3.5rem;
 
     --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
     --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;

@@ -8,6 +8,9 @@
     justify-content: center;
     gap: 0.5rem;
     min-height: 2.25rem;
+    /* CJK labels can break between any two characters - keep button
+       labels on one line so flex/grid layouts cannot squeeze them */
+    white-space: nowrap;
     padding: 0.375rem 0.875rem;
     border: 1px solid transparent;
     border-radius: var(--radius-sm);

@@ -287,3 +287,241 @@
     color: rgb(var(--color-text-primary));
     font-variant-numeric: tabular-nums;
 }
+
+/* ===== Master-detail split (V2 pilot: licenses index) =====
+   Left pane: query band + one-row filter summary + compact scrollable rows.
+   Right pane: detail fragment injected via fetch(?partial=1).
+   Below lg the grid collapses to a single column and .split-detail is
+   display:none, so master rows act as plain links to the show page. */
+.split-view {
+    display: flex;
+    flex-direction: column;
+}
+
+.split-master {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.split-rows {
+    flex: 1 1 auto;
+}
+
+.split-detail {
+    position: relative;
+    display: none;
+}
+
+@media (min-width: 1024px) {
+    .split-view {
+        display: grid;
+        /* min 340px, ~30% of the content column */
+        grid-template-columns: minmax(340px, 30%) minmax(0, 1fr);
+    }
+
+    .split-master {
+        border-right: 1px solid rgb(var(--color-border-subtle));
+    }
+
+    /* Bounded scroll region so the master list scrolls internally */
+    .split-rows {
+        overflow-y: auto;
+        max-height: calc(100vh - 24rem);
+        min-height: 14rem;
+    }
+
+    .split-detail {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        max-height: calc(100vh - 24rem);
+        overflow-y: auto;
+        background: rgb(var(--color-surface-page) / 0.35);
+    }
+}
+
+/* Compact master row: status dot + mono key + privilege + expiry */
+.split-row {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 0.625rem 1rem;
+    border-bottom: 1px solid rgb(var(--color-border-subtle));
+    border-left: 2px solid transparent;
+    transition:
+        background-color var(--duration-fast) var(--ease-out),
+        border-color var(--duration-fast) var(--ease-out);
+}
+
+.split-row:hover,
+.split-row:focus-visible {
+    background-color: rgb(var(--color-surface-card-muted));
+}
+
+.split-row:focus-visible {
+    outline: none;
+    box-shadow: inset 0 0 0 2px rgb(var(--color-brand) / 0.55);
+}
+
+/* Active row: brand left-edge marker + faint brand tint */
+.split-row.is-active {
+    border-left-color: rgb(var(--color-brand));
+    background-color: rgb(var(--color-brand) / 0.07);
+}
+
+.split-row-main {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+}
+
+.split-dot {
+    flex-shrink: 0;
+    height: 0.5rem;
+    width: 0.5rem;
+    border-radius: 9999px;
+    background: rgb(var(--color-text-muted));
+}
+
+/* Semantic dot colors mirror the badge palette in badges.css */
+.split-dot--success { background: rgb(var(--color-success)); }
+.split-dot--danger { background: rgb(var(--color-danger)); }
+.split-dot--upgrade { background: rgb(var(--color-brand-deep)); }
+
+.split-row-key {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    color: rgb(var(--color-text-primary));
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.split-row-privilege {
+    margin-left: auto;
+    flex-shrink: 0;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: rgb(var(--color-text-muted));
+}
+
+.split-row-meta {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    margin-top: 0.1875rem;
+    padding-left: 1rem; /* align under the key, past the dot */
+    font-size: 0.6875rem;
+    color: rgb(var(--color-text-muted));
+}
+
+.split-row-expiry {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+}
+
+.split-row-days {
+    opacity: 0.9;
+}
+
+/* Empty list (no licenses match) keeps the table empty-state pattern */
+.split-rows .table-empty-state {
+    padding: 2rem 1rem;
+}
+
+/* Detail pane body mirrors ops-page rhythm for injected fragments */
+.split-detail-body {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1rem 1.125rem;
+}
+
+/* Keyboard-hint style empty state */
+.split-empty {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    justify-content: center;
+    padding: 2.5rem 1.5rem;
+    min-height: 18rem;
+}
+
+.split-empty-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.625rem;
+    max-width: 18rem;
+    padding: 2rem 1.75rem;
+    text-align: center;
+    border: 1px dashed rgb(var(--color-border-strong));
+    border-radius: var(--radius-md);
+    background: rgb(var(--color-surface-card-muted) / 0.35);
+}
+
+.split-empty-title {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: rgb(var(--color-text-primary));
+}
+
+.split-empty-hint {
+    font-size: 0.75rem;
+    color: rgb(var(--color-text-muted));
+}
+
+.split-empty-keys {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    margin-top: 0.25rem;
+    font-size: 0.6875rem;
+    color: rgb(var(--color-text-muted));
+}
+
+.split-kbd {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.125rem 0.4375rem;
+    border: 1px solid rgb(var(--color-border-subtle));
+    border-bottom-width: 2px;
+    border-radius: var(--radius-sm);
+    background: rgb(var(--color-surface-page));
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgb(var(--color-text-muted));
+}
+
+/* Loading veil while the detail fragment is being fetched */
+.split-loading {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.625rem;
+    background: rgb(var(--color-surface-page) / 0.6);
+}
+
+.split-loading-label {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgb(var(--color-text-muted));
+}

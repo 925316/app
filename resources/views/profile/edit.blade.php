@@ -48,14 +48,7 @@ $initials = collect(explode(' ', $user->username ?? 'U'))
                     <span class="ops-kv__label">{{ __('Member since') }}</span>
                     <span class="ops-kv__value">{{ $user->created_at->format('M d, Y') }} · {{ $user->created_at->diffForHumans() }}</span>
                 </div>
-                <div class="ops-kv">
-                    <span class="ops-kv__label">{{ __('Language') }}</span>
-                    <span class="ops-kv__value">{{ __('Sidebar control only') }}</span>
-                </div>
             </div>
-            <p class="ops-panel__meta">
-                {{ __('Use the language menu in the sidebar account area to change your locale. This page no longer repeats that control so profile settings stay focused.') }}
-            </p>
         </section>
 
         <div class="ops-split">

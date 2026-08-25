@@ -74,13 +74,13 @@
 
                     <div class="space-y-2 md:col-span-7 filter-box-actions">
                         <div class="form-actions-cluster">
-                            <button type="submit" class="btn btn-primary btn-sm flex-1 justify-center gap-2 md:flex-none">
-                                <x-icon name="search" class="h-4 w-4" />
+                            <button type="submit" class="btn btn-primary flex-1 justify-center gap-2 md:flex-none">
+                                <x-icon name="funnel" class="h-4 w-4" />
                                 {{ __('Apply Filter') }}
                             </button>
 
                             @if ($hasChannelFilter)
-                                <a href="{{ route('packages.manage') }}" class="btn btn-secondary btn-sm justify-center gap-2">
+                                <a href="{{ route('packages.manage') }}" class="btn btn-secondary justify-center gap-2">
                                     <x-icon name="reset" class="h-4 w-4" />
                                     {{ __('Reset Filter') }}
                                 </a>
@@ -122,7 +122,7 @@
 
                         <td class="table-cell">
                             <div class="flex flex-wrap items-center gap-2">
-                                <x-status-badge :status="$release->release_channel === 'stable' ? 'active' : 'info'" :text="ucfirst($release->release_channel)" />
+                                <x-status-badge :status="$release->release_channel === 'stable' ? 'active' : 'info'" :text="$release->release_channel === 'stable' ? __('Stable') : __('Dev')" />
 
                                 @if ($release->version === ($latestStable?->version ?? null))
                                     <span class="badge badge-info">{{ __('Latest') }}</span>

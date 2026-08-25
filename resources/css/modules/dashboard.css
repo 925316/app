@@ -1,25 +1,14 @@
-﻿/* Dashboard — infra grid and progress meters (layout comes from ops.css).
-   The admin health strip carries the scanline texture (one of the three
-   allowed locations per DESIGN.md). */
+﻿/* Dashboard-specific utilities (layout comes from ops.css).
+   Deck-era rules (hero band, ring gauge, timeline rail, spark strips,
+   LED rows) were removed - see DESIGN.md V2 section 4. */
 
-.dash-infra {
-    display: flex;
-    flex-direction: column;
-    gap: 0.875rem;
+/* Caption row for inline meters */
+.dashboard-metric-label {
+    color: rgb(var(--color-text-muted));
+    line-height: 1.45;
 }
 
-.dash-infra-grid {
-    display: grid;
-    gap: 0.875rem;
-    grid-template-columns: minmax(0, 1fr);
-}
-
-@media (min-width: 900px) {
-    .dash-infra-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-}
-
+/* Linear progress meter (e.g. connection pool utilization) */
 .dash-progress {
     display: flex;
     flex-direction: column;
@@ -38,21 +27,4 @@
     border-radius: 9999px;
     background: rgb(var(--color-brand));
     transition: width var(--duration-normal) var(--ease-out);
-}
-
-.dashboard-metric-label {
-    color: rgb(var(--color-text-muted));
-    line-height: 1.45;
-}
-
-/* Admin health strip: scanline texture over the raised surface */
-[data-dashboard-card='system-health'] {
-    background-color: rgb(var(--color-surface-card));
-    background-image: repeating-linear-gradient(
-        to bottom,
-        rgb(var(--color-text-primary) / 0.03) 0px,
-        rgb(var(--color-text-primary) / 0.03) 1px,
-        transparent 1px,
-        transparent 3px
-    );
 }

@@ -120,11 +120,11 @@
 
                         <div class="filter-box-actions md:col-span-12 xl:col-span-3">
                             <div class="form-actions-cluster">
-                                <button type="submit" class="btn btn-primary btn-sm justify-center gap-2">
-                                    <x-icon name="search" class="h-4 w-4" />
+                                <button type="submit" class="btn btn-primary justify-center gap-2">
+                                    <x-icon name="funnel" class="h-4 w-4" />
                                     {{ __('Apply') }}
                                 </button>
-                                <a href="{{ route('licenses.index') }}" class="btn btn-secondary btn-sm justify-center gap-2">
+                                <a href="{{ route('licenses.index') }}" class="btn btn-secondary justify-center gap-2">
                                     <x-icon name="reset" class="h-4 w-4" />
                                     {{ __('Reset') }}
                                 </a>
@@ -188,8 +188,17 @@
                 @forelse($licenses as $license)
                     <tr class="table-row">
                         <td class="table-cell-primary">
-                            <div class="table-stack table-stack-tight">
-                                <span class="table-title table-code table-truncate table-truncate-lg" title="{{ $license->key }}">{{ $license->key }}</span>
+                            <div class="table-stack table-stack-tight min-w-0">
+                                <button
+                                    type="button"
+                                    class="badge badge-default table-inline-copy max-w-full justify-start"
+                                    title="{{ $license->key }}"
+                                    aria-label="{{ __('Copy full license key') }}"
+                                    data-copy-value="{{ $license->key }}"
+                                    onclick="copyTextValue(this)"
+                                >
+                                    <span class="table-truncate table-truncate-lg font-mono text-xs">{{ $license->key }}</span>
+                                </button>
                             </div>
                         </td>
                         @if ($isAdmin ?? false)

@@ -98,12 +98,12 @@
 
                     <div class="md:col-span-12 xl:col-span-3 filter-box-actions">
                         <div class="form-actions-cluster">
-                            <button type="submit" class="btn btn-primary btn-sm justify-center gap-2">
-                                <x-icon name="search" class="h-4 w-4" />
+                            <button type="submit" class="btn btn-primary justify-center gap-2">
+                                <x-icon name="funnel" class="h-4 w-4" />
                                 {{ __('Apply Filters') }}
                             </button>
 
-                            <a href="{{ route('devices.index') }}" class="btn btn-secondary btn-sm justify-center gap-2">
+                            <a href="{{ route('devices.index') }}" class="btn btn-secondary justify-center gap-2">
                                 <x-icon name="reset" class="h-4 w-4" />
                                 {{ __('Reset') }}
                             </a>

@@ -29,30 +29,73 @@
     </x-slot>
 
     <div class="ops-page" data-page="licenses-show">
-        <section class="ops-signals" aria-label="{{ __('License state') }}">
-            <div class="ops-signal">
-                <span class="ops-signal__label">{{ __('Status') }}</span>
-                <span class="ops-signal__value">
-                    <x-status-badge :status="$licenseBadgeStatuses[$license->status->value] ?? 'default'" :text="$license->getStatusTextAttribute()" />
-                </span>
-            </div>
-            <div class="ops-signal">
-                <span class="ops-signal__label">{{ __('Privilege') }}</span>
-                <span class="ops-signal__value">{{ $license->getPrivilegeTextAttribute() }}</span>
-            </div>
-            <div class="ops-signal">
-                <span class="ops-signal__label">{{ __('Expires') }}</span>
-                <span class="ops-signal__value">
-                    {{ $license->expires_at->format('Y-m-d') }}
-                    @if ($license->isActive() && ! $license->isExpired())
-                        <span class="ops-panel__meta">{{ __('in :days days', ['days' => $license->daysUntilExpiry()]) }}</span>
-                    @elseif ($license->isExpired())
-                        <span class="ops-panel__meta">{{ __('Expired') }}</span>
+        {{-- Record header: identity and state LEFT, lifecycle actions RIGHT. --}}
+        <section class="ops-panel" aria-label="{{ __('License overview') }}">
+            <div class="flex flex-wrap items-start justify-between gap-4">
+                <div class="min-w-0 space-y-2">
+                    <div class="flex flex-wrap items-center gap-3">
+                        <h2 class="break-all font-mono text-lg font-semibold tracking-tight">{{ $license->key }}</h2>
+                        <x-status-badge :status="$licenseBadgeStatuses[$license->status->value] ?? 'default'" :text="$license->getStatusTextAttribute()" />
+                    </div>
+                    <p class="ops-panel__meta">
+                        {{ __('Privilege') }}: {{ $license->getPrivilegeTextAttribute() }}
+                        &middot; {{ __('Expires') }}: {{ $license->expires_at->format('Y-m-d') }}
+                        @if ($license->isActive() && ! $license->isExpired())
+                            ({{ __('in :days days', ['days' => $license->daysUntilExpiry()]) }})
+                        @elseif ($license->isExpired())
+                            ({{ __('Expired') }})
+                        @endif
+                    </p>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-end gap-2">
+                    @if ($isAdmin ?? false)
+                        @if ($license->canActivate())
+                            <form action="{{ route('licenses.activate', $license) }}" method="POST">
+                                @csrf
+                                <button type="submit" class="btn btn-primary btn-sm">{{ __('Activate') }}</button>
+                            </form>
+                        @endif
+
+                        @if ($license->status->canSuspend())
+                            <form action="{{ route('licenses.suspend', $license) }}" method="POST">
+                                @csrf
+                                <input type="hidden" name="suspension_reason" value="{{ __('Administrative action') }}">
+                                <button type="submit" class="btn btn-secondary btn-sm">{{ __('Suspend') }}</button>
+                            </form>
+                        @endif
+
+                        @if ($license->status->canReactivate())
+                            <form action="{{ route('licenses.reactivate', $license) }}" method="POST">
+                                @csrf
+                                <button type="submit" class="btn btn-primary btn-sm">{{ __('Reactivate') }}</button>
+                            </form>
+                        @endif
+
+                        @if ($license->status->canUpgrade())
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="showUpgradeModal()">{{ __('Upgrade') }}</button>
+                        @endif
+
+                        @if ($license->status->canRevoke())
+                            <form action="{{ route('licenses.revoke', $license) }}" method="POST">
+                                @csrf
+                                <input type="hidden" name="revocation_reason" value="{{ __('Administrative action') }}">
+                                <button type="submit" class="btn btn-danger btn-sm">{{ __('Revoke') }}</button>
+                            </form>
+                        @endif
+
+                        <button type="button" onclick="showExtendModal()" class="btn btn-secondary btn-sm">{{ __('Extend Expiration') }}</button>
+                    @elseif ($license->canActivate() && ! $license->used_by)
+                        <form action="{{ route('licenses.activate', $license) }}" method="POST">
+                            @csrf
+                            <button type="submit" class="btn btn-primary btn-sm">{{ __('Activate This License') }}</button>
+                        </form>
                     @endif
-                </span>
+                </div>
             </div>
         </section>
 
+        {{-- Attributes as two-column key-value panels. --}}
         <div class="ops-split">
             <section class="ops-panel" aria-label="{{ __('Basic Information') }}">
                 <div class="ops-panel__head">
@@ -121,63 +164,6 @@
                     <h3 class="ops-panel__title">{{ __('Administrator Notes') }}</h3>
                 </div>
                 <p class="ops-panel__meta whitespace-pre-wrap text-sm">{{ $license->notes }}</p>
-            </section>
-        @endif
-
-        @if ($isAdmin ?? false)
-            <section class="ops-panel" aria-label="{{ __('Admin Actions') }}">
-                <div class="ops-panel__head">
-                    <h3 class="ops-panel__title">{{ __('Admin Actions') }}</h3>
-                </div>
-                <div class="flex flex-wrap gap-2">
-                    @if ($license->canActivate())
-                        <form action="{{ route('licenses.activate', $license) }}" method="POST">
-                            @csrf
-                            <button type="submit" class="btn btn-primary btn-sm">{{ __('Activate') }}</button>
-                        </form>
-                    @endif
-
-                    @if ($license->status->canSuspend())
-                        <form action="{{ route('licenses.suspend', $license) }}" method="POST">
-                            @csrf
-                            <input type="hidden" name="suspension_reason" value="{{ __('Administrative action') }}">
-                            <button type="submit" class="btn btn-secondary btn-sm">{{ __('Suspend') }}</button>
-                        </form>
-                    @endif
-
-                    @if ($license->status->canReactivate())
-                        <form action="{{ route('licenses.reactivate', $license) }}" method="POST">
-                            @csrf
-                            <button type="submit" class="btn btn-primary btn-sm">{{ __('Reactivate') }}</button>
-                        </form>
-                    @endif
-
-                    @if ($license->status->canUpgrade())
-                        <button type="button" class="btn btn-secondary btn-sm" onclick="showUpgradeModal()">{{ __('Upgrade') }}</button>
-                    @endif
-
-                    @if ($license->status->canRevoke())
-                        <form action="{{ route('licenses.revoke', $license) }}" method="POST">
-                            @csrf
-                            <input type="hidden" name="revocation_reason" value="{{ __('Administrative action') }}">
-                            <button type="submit" class="btn btn-danger btn-sm">{{ __('Revoke') }}</button>
-                        </form>
-                    @endif
-
-                    <button type="button" onclick="showExtendModal()" class="btn btn-secondary btn-sm">{{ __('Extend Expiration') }}</button>
-                </div>
-            </section>
-        @endif
-
-        @if (! ($isAdmin ?? false) && $license->canActivate() && ! $license->used_by)
-            <section class="ops-panel" aria-label="{{ __('Available Actions') }}">
-                <div class="ops-panel__head">
-                    <h3 class="ops-panel__title">{{ __('Available Actions') }}</h3>
-                </div>
-                <form action="{{ route('licenses.activate', $license) }}" method="POST">
-                    @csrf
-                    <button type="submit" class="btn btn-primary btn-sm">{{ __('Activate This License') }}</button>
-                </form>
             </section>
         @endif
 

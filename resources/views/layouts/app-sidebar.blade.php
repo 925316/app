@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="scroll-smooth">
 
 <head>
@@ -23,19 +23,6 @@
         }
     </style>
 
-    <!-- Initialize Alpine store for sidebar state -->
-    <script>
-        document.addEventListener('alpine:init', () => {
-            Alpine.store('sidebar', {
-                open: localStorage.getItem('sidebar-collapsed') === 'true' ? false : true,
-                toggle() {
-                    this.open = !this.open;
-                    localStorage.setItem('sidebar-collapsed', !this.open);
-                }
-            });
-        });
-    </script>
-
     <!-- Scripts -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
@@ -46,24 +33,26 @@
         {{ __('Skip to main content') }}
     </a>
 
+    {{-- Conventional console shell: fixed 240px sidebar + sticky h-14 topbar.
+         Alpine state exists only for the below-lg slide-over drawer. --}}
     <div class="flex min-h-screen w-full overflow-x-hidden" x-data="{
-        mobileSidebarOpen: false,
+        sidebarOpen: false,
         isDesktop: false,
-        mobileSidebarTrigger: null,
-        openMobileSidebar(triggerElement = null) {
-            this.mobileSidebarTrigger = triggerElement;
-            this.mobileSidebarOpen = true;
+        sidebarTrigger: null,
+        openSidebar(triggerElement = null) {
+            this.sidebarTrigger = triggerElement;
+            this.sidebarOpen = true;
 
             this.$nextTick(() => {
-                this.$refs.mobileSidebarCloseButton?.focus();
+                this.$refs.sidebarCloseButton?.focus();
             });
         },
-        closeMobileSidebar() {
-            this.mobileSidebarOpen = false;
+        closeSidebar() {
+            this.sidebarOpen = false;
 
             if (!this.isDesktop) {
                 this.$nextTick(() => {
-                    this.mobileSidebarTrigger?.focus();
+                    this.sidebarTrigger?.focus();
                 });
             }
         }
@@ -75,7 +64,7 @@
             isDesktop = event.matches;
 
             if (event.matches) {
-                closeMobileSidebar();
+                closeSidebar();
                 document.body.classList.remove('overflow-y-hidden');
             }
         };
@@ -86,61 +75,60 @@
             desktopMediaQuery.addListener(handleDesktopViewport);
         }
 
-        $watch('mobileSidebarOpen', (isOpen) => {
+        $watch('sidebarOpen', (isOpen) => {
             document.body.classList.toggle('overflow-y-hidden', isOpen && !isDesktop);
         });
-    " @keydown.escape.window="closeMobileSidebar()">
+    " @keydown.escape.window="closeSidebar()">
         <!-- Sidebar Navigation -->
         @include('layouts.sidebar')
 
-        <!-- Mobile Sidebar Overlay -->
-        <div x-cloak x-show="mobileSidebarOpen && !isDesktop" x-transition.opacity @click="closeMobileSidebar()" class="sidebar-overlay"
+        <!-- Mobile Slide-over Sidebar Backdrop -->
+        <div x-cloak x-show="sidebarOpen && !isDesktop" x-transition.opacity @click="closeSidebar()" class="sidebar-overlay"
             aria-hidden="true"></div>
 
-        <!-- Main Content Area -->
-        <div class="app-shell-body relative z-0 ml-0 flex min-w-0 flex-1 flex-col transition-all duration-300"
-            :class="{ 'lg:ml-60': $store.sidebar.open, 'lg:ml-16': !$store.sidebar.open }"
-            :inert="mobileSidebarOpen && !isDesktop" :aria-hidden="(mobileSidebarOpen && !isDesktop).toString()" x-cloak>
+        <!-- Main Content Column -->
+        <div class="app-shell-body app-shell-content-column relative z-0 flex min-w-0 flex-1 flex-col"
+            :inert="sidebarOpen && !isDesktop" :aria-hidden="(sidebarOpen && !isDesktop).toString()" x-cloak>
             <div class="app-shell-canvas" aria-hidden="true"></div>
 
-            <!-- Top Header: title + page actions (single command bar) -->
-            <header class="app-shell-header">
-                <div class="app-shell-header-bar">
-                    <div class="app-shell-header-main">
-                        <button type="button"
-                            class="app-shell-mobile-toggle inline-flex items-center justify-center rounded-md p-2 transition-colors duration-150 focus:outline-none focus:ring-2 lg:hidden"
-                            @click="openMobileSidebar($el)" :aria-expanded="mobileSidebarOpen.toString()"
-                            aria-controls="app-sidebar" aria-label="{{ __('Open navigation menu') }}">
-                            <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-                            </svg>
-                        </button>
+            <!-- Topbar: page title left; identity lives in the sidebar bottom cluster -->
+            <header class="app-topbar">
+                <div class="app-topbar-bar">
+                    <button type="button"
+                        class="app-topbar-menu-btn inline-flex lg:hidden"
+                        @click="openSidebar($el)" :aria-expanded="sidebarOpen.toString()"
+                        aria-controls="app-sidebar" aria-label="{{ __('Open navigation menu') }}">
+                        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                    </button>
 
-                        <div class="app-shell-header-pivot min-w-0">
-                            <div class="min-w-0 app-shell-page-lead" data-app-shell-header-copy>
-                                @isset($subheader)
-                                    <p class="app-shell-page-subtitle min-w-0 truncate text-sm">
-                                        {{ $subheader }}
-                                    </p>
-                                @endisset
-                                <h1 class="app-shell-page-title truncate font-semibold">
-                                    @isset($header)
-                                        {{ $header }}
-                                    @else
-                                        {{ __('Dashboard') }}
-                                    @endisset
-                                </h1>
-                            </div>
-                        </div>
-                    </div>
+                    <h1 id="app-sidebar-title" class="app-topbar-title truncate font-semibold" data-app-shell-header-copy>
+                        @isset($header)
+                            {{ $header }}
+                        @else
+                            {{ __('Dashboard') }}
+                        @endisset
+                    </h1>
+                </div>
+            </header>
 
+            @unless(empty($actions) && empty($subheader))
+                <!-- Page head: description left, actions right - one row,
+                     never stacked fragments -->
+                <div class="app-page-head">
+                    @isset($subheader)
+                        <p class="app-page-head__desc">
+                            {{ $subheader }}
+                        </p>
+                    @endisset
                     @isset($actions)
-                        <div class="app-toolbar-actions app-shell-header-actions">
+                        <div class="app-page-head__actions">
                             {{ $actions }}
                         </div>
                     @endisset
                 </div>
-            </header>
+            @endunless
 
             <!-- Page Content -->
             <main id="app-main-content" class="flex-1 min-w-0 overflow-y-auto overflow-x-hidden" aria-label="{{ __('Application content') }}">

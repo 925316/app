@@ -18,12 +18,13 @@ it('shared css exposes the atelier redesign instead of the previous cinematic th
         ->not->toContain("[data-shell-theme='cinematic']");
 });
 
-it('sidebar nav links expose an accessible label for icon-first navigation states', function () {
+it('sidebar nav links expose a visible text label for navigation states', function () {
     $html = Blade::render('<x-sidebar-nav-link :href="\'#\'" :active="false" icon="home">Dashboard</x-sidebar-nav-link>');
 
     expect($html)
-        ->toContain('aria-label="Dashboard"')
-        ->toContain('sidebar-link-label');
+        ->toContain('sidebar-link-label')
+        ->toContain('>Dashboard</span>')
+        ->not->toContain('aria-current="page"');
 });
 
 it('input with icon forwards arbitrary input attributes while preserving shared classes', function () {

@@ -84,11 +84,11 @@
                     </div>
 
                     <div class="form-actions-cluster xl:col-span-2">
-                        <button type="submit" class="btn btn-primary btn-sm gap-2">
-                            <x-icon name="search" class="h-4 w-4" />
+                        <button type="submit" class="btn btn-primary gap-2">
+                            <x-icon name="funnel" class="h-4 w-4" />
                             {{ __('Filter') }}
                         </button>
-                        <a href="{{ route('logs.index') }}" class="btn btn-secondary btn-sm gap-2">
+                        <a href="{{ route('logs.index') }}" class="btn btn-secondary gap-2">
                             <x-icon name="reset" class="h-4 w-4" />
                             {{ __('Reset') }}
                         </a>

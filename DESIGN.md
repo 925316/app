@@ -150,3 +150,77 @@ Delete entirely (zero references confirmed):
 - resources/views/components/dropdown.blade.php
 - resources/views/components/dropdown-link.blade.php
 - resources/views/components/modal-confirm.blade.php
+
+---
+
+# V2 SKELETON - "Conventional Console" (industry-standard structure)
+
+The V1 pass preserved the original information architecture. V2 replaces
+the skeleton itself, following the conventions of Stripe / Linear /
+Vercel / GitHub consoles and licensing platforms (Keygen, Cryptlex,
+LicenseSpring). Visual tokens/typography from the sections above are
+unchanged and remain binding.
+
+REJECTED AND BANNED (previous "Command Deck" experiment): live clocks,
+pulsing/ambient LEDs, decorative ring gauges, asymmetric art-directed
+grids, master-detail split views. Color is reserved for state signals
+(green = success, red = failure); never decorative.
+
+## 1. App shell
+
+- **Standard sidebar (~240px, fixed left)**: logo + product name top;
+  text nav items (icon + label, one per module: dashboard, accounts,
+  licenses, devices, packages, sessions, logs, signing keys) grouped
+  under small mono uppercase section labels; active item = subtle brand
+  tint background + brand-colored icon/text, NO LED bars.
+  Bottom cluster: theme toggle, language, avatar, logout.
+  Below lg: sidebar hides behind a menu button in the topbar
+  (slide-over drawer).
+- **Topbar (h-14, top of content area)**: left = page title (from the
+  header slot) or breadcrumb; right = global search input (static
+  placeholder, no fake Cmd-K), notification bell placeholder optional,
+  user chip. No clock, no status LED.
+- The old slots (header/subheader/actions) MUST keep working: header
+  slot renders as the topbar/page title; actions slot renders at the
+  page level below the topbar, right-aligned.
+
+## 2. List pages (licenses and all resources)
+
+- Full-width data table, NOT split view. Toolbar anatomy:
+  `[filter chips/selects + search input] --flex spacer-- [secondary btn] [+ New primary btn]`.
+- Standard license columns: key (mono, truncated, copy button),
+  status badge, product/package, customer/user, seats used/max,
+  expires_at, last_used_at - ONLY columns backed by real data.
+- Row click navigates to the full detail page. Pagination = compact
+  mono numerals (V1 pagination component unchanged).
+
+## 3. Detail pages (pattern: Keygen portal)
+
+- Header block: title + meta info LEFT, action buttons RIGHT on the
+  same row (e.g. Suspend / Extend / Revoke for a license).
+- Below: key block with copy button -> attributes as a definition
+  list / two-column KV table -> related sub-tables (devices,
+  activations) if such data exists -> activity log if it exists.
+- Only real data; do not invent sections without backing queries.
+
+## 4. Dashboard (three-section convention)
+
+- Section 1: KPI stat card row (grid-cols-2 lg:grid-cols-4), each card
+  = muted label + large tabular-nums value (+ small period-comparison
+  or delta where computable). Candidates: total licenses, active
+  licenses, activations/devices count, expiring soon (30d) - adapt to
+  stats actually available in the view.
+- Section 2: simple chart or compact table of recent items.
+- Section 3: recent activity table (time + who + what + resource).
+- Regular aligned grid throughout; generous whitespace; density via
+  typography, not color or gimmicks. user-panel keeps a simplified
+  variant of the same three sections.
+
+## Constraints
+
+- Visual tokens, radii, motion, and component specs from V1 remain
+  binding. This section only replaces structure.
+- All existing routes, form actions, authorization checks stay intact.
+- Tests must keep passing; update assertions that reference replaced
+  markup (e.g. rail/clock/LED classes, split-view partial contract)
+  to the new anatomy.

@@ -23,7 +23,7 @@ it('admin can access dashboard', function () {
         ->assertSee('shell-atelier shell-atelier--sidebar', false)
         ->assertSee('data-app-shell-header-copy', false)
         ->assertSee('aria-label="Primary navigation"', false)
-        ->assertSee('aria-label="Dashboard"', false)
+        ->assertSee('sidebar-link-active', false)
         ->assertSee('data-page="dashboard-admin"', false)
         ->assertSee('data-dashboard-stat-grid', false)
         ->assertSee('data-dashboard-panels', false)
@@ -31,18 +31,18 @@ it('admin can access dashboard', function () {
         ->assertSee('id="app-main-content"', false);
 });
 
-it('sidebar nav link keeps an accessible name when the visible label is toggled', function () {
+it('sidebar nav links expose icon, visible label, and active state', function () {
     $html = Blade::render('<x-sidebar-nav-link href="/dashboard" :active="true" icon="home">Dashboard</x-sidebar-nav-link>');
 
     expect($html)
         ->toContain('aria-current="page"')
-        ->toContain('aria-label="Dashboard"')
-        ->toContain('aria-hidden="true"')
-        ->toContain('x-show="isDesktop ? $store.sidebar.open : mobileSidebarOpen"')
-        ->toContain("'sidebar-link-collapsed': isDesktop && !\$store.sidebar.open");
+        ->toContain('href="/dashboard"')
+        ->toContain('sidebar-link-active')
+        ->toContain('sidebar-link-icon')
+        ->toContain('sidebar-link-label');
 });
 
-it('sidebar layout reserves desktop space with shell offsets instead of calc width coupling', function () {
+it('app shell clears the fixed sidebar with a layout token instead of calc width coupling', function () {
     $account = createAdmin();
 
     actingAs($account);
@@ -53,16 +53,19 @@ it('sidebar layout reserves desktop space with shell offsets instead of calc wid
         </x-app-sidebar-layout>
     BLADE);
 
+    $css = file_get_contents(resource_path('css/modules/sidebar.css'));
+
     expect($html)
-        ->toContain("'lg:ml-60': \$store.sidebar.open")
-        ->toContain("'lg:ml-16': !\$store.sidebar.open")
-        ->not->toContain('lg:w-[calc(100%-16rem)]')
-        ->not->toContain('lg:w-[calc(100%-4rem)]')
-        ->not->toContain('lg:pl-64')
-        ->not->toContain('lg:pl-16');
+        ->toContain('app-shell-content-column')
+        ->toContain('data-sidebar-shell')
+        ->not->toContain('lg:ml-60')
+        ->not->toContain('lg:ml-16');
+
+    expect($css)
+        ->toContain('margin-left: var(--layout-sidebar-width);');
 });
 
-it('sidebar account section renders a bottom footer with profile row, logout icon, and theme row', function () {
+it('sidebar bottom cluster renders module nav panel, logout button, theme toggle, and language row', function () {
     $account = createAdmin();
 
     actingAs($account);
@@ -72,9 +75,6 @@ it('sidebar account section renders a bottom footer with profile row, logout ico
     expect($html)
         ->toContain('data-sidebar-account')
         ->toContain('data-sidebar-nav-panel')
-        ->toContain('data-sidebar-utility-surface')
-        ->toContain('data-sidebar-profile-row')
-        ->toContain('data-sidebar-theme-row')
         ->toContain('data-sidebar-language-row')
         ->toContain('action="'.route('profile.update-locale').'"')
         ->toContain('name="locale"')
@@ -87,20 +87,16 @@ it('sidebar account section renders a bottom footer with profile row, logout ico
         ->toContain('aria-controls="sidebar-locale-menu"')
         ->toContain('@keydown.down.prevent="openLocaleMenu()"')
         ->toContain('@keydown.enter.prevent="selectLocale(')
-        ->toContain('x-transition.opacity.origin.bottom.right')
-        ->toContain('sidebar-account-icon')
+        ->toContain('x-transition.opacity')
+        ->toContain('action="'.route('logout').'"')
         ->toContain('sidebar-locale-select')
         ->toContain('aria-label="Log out"')
-        ->toContain('sidebar-account-collapsed')
-        ->toContain('sidebar-account-toggle')
+        ->toContain('user-avatar')
         ->toContain('aria-pressed=')
-        ->toContain('x-show="isDesktop ? $store.sidebar.open : mobileSidebarOpen"')
-        ->toContain('x-show="isDesktop && !$store.sidebar.open"')
-        ->not->toContain('sidebar-utility-link sidebar-account-entry')
         ->not->toContain('>Log Out<');
 });
 
-it('mobile sidebar dialog exposes an accessible name', function () {
+it('slide-over sidebar dialog exposes an accessible name', function () {
     $account = createAdmin();
 
     actingAs($account);
@@ -116,7 +112,7 @@ it('mobile sidebar dialog exposes an accessible name', function () {
         ->toContain('id="app-sidebar-title"');
 });
 
-it('sidebar language menu is positioned above the trigger to avoid bottom overflow', function () {
+it('sidebar language menu opens above the trigger instead of overflowing the viewport bottom', function () {
     $account = createAdmin();
 
     actingAs($account);
@@ -124,13 +120,13 @@ it('sidebar language menu is positioned above the trigger to avoid bottom overfl
     $html = view('layouts.sidebar')->render();
 
     expect($html)
-        ->toContain('x-transition.opacity.origin.bottom.right');
+        ->toContain('x-transition.opacity');
 
     $css = file_get_contents(resource_path('css/modules/sidebar.css'));
 
     expect($css)
         ->toContain('bottom: calc(100% + 0.5rem);')
-        ->not->toContain('top: calc(100% + 0.5rem);');
+        ->not->toContain('left: calc(100% + 0.5rem);');
 });
 
 it('user with license can access dashboard', function () {

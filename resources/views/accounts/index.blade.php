@@ -31,7 +31,7 @@
                 :title="__('Query')"
             >
                 <div class="grid grid-cols-1 items-end gap-3 md:grid-cols-12">
-                    <div class="space-y-1 md:col-span-5 xl:col-span-5">
+                    <div class="space-y-1 md:col-span-5 xl:col-span-4">
                         <label for="search" class="form-label">{{ __('Search') }}</label>
                         <x-input-with-icon id="search" name="search" type="text" :value="$currentFilters['search']"
                             :placeholder="__('Username, email, or license…')" icon="search" />
@@ -81,7 +81,7 @@
                         />
                     </div>
 
-                    <div class="md:col-span-4 xl:col-span-1">
+                    <div class="md:col-span-4 xl:col-span-2">
                         <x-filter-dropdown
                             id="sort"
                             name="sort"
@@ -102,11 +102,11 @@
 
                     <div class="filter-box-actions md:col-span-12 xl:col-span-12">
                         <div class="form-actions-cluster">
-                            <button type="submit" class="btn btn-primary btn-sm justify-center gap-2">
-                                <x-icon name="search" class="h-4 w-4" />
+                            <button type="submit" class="btn btn-primary justify-center gap-2">
+                                <x-icon name="funnel" class="h-4 w-4" />
                                 {{ __('Apply') }}
                             </button>
-                            <a href="{{ route('accounts.index') }}" class="btn btn-secondary btn-sm justify-center gap-2">
+                            <a href="{{ route('accounts.index') }}" class="btn btn-secondary justify-center gap-2">
                                 <x-icon name="reset" class="h-4 w-4" />
                                 {{ __('Reset') }}
                             </a>

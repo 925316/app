@@ -8,7 +8,8 @@
     </x-slot>
 
     <div class="ops-page" data-page="dashboard-user">
-        <section class="ops-metrics page-load-stagger tabular-nums" data-dashboard-summary>
+        {{-- Section 1: KPI stat row --}}
+        <section class="ops-metrics page-load-stagger tabular-nums" aria-label="{{ __('Your statistics') }}" data-dashboard-summary>
             <x-ops-metric :label="__('Bound devices')" :value="$boundDevices" />
             <x-ops-metric :label="__('Usage')" :value="$usageTimeFormatted" />
             <x-ops-metric :label="__('Logins')" :value="$userStats['login_count'] ?? 0" />
@@ -18,7 +19,8 @@
             />
         </section>
 
-        <section class="ops-split" data-dashboard-details>
+        {{-- Sections 2 and 3: current license detail + device summary --}}
+        <div class="ops-split" data-dashboard-details>
             <article class="ops-panel" data-dashboard-card="license-status">
                 <header class="ops-panel__head">
                     <h3 class="ops-panel__title">{{ __('License') }}</h3>
@@ -78,6 +80,6 @@
                     </a>
                 @endif
             </article>
-        </section>
+        </div>
     </div>
 </x-app-sidebar-layout>

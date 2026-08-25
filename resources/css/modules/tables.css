@@ -2,10 +2,13 @@
    Sticky header, 11px mono uppercase column labels, hairline row
    separators, zebra OFF, subtle row hover. */
 
+/* Auto layout: columns keep at least their content width, so nowrap
+   telemetry cells never overlap; the .table-scroll stage scrolls
+   horizontally only when content actually exceeds the container
+   (empty-state tables stay scrollbar-free). */
 .data-table {
     width: 100%;
     min-width: 100%;
-    table-layout: fixed;
     border-collapse: separate;
     border-spacing: 0;
 }
