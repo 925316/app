@@ -353,6 +353,7 @@ From `ApiErrorCode`:
 - `INVALID_CHANNEL`
 - `INVALID_VERSION`
 - `PACKAGE_NOT_FOUND`
+- `NOT_FOUND`
 - `RATE_LIMITED`
 - `VALIDATION_FAILED`
 - `SERVER_ERROR`
@@ -409,6 +410,7 @@ From `CryptoService`, `ClientLicenseController`, `ClientPackageController`, and 
 | INVALID_CHANNEL | 422 |
 | INVALID_VERSION | 422 |
 | PACKAGE_NOT_FOUND | 404 |
+| NOT_FOUND | 404 |
 | RATE_LIMITED | 429 |
 | VALIDATION_FAILED | 422 |
 | SERVER_ERROR | 500 |
@@ -579,14 +581,16 @@ These are important because the document should not claim stronger guarantees th
 
 These are not claims about current behavior. They are the most reasonable next steps given the verified code and external API/security guidance.
 
-1. **Future protocol hardening**: define and emit an explicit signature scope, then update client-side validation to verify exactly that scope.
-2. **Clarify the contract around body `code`**. Keep it only as a mirror of HTTP status, or eventually remove it if backward compatibility allows.
-3. **Evaluate database portability** for the one-active-device rule if migration to non-MySQL engines is planned, since the current guarantee uses MySQL-specific virtual generated columns.
-4. **Align validator rules with controller behavior** for update-check fields so validation and runtime behavior tell the same story.
+1. **Future protocol hardening**: define and emit an explicit signature scope, then update client-side validation to verify exactly that scope. **Decision 2026-08-25: deferred.** Adding `meta.signature.covers` is additive and safe for future clients, but current desktop clients verify only `data`; changing the envelope before a client release cycle would create silent verification drift. Revisit when the next breaking client protocol version ships.
+2. **Clarify the contract around body `code`.** **Decision 2026-08-25: settled.** Body `code` is a mirror of the HTTP status and must never be treated as an independent source of truth; `error_code` remains the only machine-readable business reason. This rule is now binding.
+3. **Evaluate database portability** for the one-active-device rule if migration to non-MySQL engines is planned, since the current guarantee uses MySQL-specific virtual generated columns. **Decision 2026-08-25: not applicable** while deployment targets MySQL 8 only.
+4. **Align validator rules with controller behavior** for update-check fields so validation and runtime behavior tell the same story. **Decision 2026-08-25: keep as-is.** Moving channel/version checks into the validator would change failure codes from `INVALID_CHANNEL`/`INVALID_VERSION` to `VALIDATION_FAILED`, which is a client-visible contract regression, not an alignment win.
 5. **Keep `error_code` stable** as the business-level machine code that clients use for branching.
-6. **Add session cleanup scheduled task** to prevent indefinite session accumulation for accounts that stop sending heartbeats.
-7. **Consider Redis fallback atomicity** for `NonceGuardService` when Redis is unavailable, since cache-based fallback may not provide the same atomicity guarantees.
-8. **Monitor `LicenseObserver` recursion risk** in the `updated()` event handler, since status changes triggered within the observer could re-enter the observer.
+6. **Add session cleanup scheduled task** to prevent indefinite session accumulation for accounts that stop sending heartbeats. **Done 2026-08-25**: `app:cleanup` runs via the Laravel scheduler daily and already prunes stale sessions.
+7. **Consider Redis fallback atomicity** for `NonceGuardService` when Redis is unavailable, since cache-based fallback may not provide the same atomicity guarantees. **Decision 2026-08-25: no change needed.** Laravel's `Cache::add()` is contractually atomic (store-only-if-absent) on every shipped driver, so the fallback preserves single-acquire semantics.
+8. **Monitor `LicenseObserver` recursion risk** in the `updated()` event handler, since status changes triggered within the observer could re-enter the observer. **Fixed 2026-08-25**: lazy expiry now writes through `saveQuietly()`, eliminating the re-entrant save and duplicate Updated events (covered by LicenseObserverTest).
+9. **Two-factor fields are half-built by decision (2026-08-25)**: `accounts` carries `two_factor_*` columns and scopes, but there is no enrollment or challenge flow anywhere in controllers/routes. Building full TOTP 2FA or dropping the columns both require a product call; until then the fields stay inert (never read outside scopes) and must not be advertised as a security feature.
+10. **Inbound API request signing (HMAC on requests) is rejected for now (2026-08-25)**: TLS is the transport integrity boundary; requests already carry timestamp + nonce replay protection. Request signing would require coordinated desktop-client changes and adds key-distribution complexity for marginal gain under the current threat model. Revisit if the API ever serves traffic across untrusted relays.
 
 ## 14. Summary
 
