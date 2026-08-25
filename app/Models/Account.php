@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\FormatsBinaryIp;
+use App\Notifications\Auth\QueuedVerifyEmail;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -101,6 +102,14 @@ class Account extends Authenticatable implements MustVerifyEmail
         $this->suspended_until = null;
 
         return $this->save();
+    }
+
+    /**
+     * Send the queued verification email instead of the synchronous default.
+     */
+    public function sendEmailVerificationNotification(): void
+    {
+        $this->notify(new QueuedVerifyEmail);
     }
 
     /**
