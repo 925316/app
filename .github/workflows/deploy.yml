@@ -56,9 +56,33 @@ jobs:
           vite.config.js
 
     - name: Deploy to production
+      env:
+        DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+        DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+        DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+        DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
       run: |
-        echo "Deploy to your production server here"
-        echo "This is where you would typically use SSH, rsync, or your deployment tool of choice"
-        echo "For example:"
-        echo "  ssh user@server 'cd /path/to/app && git pull && composer install --no-dev && npm run build'"
-        echo "  or use a deployment service like Laravel Forge, Envoyer, etc."
+        if [ -z "$DEPLOY_HOST" ] || [ -z "$DEPLOY_USER" ] || [ -z "$DEPLOY_PATH" ] || [ -z "$DEPLOY_SSH_KEY" ]; then
+          echo "::warning::Deploy skipped. Configure the DEPLOY_HOST, DEPLOY_USER, DEPLOY_PATH and DEPLOY_SSH_KEY repository secrets to enable SSH deployment."
+          exit 0
+        fi
+
+        # Prepare SSH access
+        mkdir -p ~/.ssh
+        echo "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
+        chmod 600 ~/.ssh/deploy_key
+        ssh-keyscan -H "$DEPLOY_HOST" >> ~/.ssh/known_hosts
+
+        # Sync code, never touching server-local state (.env, logs, signing keys)
+        rsync -az --delete \
+          --exclude ".env" \
+          --exclude "storage/logs/" \
+          --exclude "storage/app/keys/" \
+          ./ "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH/"
+
+        # Zero-downtime-ish release steps on the server
+        ssh -i ~/.ssh/deploy_key "$DEPLOY_USER@$DEPLOY_HOST" "set -e; cd '$DEPLOY_PATH' && \
+          php artisan down || true && \
+          php artisan migrate --force && \
+          php artisan optimize && \
+          php artisan up"
