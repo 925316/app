@@ -1,8 +1,15 @@
 <?php
 
+use App\Enums\ApiErrorCode;
+use App\Exceptions\ClientApiException;
+use App\Http\Responses\ApiErrorResponse;
+use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Exceptions\ThrottleRequestsException;
+use Illuminate\Http\Request;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -32,5 +39,41 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        //
+        // Client API consumers always receive the canonical JSON envelope,
+        // never Laravel's default error pages or bare {message} payloads.
+        $exceptions->shouldRenderJsonWhen(
+            fn (Request $request): bool => $request->is('api/*') || $request->expectsJson()
+        );
+
+        $exceptions->render(function (ClientApiException $exception, Request $request): ?\Illuminate\Http\JsonResponse {
+            if (! $request->is('api/*')) {
+                return null;
+            }
+
+            return ApiErrorResponse::make($exception->httpCode, $exception->errorCode, $exception->getMessage());
+        });
+
+        $exceptions->render(function (AuthenticationException $exception, Request $request): ?\Illuminate\Http\JsonResponse {
+            if (! $request->is('api/*')) {
+                return null;
+            }
+
+            return ApiErrorResponse::make(401, ApiErrorCode::AUTH_REQUIRED, 'Authentication required.');
+        });
+
+        $exceptions->render(function (ThrottleRequestsException $exception, Request $request): ?\Illuminate\Http\JsonResponse {
+            if (! $request->is('api/*')) {
+                return null;
+            }
+
+            return ApiErrorResponse::make(429, ApiErrorCode::RATE_LIMITED, 'Too many requests.');
+        });
+
+        $exceptions->render(function (NotFoundHttpException $exception, Request $request): ?\Illuminate\Http\JsonResponse {
+            if (! $request->is('api/*')) {
+                return null;
+            }
+
+            return ApiErrorResponse::make(404, ApiErrorCode::NOT_FOUND, 'Resource not found.');
+        });
     })->create();

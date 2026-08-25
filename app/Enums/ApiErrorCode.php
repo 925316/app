@@ -24,6 +24,8 @@ enum ApiErrorCode: string
     case INVALID_VERSION = 'INVALID_VERSION';
     /** @since 1.0.0 */
     case PACKAGE_NOT_FOUND = 'PACKAGE_NOT_FOUND';
+    /** @since 1.1.0 */
+    case NOT_FOUND = 'NOT_FOUND';
     /** @since 1.0.0 */
     case RATE_LIMITED = 'RATE_LIMITED';
     /** @since 1.0.0 */
