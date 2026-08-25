@@ -20,10 +20,12 @@ class LicenseObserver
      */
     public function updated(License $license): void
     {
-        // Check if license has expired and needs status update
-        if ($license->isExpired() && $license->status !== LicenseStatus::EXPIRED) {
+        // Lazy expiry: flip the status when time has passed. saveQuietly()
+        // prevents the status write from re-entering this observer and
+        // emitting a duplicate Updated model event.
+        if ($license->status !== LicenseStatus::EXPIRED && $license->isExpired()) {
             $license->status = LicenseStatus::EXPIRED;
-            $license->save();
+            $license->saveQuietly();
         }
     }
 
