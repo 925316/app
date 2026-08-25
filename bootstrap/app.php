@@ -16,6 +16,17 @@ return Application::configure(basePath: dirname(__DIR__))
             'admin' => \App\Http\Middleware\AdminMiddleware::class,
         ]);
 
+        // Trust reverse proxy / load balancer IPs so request()->ip() and
+        // secure-cookie detection stay correct. Empty value trusts nothing.
+        $trustedProxies = array_filter(array_map(
+            fn (string $ip): string => trim($ip),
+            explode(',', (string) env('TRUSTED_PROXIES', ''))
+        ));
+
+        if ($trustedProxies !== []) {
+            $middleware->trustProxies(at: $trustedProxies);
+        }
+
         $middleware->appendToGroup('web', [
             \App\Http\Middleware\SetLocale::class,
         ]);
