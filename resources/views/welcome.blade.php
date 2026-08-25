@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ config('app.name', 'Laravel') }}</title>
     <meta name="description"
-        content="{{ __('Operational control for licenses, devices, package releases, and event logs in one atelier command surface.') }}">
+        content="{{ __('Activate your license key, manage bound devices, and download the latest client - all in one place.') }}">
 
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link rel="preconnect" href="https://fonts.bunny.net" crossorigin>
@@ -26,127 +26,127 @@
 
     $heroHighlights = [
         [
-            'title' => __('License Policy'),
-            'description' => __('Laravel-backed license administration for licenses, devices, package releases, sessions, and audit visibility.'),
+            'title' => __('Instant activation'),
+            'description' => __('Redeem your card-key license right after sign-up - no waiting on support.'),
         ],
         [
-            'title' => __('Device Recovery'),
-            'description' => __('Client-supplied HWID is stored server-side as a SHA-256 hash for binding and recovery workflows.'),
+            'title' => __('One-device binding'),
+            'description' => __('Each license binds to one PC. Your hardware ID is stored only as a SHA-256 hash.'),
         ],
         [
-            'title' => __('Release Channels'),
-            'description' => __('Stable and dev packages stay visible through authenticated update checks and signed release decisions.'),
+            'title' => __('Built-in updates'),
+            'description' => __('The client checks for stable releases automatically and installs verified packages.'),
         ],
         [
-            'title' => __('Event Visibility'),
-            'description' => __('Heartbeat-driven sessions and audit trails stay visible so operators can explain device and license activity.'),
+            'title' => __('Self-service recovery'),
+            'description' => __('Unbind or reset your device from the console when you switch machines.'),
         ],
     ];
 
     $signalFeedEntries = [
         [
-            'message' => __('Stable package release v2.8.4 cleared for production rollout.'),
+            'message' => __('v2.8.4 stable released - update from the Packages page.'),
             'elapsed' => __('02m'),
         ],
         [
-            'message' => __('23 device reset requests resolved with full event trace intact.'),
+            'message' => __('Device unbind requests are now processed instantly.'),
             'elapsed' => __('09m'),
         ],
         [
-            'message' => __('Warning and error logs triaged before session churn escalated.'),
+            'message' => __('Scheduled maintenance completed - no action needed.'),
             'elapsed' => __('14m'),
         ],
     ];
 
     $systemSurfaces = [
         [
-            'axis' => __('Axis 01'),
+            'axis' => __('Feature 01'),
             'title' => __('Licenses'),
-            'description' => __('Issue, suspend, extend, and upgrade access while keeping privilege tiers explicit.'),
-            'meta' => __('Activation keys · expiry windows'),
+            'description' => __('Check your key status, expiry date, and privilege level at any time.'),
+            'meta' => __('Activation · Expiry · Privilege tier'),
         ],
         [
-            'axis' => __('Axis 02'),
+            'axis' => __('Feature 02'),
             'title' => __('Devices'),
-            'description' => __('Track hardware bindings, recover identity safely, and watch session behavior with context.'),
-            'meta' => __('Bound state · HWID reset · session trace'),
+            'description' => __('Bind your PC, unbind when you switch machines, and reset the hardware ID when things go wrong.'),
+            'meta' => __('Binding · Unbinding · HWID reset'),
         ],
         [
-            'axis' => __('Axis 03'),
+            'axis' => __('Feature 03'),
             'title' => __('Packages'),
-            'description' => __('Ship releases through stable and dev channels with cleaner rollout confidence.'),
-            'meta' => __('Release channels · changelog control'),
+            'description' => __('Download the latest client and read the changelog before you update.'),
+            'meta' => __('Stable channel · Changelogs'),
         ],
         [
-            'axis' => __('Axis 04'),
-            'title' => __('Logs'),
-            'description' => __('Read event trails instantly and preserve compliance-grade visibility under pressure.'),
-            'meta' => __('Actors · IPs · warnings · errors'),
+            'axis' => __('Feature 04'),
+            'title' => __('Activity'),
+            'description' => __('Review sign-ins and license events on your account whenever you want.'),
+            'meta' => __('Logins · License events'),
         ],
     ];
 
     $controlHighlights = [
         [
-            'title' => __('Operator View'),
-            'description' => __('See the highest-risk signals first instead of digging through disconnected pages.'),
+            'title' => __('No waiting on support'),
+            'description' => __('Common actions like activation and device reset are fully self-service.'),
         ],
         [
-            'title' => __('Audit Readiness'),
-            'description' => __('Tie license actions, device changes, and log activity into one operational narrative.'),
+            'title' => __('Transparent history'),
+            'description' => __('Every license event on your account is recorded and visible to you.'),
         ],
     ];
 
     $controlSequenceSteps = [
         [
-            'label' => __('01 · Issue or Extend'),
-            'description' => __('Operators can move from account review to license action without losing privilege or expiry context.'),
+            'label' => __('01 · Register an account'),
+            'description' => __('Sign up with your email and verify it - it takes less than a minute.'),
         ],
         [
-            'label' => __('02 · Bind or Recover'),
-            'description' => __('Device resets and binding state changes remain visible, deliberate, and easy to audit.'),
+            'label' => __('02 · Activate your key'),
+            'description' => __('Enter the license key from your purchase to unlock the product.'),
         ],
         [
-            'label' => __('03 · Release and Trace'),
-            'description' => __('Package promotions and event logs stay visually connected so a release decision can be explained after the fact, not just executed in the moment.'),
+            'label' => __('03 · Download and bind'),
+            'description' => __('Get the latest client from Packages, sign in, and your first device binds automatically.'),
             'span' => 'sm:col-span-2',
             'showProgress' => true,
-            'meta' => __('11 customer groups synchronized · 37 policy changes propagated in the last 24 hours'),
+            'meta' => __('Your hardware ID is stored only as a SHA-256 hash.'),
         ],
     ];
 
     $trustProtocolCards = [
         [
-            'label' => __('Verification Posture'),
-            'title' => __('Current signed payload verification'),
-            'description' => __('Current response verification uses the returned signature and meta.signature metadata to verify the server\'s current signed payload.'),
-            'meta' => __('Success responses sign data. Current signed controller and validation error paths sign null.'),
+            'label' => __('Key protection'),
+            'title' => __('Your hardware ID is never stored as plaintext'),
+            'description' => __('The client sends a hashed device fingerprint; the server stores only the SHA-256 hash and compares hashes - never the raw ID.'),
+            'meta' => __('SHA-256 · hash-only storage'),
         ],
         [
-            'label' => __('Repository Guide'),
-            'title' => __('C++ client verification notes stay with the codebase'),
-            'description' => __('Developer guide: CPP_CLIENT_VERIFICATION.md in the repository root'),
-            'meta' => __('Visible here for discovery without exposing a public Markdown route or file download link.'),
+            'label' => __('Account safety'),
+            'title' => __('Verified email, protected sign-in'),
+            'description' => __('Accounts require email verification, and repeated failed sign-in attempts are temporarily blocked.'),
+            'meta' => __('Email verification · Sign-in throttling'),
         ],
     ];
 
     $verificationNotes = [
-        __('POST login, heartbeat, activation, and unbind flows use nonce and timestamp checks where the current requests and controllers implement them.'),
-        __('Authenticated update checks stay focused on stable and dev release channels so rollout decisions remain explicit and reviewable.'),
-        __('Treat envelope metadata as transport context unless the current signed payload contract explicitly includes it in future approved protocol work.'),
+        __('API responses are cryptographically signed, so the client can verify they come from this server.'),
+        __('Update checks require a signed-in session bound to your device.'),
+        __('License details are never exposed to other accounts.'),
     ];
 
     $workflowTracks = [
         [
-            'label' => __('Admin Workflow'),
-            'title' => __('Operators keep licenses, devices, sessions, and logs in one working scene.'),
-            'description' => __('Admins can inspect license state, device recovery history, session visibility, package releases, and audit trails from the Laravel web application without splitting the story across separate tools.'),
-            'meta' => __('License actions · Device recovery · Session visibility · Audit logs'),
+            'label' => __('For customers'),
+            'title' => __('Self-service for everything routine.'),
+            'description' => __('Activate keys, manage devices, download releases, and review your own activity - all without contacting anyone.'),
+            'meta' => __('Activation · Devices · Downloads · History'),
         ],
         [
-            'label' => __('Signed-In Workflow'),
-            'title' => __('Authenticated teams move from review to action without a dead handoff.'),
-            'description' => __('Signed-in operators can move from account review into entitlement action, release checks, and operational follow-up while the public homepage continues to frame the truthful product surface for guests.'),
-            'meta' => __('Account review · Entitlement changes · Release follow-up'),
+            'label' => __('For administrators'),
+            'title' => __('Full oversight behind the scenes.'),
+            'description' => __('Staff can inspect licenses, devices, sessions, package releases, and audit trails to help you quickly when something needs a human.'),
+            'meta' => __('License state · Device recovery · Audit trail'),
         ],
     ];
 @endphp
@@ -168,7 +168,7 @@
                 <div class="inline-flex items-center gap-3">
                     <span class="landing-display text-3xl font-semibold tracking-wide">{{ config('app.name') }}</span>
                     <span class="landing-pill rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-[rgb(var(--landing-muted))]">
-                        {{ __('License Command Theater') }}
+                        {{ __('License activation & self-service') }}
                     </span>
                 </div>
 
@@ -183,10 +183,10 @@
                         {{ __('Licenses · Devices · Package Releases · Event Logs') }}
                     </p>
                     <h1 class="landing-display mt-4 max-w-4xl text-[2.75rem] font-semibold leading-[1.02] sm:text-[4rem] lg:text-[5rem]">
-                        {{ __('Operational control for licenses, devices, packages, and logs.') }}
+                        {{ __('Your license, your device - activated in minutes.') }}
                     </h1>
                     <p class="mt-6 max-w-2xl text-base leading-8 text-[rgb(var(--landing-muted))] sm:text-lg">
-                        {{ __('Monitor active licenses, bound devices, package releases, and event logs before small issues turn into operational failures. The landing page stays atelier, but the hierarchy now points directly at the work this platform actually handles.') }}
+                        {{ __('Bought a license key? Create an account, activate it, and download the client. Device binding protects your key with a hashed hardware ID, and self-service tools let you move devices whenever you need to.') }}
                     </p>
 
                     <div class="mt-8 flex flex-wrap items-center gap-3">
@@ -228,13 +228,17 @@
                     x-data="landingSignalBoard({
                         locale: @js(app()->getLocale()),
                         launchLabel: @js($launchDateLabel),
+                        driftWord: @js(__('drift')),
+                        staticMotionLabel: @js(__('Static when reduced motion is enabled')),
+                        refreshLabelPrefix: @js(__('Refreshes every')),
+                        refreshLabelSuffix: @js(__('seconds')),
                     })"
                     aria-labelledby="signal-heading">
                     <div class="landing-panel-strong rounded-2xl p-6 sm:p-7">
                         <div class="flex items-center justify-between">
                             <div>
-                                <p id="signal-heading" class="text-xs font-semibold uppercase tracking-[0.18em] text-[rgb(var(--landing-muted))]">{{ __('Signal Board') }}</p>
-                                <p class="mt-2 text-sm leading-6 text-[rgb(var(--landing-muted))]">{{ __('An illustrative operations snapshot showing the kinds of signals teams watch first: entitlement volume, device pressure, release readiness, and event noise.') }}</p>
+                                <p id="signal-heading" class="text-xs font-semibold uppercase tracking-[0.18em] text-[rgb(var(--landing-muted))]">{{ __('Platform snapshot') }}</p>
+                                <p class="mt-2 text-sm leading-6 text-[rgb(var(--landing-muted))]">{{ __('An illustrative preview of how your license and device information appears inside the console.') }}</p>
                             </div>
                             <span class="landing-pill-accent inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold text-[rgb(var(--landing-accent))]">
                                 <span class="landing-status-dot h-2 w-2 rounded-full bg-[rgb(var(--landing-accent))]" aria-hidden="true"></span>
@@ -279,7 +283,7 @@
                                     </p>
                                 </article>
                                 <article class="landing-panel-metric rounded-2xl p-4">
-                                    <p class="text-xs uppercase tracking-[0.12em] text-[rgb(var(--landing-muted))]">{{ __('Deploy Success') }}</p>
+                                    <p class="text-xs uppercase tracking-[0.12em] text-[rgb(var(--landing-muted))]">{{ __('Update Success') }}</p>
                                     <p class="landing-display mt-1 text-3xl font-semibold text-[rgb(var(--landing-accent))]"
                                         x-text="formatPercent(animated.deploySuccess)">99.2%</p>
                                     <div class="mt-2 flex flex-wrap items-center gap-2 text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-[rgb(var(--landing-muted))]">
@@ -294,7 +298,7 @@
                                 </article>
                             </div>
                             <article class="landing-panel rounded-2xl p-4">
-                                <p class="text-xs uppercase tracking-[0.12em] text-[rgb(var(--landing-muted))]">{{ __('Current Command Feed') }}</p>
+                                <p class="text-xs uppercase tracking-[0.12em] text-[rgb(var(--landing-muted))]">{{ __('Latest Announcements') }}</p>
                                 <ul class="mt-3 grid gap-3 text-sm leading-6 text-[rgb(var(--landing-ink))]">
                                     @foreach ($signalFeedEntries as $entry)
                                         <li
@@ -317,10 +321,10 @@
                 aria-labelledby="systems-heading">
                 <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                     <div class="max-w-2xl">
-                        <p class="text-xs font-semibold uppercase tracking-[0.2em] text-[rgb(var(--landing-glow))]">{{ __('System Surfaces') }}</p>
-                        <h2 id="systems-heading" class="landing-display mt-3 text-4xl font-semibold leading-tight sm:text-5xl">{{ __('Four surfaces. One command floor.') }}</h2>
+                        <p class="text-xs font-semibold uppercase tracking-[0.2em] text-[rgb(var(--landing-glow))]">{{ __('Core Features') }}</p>
+                        <h2 id="systems-heading" class="landing-display mt-3 text-4xl font-semibold leading-tight sm:text-5xl">{{ __('Four tools. One home.') }}</h2>
                     </div>
-                    <p class="max-w-xl text-sm leading-7 text-[rgb(var(--landing-muted))] sm:text-right">{{ __('Every core area is tuned for operational control: entitlement state, device identity, release movement, and the log trail that explains what happened.') }}</p>
+                    <p class="max-w-xl text-sm leading-7 text-[rgb(var(--landing-muted))] sm:text-right">{{ __('Everything you need to manage your license: key status, device binding, downloads, and your activity history.') }}</p>
                 </div>
 
                 <div class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -340,9 +344,9 @@
                 style="animation-delay: 310ms;" aria-labelledby="control-heading">
                 <div class="grid gap-8 lg:grid-cols-[1fr_1.15fr]">
                     <div>
-                        <p class="text-xs font-semibold uppercase tracking-[0.2em] text-[rgb(var(--landing-glow))]">{{ __('Control Sequence') }}</p>
-                        <h2 id="control-heading" class="landing-display mt-3 text-4xl font-semibold leading-tight sm:text-5xl">{{ __('From entitlement request to release trace, one coherent operational scene.') }}</h2>
-                        <p class="mt-4 text-sm leading-7 text-[rgb(var(--landing-muted))] sm:text-base">{{ __('Keep entitlement changes, device recovery, release rollout, and event tracing aligned in one flow so operators can move quickly without losing context.') }}</p>
+                        <p class="text-xs font-semibold uppercase tracking-[0.2em] text-[rgb(var(--landing-glow))]">{{ __('How it works') }}</p>
+                        <h2 id="control-heading" class="landing-display mt-3 text-4xl font-semibold leading-tight sm:text-5xl">{{ __('From license key to running app in three steps.') }}</h2>
+                        <p class="mt-4 text-sm leading-7 text-[rgb(var(--landing-muted))] sm:text-base">{{ __('Register, activate, download - the whole journey is self-service, and every step keeps your license secure.') }}</p>
                         <dl class="mt-6 grid gap-3 sm:grid-cols-2">
                             @foreach ($controlHighlights as $highlight)
                                 <div class="landing-panel-soft rounded-2xl p-4">
@@ -381,9 +385,9 @@
                 aria-labelledby="trust-heading">
                 <div class="grid gap-6 lg:grid-cols-[0.92fr_1.08fr] lg:items-start">
                     <div class="landing-panel rounded-[2rem] p-6 sm:p-7">
-                        <p class="text-xs font-semibold uppercase tracking-[0.2em] text-[rgb(var(--landing-glow))]">{{ __('Client Trust Protocol') }}</p>
-                        <h2 id="trust-heading" class="landing-display mt-3 text-4xl font-semibold leading-tight sm:text-5xl">{{ __('Truthful verification copy, repository-root guidance, and no hidden protocol promises.') }}</h2>
-                        <p class="mt-4 text-sm leading-7 text-[rgb(var(--landing-muted))] sm:text-base">{{ __('Atelier OS exposes the current verification contract as it exists today: signed payload verification, observable release decisions, and visible guidance for teams integrating a native client against the present API shape.') }}</p>
+                        <p class="text-xs font-semibold uppercase tracking-[0.2em] text-[rgb(var(--landing-glow))]">{{ __('Security & Privacy') }}</p>
+                        <h2 id="trust-heading" class="landing-display mt-3 text-4xl font-semibold leading-tight sm:text-5xl">{{ __('Your device identity is protected by design.') }}</h2>
+                        <p class="mt-4 text-sm leading-7 text-[rgb(var(--landing-muted))] sm:text-base">{{ __('We collect only what is needed to enforce your license: a hashed device fingerprint, sign-in history, and license events. No plaintext hardware IDs, ever.') }}</p>
                         <ul class="mt-6 grid gap-3 text-sm leading-6 text-[rgb(var(--landing-ink))]">
                             @foreach ($verificationNotes as $note)
                                 <li class="landing-panel-soft rounded-2xl px-4 py-3">{{ $note }}</li>
@@ -408,10 +412,10 @@
                 aria-labelledby="workflow-heading">
                 <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                     <div class="max-w-2xl">
-                        <p class="text-xs font-semibold uppercase tracking-[0.2em] text-[rgb(var(--landing-glow))]">{{ __('Admin and User Workflows') }}</p>
-                        <h2 id="workflow-heading" class="landing-display mt-3 text-4xl font-semibold leading-tight sm:text-5xl">{{ __('Guest story in front, authenticated action behind it.') }}</h2>
+                        <p class="text-xs font-semibold uppercase tracking-[0.2em] text-[rgb(var(--landing-glow))]">{{ __('Who uses this?') }}</p>
+                        <h2 id="workflow-heading" class="landing-display mt-3 text-4xl font-semibold leading-tight sm:text-5xl">{{ __('Customers self-serve; staff keep oversight.') }}</h2>
                     </div>
-                    <p class="max-w-xl text-sm leading-7 text-[rgb(var(--landing-muted))] sm:text-right">{{ __('The public homepage stays guest-readable while the authenticated product keeps operational actions within reach for admins and signed-in teams.') }}</p>
+                    <p class="max-w-xl text-sm leading-7 text-[rgb(var(--landing-muted))] sm:text-right">{{ __('Routine actions are self-service for customers, while administrators stay available for anything that needs a human.') }}</p>
                 </div>
 
                 <div class="mt-6 grid gap-3 lg:grid-cols-2">
@@ -427,8 +431,7 @@
             </section>
 
             <footer class="landing-fade-up mt-10 flex flex-col gap-4 border-t border-[rgb(var(--landing-line)/0.75)] pt-6 text-sm text-[rgb(var(--landing-muted))] sm:flex-row sm:items-center sm:justify-between lg:mt-12" style="animation-delay: 390ms;">
-                <p>&copy; {{ date('Y') }} {{ config('app.name') }}</p>
-                <p>{{ __('Public homepage · atelier operational landing page') }}</p>
+                <p>&copy; {{ date('Y') }} {{ config('app.name') }} &middot; {{ __('License activation & self-service') }}</p>
             </footer>
         </main>
     </div>

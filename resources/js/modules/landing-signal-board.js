@@ -4,6 +4,10 @@ export default function registerLandingSignalBoard(Alpine) {
             startDate: '2026-03-28',
             locale: options.locale ?? document.documentElement.lang ?? 'en',
             launchLabel: options.launchLabel ?? '',
+            driftWord: options.driftWord ?? 'drift',
+            staticMotionLabel: options.staticMotionLabel ?? 'Static when reduced motion is enabled',
+            refreshLabelPrefix: options.refreshLabelPrefix ?? 'Refreshes every',
+            refreshLabelSuffix: options.refreshLabelSuffix ?? '',
             activeLicenses: {
                 base: 2314,
                 maxDailyGrowth: 9,
@@ -252,15 +256,16 @@ export default function registerLandingSignalBoard(Alpine) {
         },
         driftLabel() {
             const variation = Number(this.stats.deploySuccess.variation).toFixed(1);
+            const driftWord = this.config.driftWord ?? 'drift';
 
-            return `${variation > 0 ? '+' : ''}${variation}% drift`;
+            return `${variation > 0 ? '+' : ''}${variation}% ${driftWord}`;
         },
         deployRefreshLabel() {
             if (this.reducedMotion) {
-                return 'Static when reduced motion is enabled';
+                return this.config.staticMotionLabel ?? 'Static when reduced motion is enabled';
             }
 
-            return `Refreshes every ${this.config.deploySuccess.stepSeconds}s`;
+            return `${this.config.refreshLabelPrefix ?? 'Refreshes every'} ${this.config.deploySuccess.stepSeconds}s${this.config.refreshLabelSuffix ? ' '+this.config.refreshLabelSuffix : ''}`;
         },
     }));
 }
