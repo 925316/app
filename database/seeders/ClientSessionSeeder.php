@@ -13,6 +13,13 @@ use Illuminate\Support\Collection;
 
 class ClientSessionSeeder extends Seeder
 {
+    /**
+     * Non-online sessions are pushed at least this far outside the online
+     * window. Seeding takes real time; a 1-minute margin let heartbeats
+     * drift INTO the active window before tests assert on them.
+     */
+    public const OFFLINE_HEARTBEAT_MARGIN_MINUTES = 15;
+
     public const ACTIVE_MINUTES_THRESHOLD = 5;
 
     public const TARGET_TOTAL_USERS = 214;
@@ -549,8 +556,8 @@ class ClientSessionSeeder extends Seeder
                 $createdAt = now()->startOfDay()->addMinutes(fake()->numberBetween(1, $minutesSinceStart));
                 $heartbeatAt = $createdAt->copy()->addMinutes(fake()->numberBetween(10, 210));
 
-                if ($heartbeatAt->greaterThan(now()->subMinutes(self::ACTIVE_MINUTES_THRESHOLD + 1))) {
-                    $heartbeatAt = now()->subMinutes(fake()->numberBetween(self::ACTIVE_MINUTES_THRESHOLD + 1, 180));
+                if ($heartbeatAt->greaterThan(now()->subMinutes(self::ACTIVE_MINUTES_THRESHOLD + self::OFFLINE_HEARTBEAT_MARGIN_MINUTES))) {
+                    $heartbeatAt = now()->subMinutes(fake()->numberBetween(self::ACTIVE_MINUTES_THRESHOLD + self::OFFLINE_HEARTBEAT_MARGIN_MINUTES, 180));
                 }
 
                 $this->createSession($account, $device, $createdAt, $heartbeatAt);
@@ -576,8 +583,8 @@ class ClientSessionSeeder extends Seeder
                 $createdAt = $createdAt->addMinutes(fake()->numberBetween(5, 480));
                 $heartbeatAt = $createdAt->copy()->addMinutes(fake()->numberBetween(10, 300));
 
-                if ($heartbeatAt->greaterThan(now()->subMinutes(self::ACTIVE_MINUTES_THRESHOLD + 1))) {
-                    $heartbeatAt = now()->subMinutes(fake()->numberBetween(self::ACTIVE_MINUTES_THRESHOLD + 1, 240));
+                if ($heartbeatAt->greaterThan(now()->subMinutes(self::ACTIVE_MINUTES_THRESHOLD + self::OFFLINE_HEARTBEAT_MARGIN_MINUTES))) {
+                    $heartbeatAt = now()->subMinutes(fake()->numberBetween(self::ACTIVE_MINUTES_THRESHOLD + self::OFFLINE_HEARTBEAT_MARGIN_MINUTES, 240));
                 }
 
                 $this->createSession($account, $device, $createdAt, $heartbeatAt);
@@ -627,8 +634,8 @@ class ClientSessionSeeder extends Seeder
                 $createdAt = now()->subDays(fake()->numberBetween(31, 120));
                 $heartbeatAt = $createdAt->copy()->addMinutes(fake()->numberBetween(10, 360));
 
-                if ($heartbeatAt->greaterThan(now()->subMinutes(self::ACTIVE_MINUTES_THRESHOLD + 1))) {
-                    $heartbeatAt = now()->subMinutes(fake()->numberBetween(self::ACTIVE_MINUTES_THRESHOLD + 1, 240));
+                if ($heartbeatAt->greaterThan(now()->subMinutes(self::ACTIVE_MINUTES_THRESHOLD + self::OFFLINE_HEARTBEAT_MARGIN_MINUTES))) {
+                    $heartbeatAt = now()->subMinutes(fake()->numberBetween(self::ACTIVE_MINUTES_THRESHOLD + self::OFFLINE_HEARTBEAT_MARGIN_MINUTES, 240));
                 }
 
                 $this->createSession($account, $device, $createdAt, $heartbeatAt);
@@ -698,7 +705,15 @@ class ClientSessionSeeder extends Seeder
             /** @var Collection<int, array{version:string,published_at:Carbon}> $timeline */
             $timeline = collect($stableReleases);
             $this->stableReleaseTimeline = $timeline;
-            $this->latestStableVersion = (string) $timeline->last()['version'];
+
+            // "Latest" must match PackageService::getLatestRelease (version
+            // comparison), NOT publish-date order. Random seed data can
+            // publish a lower version after a higher one, and the two
+            // definitions used to disagree.
+            $serviceLatest = app(PackageService::class)->getLatestRelease('stable')?->version;
+            $this->latestStableVersion = is_string($serviceLatest) && $serviceLatest !== ''
+                ? $serviceLatest
+                : (string) $timeline->last()['version'];
 
             return;
         }
