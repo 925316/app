@@ -20,6 +20,7 @@
             <a href="{{ route('packages.manage') }}" class="btn btn-secondary btn-sm">{{ __('Manage Packages') }}</a>
         @endif
         <a href="{{ route('packages.index') }}" class="btn btn-secondary btn-sm">{{ __('Back to List') }}</a>
+        <a href="{{ route('dashboard') }}" class="btn btn-secondary btn-sm">{{ __('Back to Dashboard') }}</a>
     </x-slot>
 
     @php
@@ -97,6 +98,11 @@
                 @if (! ($canDownload ?? false))
                     <p class="ops-panel__meta">{{ __('Download Requires Valid License') }}</p>
                 @endif
+
+                <p class="ops-panel__meta" data-funnel-preconditions>
+                    {{ __('An active license unlocks this download - make sure a device is bound before running the client') }}
+                    <a href="{{ route('devices.manage') }}" class="table-link">{{ __('Devices') }}</a>
+                </p>
 
                 @if ($isAdmin ?? false)
                     <div class="form-divider flex flex-wrap gap-2">

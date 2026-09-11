@@ -30,15 +30,24 @@
 
     <div class="ops-page" data-page="licenses-show">
         {{-- Record header: identity and state LEFT, lifecycle actions RIGHT. --}}
-        <section class="ops-panel" aria-label="{{ __('License overview') }}">
+        <section class="dash-section" aria-label="{{ __('License overview') }}">
+            <div class="dash-section__head">
+                <div>
+                    <p class="dash-section__eyebrow">{{ __('License record and lifecycle') }}</p>
+                    <h2 class="dash-section__title">{{ __('License overview') }}</h2>
+                </div>
+                <p class="dash-section__meta">{{ __($license->getPrivilegeTextAttribute()) }} · {{ $license->expires_at->format('Y-m-d') }}</p>
+            </div>
+
+            <div class="ops-panel" aria-label="{{ __('License overview') }}">
             <div class="flex flex-wrap items-start justify-between gap-4">
                 <div class="min-w-0 space-y-2">
                     <div class="flex flex-wrap items-center gap-3">
                         <h2 class="break-all font-mono text-lg font-semibold tracking-tight">{{ $license->key }}</h2>
-                        <x-status-badge :status="$licenseBadgeStatuses[$license->status->value] ?? 'default'" :text="$license->getStatusTextAttribute()" />
+                        <x-status-badge :status="$licenseBadgeStatuses[$license->status->value] ?? 'default'" :text="__($license->getStatusTextAttribute())" />
                     </div>
                     <p class="ops-panel__meta">
-                        {{ __('Privilege') }}: {{ $license->getPrivilegeTextAttribute() }}
+                        {{ __('Privilege') }}: {{ __($license->getPrivilegeTextAttribute()) }}
                         &middot; {{ __('Expires') }}: {{ $license->expires_at->format('Y-m-d') }}
                         @if ($license->isActive() && ! $license->isExpired())
                             ({{ __('in :days days', ['days' => $license->daysUntilExpiry()]) }})
@@ -92,6 +101,7 @@
                         </form>
                     @endif
                 </div>
+            </div>
             </div>
         </section>
 
@@ -159,11 +169,18 @@
         </div>
 
         @if ($license->notes)
-            <section class="ops-panel" aria-label="{{ __('Administrator Notes') }}">
-                <div class="ops-panel__head">
-                    <h3 class="ops-panel__title">{{ __('Administrator Notes') }}</h3>
+            <section class="dash-section" aria-label="{{ __('Administrator Notes') }}">
+                <div class="dash-section__head">
+                    <div>
+                        <p class="dash-section__eyebrow">{{ __('License record and lifecycle') }}</p>
+                        <h2 class="dash-section__title">{{ __('Administrator Notes') }}</h2>
+                    </div>
                 </div>
-                <p class="ops-panel__meta whitespace-pre-wrap text-sm">{{ $license->notes }}</p>
+
+                <details class="dash-infra" open>
+                    <summary>{{ __('Administrator Notes') }}</summary>
+                    <p class="ops-panel__meta whitespace-pre-wrap text-sm">{{ $license->notes }}</p>
+                </details>
             </section>
         @endif
 
@@ -178,7 +195,7 @@
                             <select name="new_privilege" id="new_privilege" class="form-select">
                                 @foreach (LicensePrivilege::options() as $value => $label)
                                     @if ($value > $license->privilege->value)
-                                        <option value="{{ $value }}">{{ ucfirst($label) }}</option>
+                                        <option value="{{ $value }}">{{ __($label) }}</option>
                                     @endif
                                 @endforeach
                             </select>

@@ -22,11 +22,21 @@
     @endphp
 
     <div class="ops-page" data-page="accounts-show">
-        <section class="ops-metrics page-load-stagger" aria-label="{{ __('Account statistics') }}">
-            <x-ops-metric :label="__('Licenses')" :value="$account->licenses->count()" />
-            <x-ops-metric :label="__('Devices')" :value="$account->devices_count" />
-            <x-ops-metric :label="__('Bound Devices')" :value="$boundDevicesCount" />
-            <x-ops-metric :label="__('HWID Resets')" :value="$account->hwid_reset_count" />
+        <section class="dash-section" aria-label="{{ __('Account statistics') }}">
+            <div class="dash-section__head">
+                <div>
+                    <p class="dash-section__eyebrow">{{ __('Account record, licenses, devices, and activity') }}</p>
+                    <h2 class="dash-section__title">{{ __('Account overview') }}</h2>
+                </div>
+                <p class="dash-section__meta">{{ $accountStatusText }}</p>
+            </div>
+
+            <div class="ops-metrics page-load-stagger" aria-label="{{ __('Account statistics') }}">
+                <x-ops-metric :label="__('Licenses')" :value="$account->licenses->count()" />
+                <x-ops-metric :label="__('Devices')" :value="$account->devices_count" />
+                <x-ops-metric :label="__('Bound Devices')" :value="$boundDevicesCount" />
+                <x-ops-metric :label="__('HWID Resets')" :value="$account->hwid_reset_count" />
+            </div>
         </section>
 
         <section class="ops-signals" aria-label="{{ __('Account state') }}">
@@ -45,7 +55,7 @@
             <div class="ops-signal">
                 <span class="ops-signal__label">{{ __('Privilege') }}</span>
                 <span class="ops-signal__value">
-                    <x-status-badge :status="strtolower($accountPrivilegeLabel)" :text="ucfirst($accountPrivilegeLabel)" />
+                    <x-status-badge :status="strtolower($accountPrivilegeLabel)" :text="__($accountPrivilegeLabel)" />
                 </span>
             </div>
         </section>
@@ -70,7 +80,7 @@
                     </div>
                     <div class="ops-kv">
                         <span class="ops-kv__label">{{ __('Privilege level') }}</span>
-                        <span class="ops-kv__value">{{ ucfirst($accountPrivilegeLabel) }}</span>
+                        <span class="ops-kv__value">{{ __($accountPrivilegeLabel) }}</span>
                     </div>
                 </div>
             </section>
@@ -154,10 +164,10 @@
                             </div>
                         </td>
                         <td class="table-cell whitespace-nowrap">
-                            <x-status-badge :status="strtolower($license->privilege?->getLabel() ?? 'default')" :text="ucfirst($license->privilege?->getLabel() ?? __('Unknown'))" />
+                            <x-status-badge :status="strtolower($license->privilege?->getLabel() ?? 'default')" :text="__($license->privilege?->getLabel() ?? 'unknown')" />
                         </td>
                         <td class="table-cell whitespace-nowrap">
-                            <x-status-badge :status="strtolower($license->status?->getLabel() ?? 'default')" :text="$license->status?->getLabel() ?? __('Unknown')" />
+                            <x-status-badge :status="strtolower($license->status?->getLabel() ?? 'default')" :text="__($license->status?->getLabel() ?? 'unknown')" />
                         </td>
                         <td class="table-cell whitespace-nowrap">
                             <div class="table-stack table-stack-tight">
@@ -275,10 +285,13 @@
             </x-table>
         </section>
 
-        <section class="ops-panel" aria-label="{{ __('Account event stream') }}">
-            <div class="ops-panel__head">
-                <h3 class="ops-panel__title">{{ __('Account event stream') }}</h3>
-                <p class="ops-panel__meta">{{ __('Recent Activity') }}</p>
+        <section class="dash-section" aria-label="{{ __('Account event stream') }}">
+            <div class="dash-section__head">
+                <div>
+                    <p class="dash-section__eyebrow">{{ __('Account record, licenses, devices, and activity') }}</p>
+                    <h2 class="dash-section__title">{{ __('Account event stream') }}</h2>
+                </div>
+                <p class="dash-section__meta">{{ __('Recent Activity') }}</p>
             </div>
 
             @if ($account->eventLogs->isEmpty())
@@ -288,29 +301,32 @@
                     <p class="table-empty-copy">{{ __('Recent account events will appear here once they are recorded.') }}</p>
                 </div>
             @else
-                <div>
-                    @foreach ($account->eventLogs as $log)
-                        @php
-                            $eventBadge = match ($log->event_level) {
-                                0 => 'info',
-                                1 => 'warning',
-                                default => 'danger',
-                            };
-                        @endphp
+                <details class="dash-infra" open>
+                    <summary>{{ __('Account event stream') }} · {{ $account->eventLogs->count() }}</summary>
+                    <div>
+                        @foreach ($account->eventLogs as $log)
+                            @php
+                                $eventBadge = match ($log->event_level) {
+                                    0 => 'info',
+                                    1 => 'warning',
+                                    default => 'danger',
+                                };
+                            @endphp
 
-                        <div class="ops-kv flex-col items-stretch gap-2">
-                            <div class="flex flex-wrap items-center justify-between gap-3">
-                                <div class="flex flex-wrap items-center gap-2">
-                                    <x-status-badge :status="$eventBadge" :text="$log->event_type" />
-                                    <span class="ops-panel__meta font-mono tabular-nums">{{ $log->created_at->diffForHumans() }}</span>
+                            <div class="ops-kv flex-col items-stretch gap-2">
+                                <div class="flex flex-wrap items-center justify-between gap-3">
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <x-status-badge :status="$eventBadge" :text="$log->event_type" />
+                                        <span class="ops-panel__meta font-mono tabular-nums">{{ $log->created_at->diffForHumans() }}</span>
+                                    </div>
+                                    <span class="badge badge-default font-mono tabular-nums">{{ __('ID:') }} {{ $log->id }}</span>
                                 </div>
-                                <span class="badge badge-default font-mono tabular-nums">{{ __('ID:') }} {{ $log->id }}</span>
-                            </div>
 
-                            <pre class="table-code overflow-x-auto whitespace-pre-wrap break-all text-xs">{{ json_encode($log->details, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) }}</pre>
-                        </div>
-                    @endforeach
-                </div>
+                                <pre class="table-code overflow-x-auto whitespace-pre-wrap break-all text-xs">{{ json_encode($log->details, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) }}</pre>
+                            </div>
+                        @endforeach
+                    </div>
+                </details>
             @endif
         </section>
 

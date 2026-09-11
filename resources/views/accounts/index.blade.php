@@ -17,11 +17,64 @@
     @endphp
 
     <div class="ops-page" data-page="accounts-index">
-        <section class="ops-metrics page-load-stagger" aria-label="{{ __('Account statistics') }}">
-            <x-ops-metric :label="__('Total')" :value="$statistics['total']" />
-            <x-ops-metric :label="__('Active')" :value="$statistics['active']" />
-            <x-ops-metric :label="__('Suspended')" :value="$statistics['suspended']" />
-            <x-ops-metric :label="__('Verified')" :value="$statistics['verified']" />
+        @php
+            $suspendedAccountsCount = (int) ($statistics['suspended'] ?? 0);
+            $unverifiedAccountsCount = max(0, (int) ($statistics['total'] ?? 0) - (int) ($statistics['verified'] ?? 0));
+            $accountStatusLabels = collect($statusOptions ?? [])
+                ->mapWithKeys(fn ($optionLabel, $optionValue) => [(string) $optionValue => __($optionLabel)])
+                ->all();
+        @endphp
+        <section class="dash-section" aria-label="{{ __('Account statistics') }}">
+            <div class="dash-section__head">
+                <div>
+                    <p class="dash-section__eyebrow">{{ __('Account statistics') }}</p>
+                    <h2 class="dash-section__title">{{ __('Directory health') }}</h2>
+                </div>
+                <p class="dash-section__meta">{{ __('Total') }} · {{ $statistics['total'] }}</p>
+            </div>
+
+            <div class="ops-metrics page-load-stagger" aria-label="{{ __('Account statistics') }}">
+                <x-ops-metric :label="__('Total')" :value="$statistics['total']" />
+                <x-ops-metric :label="__('Active')" :value="$statistics['active']" />
+                <x-ops-metric :label="__('Suspended')" :value="$statistics['suspended']" />
+                <x-ops-metric :label="__('Verified')" :value="$statistics['verified']" />
+            </div>
+
+            <nav class="dash-presets" aria-label="{{ __('Saved views') }}">
+                <a href="{{ route('accounts.index') }}" class="dash-preset {{ ! $hasFilters ? 'is-active' : '' }}">{{ __('All') }}</a>
+                <a href="{{ route('accounts.index', ['status' => 'suspended']) }}" class="dash-preset {{ request('status') === 'suspended' ? 'is-active' : '' }}">{{ __('Suspended') }}</a>
+                <a href="{{ route('accounts.index', ['status' => 'unverified']) }}" class="dash-preset {{ request('status') === 'unverified' ? 'is-active' : '' }}">{{ __('Unverified') }}</a>
+                <a href="{{ route('accounts.index', ['license_count' => 'none']) }}" class="dash-preset {{ request('license_count') === 'none' ? 'is-active' : '' }}">{{ __('Never bound') }}</a>
+            </nav>
+
+            <div class="dash-attention">
+                @if ($suspendedAccountsCount > 0)
+                    <div class="dash-attention__row">
+                        <span class="dash-attention__dot dash-attention__dot--danger" aria-hidden="true"></span>
+                        <div class="dash-attention__copy">
+                            <p class="dash-attention__title">{{ __('Suspended Accounts') }} · {{ $suspendedAccountsCount }}</p>
+                            <p class="dash-attention__desc">{{ __('Requires attention') }}</p>
+                        </div>
+                        <a href="{{ route('accounts.index', ['status' => 'suspended']) }}" class="table-action table-action--primary dash-attention__action">{{ __('View') }}</a>
+                    </div>
+                @endif
+                @if ($unverifiedAccountsCount > 0)
+                    <div class="dash-attention__row">
+                        <span class="dash-attention__dot dash-attention__dot--warning" aria-hidden="true"></span>
+                        <div class="dash-attention__copy">
+                            <p class="dash-attention__title">{{ __('Unverified Accounts:') }} {{ $unverifiedAccountsCount }}</p>
+                            <p class="dash-attention__desc">{{ __('Pending') }}</p>
+                        </div>
+                        <a href="{{ route('accounts.index', ['status' => 'unverified']) }}" class="table-action table-action--primary dash-attention__action">{{ __('View') }}</a>
+                    </div>
+                @endif
+                @if ($suspendedAccountsCount === 0 && $unverifiedAccountsCount === 0)
+                    <div class="dash-attention__empty">
+                        <span class="dash-attention__dot dash-attention__dot--success" aria-hidden="true"></span>
+                        <span>{{ __('No action required') }}</span>
+                    </div>
+                @endif
+            </div>
         </section>
 
         <section class="ops-workspace" data-accounts-panel>
@@ -62,7 +115,7 @@
                             :value="$currentFilters['privilege']"
                             :options="['' => __('All')] + collect($privilegeOptions)
                                 ->reject(fn ($optionLabel, $optionValue) => (string) $optionValue === '')
-                                ->mapWithKeys(fn ($optionLabel, $optionValue) => [(string) $optionValue => $optionLabel])
+                                ->mapWithKeys(fn ($optionLabel, $optionValue) => [(string) $optionValue => __($optionLabel)])
                                 ->all()"
                         />
                     </div>
@@ -128,15 +181,16 @@
                         <div class="active-filters__list">
                             @if ($currentFilters['status'])
                                 @php
-                                    $statusValue = $currentFilters['status'];
-                                    $statusLabel = match ($statusValue) {
-                                        'active' => __('Active'),
-                                        'suspended' => __('Suspended'),
-                                        'verified' => __('Verified'),
-                                        'unverified' => __('Unverified'),
-                                        '2fa-enabled' => __('2FA'),
-                                        default => ucfirst($statusValue),
-                                    };
+                                    $statusValue = (string) $currentFilters['status'];
+                                    $statusLabel = $accountStatusLabels[$statusValue]
+                                        ?? match ($statusValue) {
+                                            'active' => __('Active'),
+                                            'suspended' => __('Suspended'),
+                                            'verified' => __('Verified'),
+                                            'unverified' => __('Unverified'),
+                                            '2fa-enabled' => __('2FA'),
+                                            default => __($statusValue),
+                                        };
                                 @endphp
                                 <x-filter-badge :label="__('Status:').' '.$statusLabel" color="blue" :removeUrl="request()->fullUrlWithQuery(['status' => null])" />
                             @endif
@@ -148,33 +202,33 @@
                                 @endphp
 
                                 @if ($privilegeLabel)
-                                    <x-filter-badge :label="__('Privilege:').' '.$privilegeLabel" color="green" :removeUrl="request()->fullUrlWithQuery(['privilege' => null])" />
+                                    <x-filter-badge :label="__('Privilege:').' '.__($privilegeLabel)" color="green" :removeUrl="request()->fullUrlWithQuery(['privilege' => null])" />
                                 @endif
                             @endif
 
                             @if ($currentFilters['license_count'])
                                 @php
-                                    $licenseCountValue = $currentFilters['license_count'];
-                                    $licenseCountLabel = match ($licenseCountValue) {
+                                    $licenseCountValue = (string) $currentFilters['license_count'];
+                                    $licenseCountOptions = [
                                         'none' => __('None'),
                                         'has' => __('Has'),
-                                        default => ucfirst($licenseCountValue),
-                                    };
+                                    ];
+                                    $licenseCountLabel = $licenseCountOptions[$licenseCountValue] ?? __($licenseCountValue);
                                 @endphp
-                                <x-filter-badge :label="__('Licenses:').' '.$licenseCountLabel" color="orange" :removeUrl="request()->fullUrlWithQuery(['license_count' => null])" />
+                                <x-filter-badge :label="__('Licenses:').' '.$licenseCountLabel" color="green" :removeUrl="request()->fullUrlWithQuery(['license_count' => null])" />
                             @endif
 
                             @if ($currentFilters['search'])
                                 @php
                                     $searchFilterLabel = __('Search:').' "'.$currentFilters['search'].'"';
                                 @endphp
-                                <x-filter-badge :label="$searchFilterLabel" color="purple" :removeUrl="request()->fullUrlWithQuery(['search' => null])" />
+                                <x-filter-badge :label="$searchFilterLabel" color="neutral" :removeUrl="request()->fullUrlWithQuery(['search' => null])" />
                             @endif
 
                             @if ($currentFilters['sort'] !== 'created_at_desc')
                                 @php
-                                    $sortValue = $currentFilters['sort'];
-                                    $sortLabel = match ($sortValue) {
+                                    $sortValue = (string) $currentFilters['sort'];
+                                    $sortOptions = [
                                         'created_at_desc' => __('Newest'),
                                         'created_at_asc' => __('Oldest'),
                                         'username_asc' => __('Name A–Z'),
@@ -183,10 +237,10 @@
                                         'email_desc' => __('Email Z–A'),
                                         'last_login_at_desc' => __('Login recent'),
                                         'last_login_at_asc' => __('Login oldest'),
-                                        default => ucfirst($sortValue),
-                                    };
+                                    ];
+                                    $sortLabel = $sortOptions[$sortValue] ?? __($sortValue);
                                 @endphp
-                                <x-filter-badge :label="__('Sort:').' '.$sortLabel" color="yellow" :removeUrl="request()->fullUrlWithQuery(['sort' => null])" />
+                                <x-filter-badge :label="__('Sort:').' '.$sortLabel" color="neutral" :removeUrl="request()->fullUrlWithQuery(['sort' => null])" />
                             @endif
                         </div>
                     </div>

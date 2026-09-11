@@ -33,11 +33,50 @@
 
     <div class="ops-page" data-page="licenses-index">
         @if (Auth::user()->isAdmin())
-            <section class="ops-metrics page-load-stagger" aria-label="{{ __('License statistics') }}">
-                <x-ops-metric :label="__('Total')" :value="$statistics['total']" />
-                <x-ops-metric :label="__('Active')" :value="$statistics['active']" />
-                <x-ops-metric :label="__('Expired')" :value="$statistics['expired']" />
-                <x-ops-metric :label="__('Unassigned')" :value="$statistics['unassigned']" />
+            @php
+                $expiredCount = (int) ($statistics['expired'] ?? 0);
+            @endphp
+            <section class="dash-section" aria-label="{{ __('License statistics') }}">
+                <div class="dash-section__head">
+                    <div>
+                        <p class="dash-section__eyebrow">{{ __('License statistics') }}</p>
+                        <h2 class="dash-section__title">{{ __('License mix') }}</h2>
+                    </div>
+                    <p class="dash-section__meta">{{ __('Total') }} · {{ $statistics['total'] }}</p>
+                </div>
+
+                <div class="ops-metrics page-load-stagger" aria-label="{{ __('License statistics') }}">
+                    <x-ops-metric :label="__('Total')" :value="$statistics['total']" />
+                    <x-ops-metric :label="__('Active')" :value="$statistics['active']" />
+                    <x-ops-metric :label="__('Expired')" :value="$statistics['expired']" />
+                    <x-ops-metric :label="__('Unassigned')" :value="$statistics['unassigned']" />
+                </div>
+
+                <nav class="dash-presets" aria-label="{{ __('Saved views') }}">
+                    <a href="{{ route('licenses.index') }}" class="dash-preset {{ ! $hasAdminFilters ? 'is-active' : '' }}">{{ __('All') }}</a>
+                    <a href="{{ route('licenses.index', ['status' => 'active']) }}" class="dash-preset {{ request('status') === 'active' ? 'is-active' : '' }}">{{ __('Active') }}</a>
+                    <a href="{{ route('licenses.index', ['status' => 'expired']) }}" class="dash-preset {{ request('status') === 'expired' ? 'is-active' : '' }}">{{ __('Recently expired') }}</a>
+                    <a href="{{ route('licenses.index', ['status' => 'suspended']) }}" class="dash-preset {{ request('status') === 'suspended' ? 'is-active' : '' }}">{{ __('Suspended') }}</a>
+                </nav>
+
+                <div class="dash-attention">
+                    @if ($expiredCount > 0)
+                        <div class="dash-attention__row">
+                            <span class="dash-attention__dot dash-attention__dot--danger" aria-hidden="true"></span>
+                            <div class="dash-attention__copy">
+                                <p class="dash-attention__title">{{ __('Expired licenses') }} · {{ $expiredCount }}</p>
+                                <p class="dash-attention__desc">{{ __('Requires attention') }}</p>
+                            </div>
+                            <a href="{{ route('licenses.index', ['status' => 'expired']) }}" class="table-action table-action--primary dash-attention__action">{{ __('View') }}</a>
+                        </div>
+                    @endif
+                    @if ($expiredCount === 0)
+                        <div class="dash-attention__empty">
+                            <span class="dash-attention__dot dash-attention__dot--success" aria-hidden="true"></span>
+                            <span>{{ __('No action required') }}</span>
+                        </div>
+                    @endif
+                </div>
             </section>
         @endif
 
@@ -101,7 +140,7 @@
                                 :label="__('Status')"
                                 :value="request('status', '')"
                                 :options="['' => __('All')] + collect($statusOptions)
-                                    ->mapWithKeys(fn ($optionLabel, $optionValue) => [(string) $optionValue => ucfirst($optionLabel)])
+                                    ->mapWithKeys(fn ($optionLabel, $optionValue) => [(string) $optionValue => __($optionLabel)])
                                     ->all()"
                             />
                         </div>
@@ -113,7 +152,7 @@
                                 :label="__('Privilege')"
                                 :value="request('privilege', '')"
                                 :options="['' => __('All')] + collect($privilegeOptions)
-                                    ->mapWithKeys(fn ($optionLabel, $optionValue) => [(string) $optionValue => ucfirst($optionLabel)])
+                                    ->mapWithKeys(fn ($optionLabel, $optionValue) => [(string) $optionValue => __($optionLabel)])
                                     ->all()"
                             />
                         </div>
@@ -150,7 +189,7 @@
                                         $statusLabel = $statusOptions[$statusValue] ?? null;
                                     @endphp
                                     @if ($statusLabel)
-                                        <x-filter-badge :label="__('Status:').' '.ucfirst($statusLabel)" color="blue"
+                                        <x-filter-badge :label="__('Status:').' '.__($statusLabel)" color="blue"
                                             :removeUrl="request()->fullUrlWithQuery(['status' => null])" />
                                     @endif
                                 @endif
@@ -161,7 +200,7 @@
                                         $privilegeLabel = $privilegeOptions[$privilegeValue] ?? null;
                                     @endphp
                                     @if ($privilegeLabel)
-                                        <x-filter-badge :label="__('Privilege:').' '.ucfirst($privilegeLabel)" color="green"
+                                        <x-filter-badge :label="__('Privilege:').' '.__($privilegeLabel)" color="green"
                                             :removeUrl="request()->fullUrlWithQuery(['privilege' => null])" />
                                     @endif
                                 @endif
@@ -180,7 +219,7 @@
             @endif
 
             <x-table
-                :headers="$isAdmin ?? false ? ['Key', 'Account', 'Privilege', 'Status', 'Expires', 'Actions'] : ['Key', 'Privilege', 'Status', 'Expires', 'Actions']"
+                :headers="$isAdmin ?? false ? [__('Key'), __('Account'), __('Privilege'), __('Status'), __('Expires'), __('Actions')] : [__('Key'), __('Privilege'), __('Status'), __('Expires'), __('Actions')]"
                 :emptyColspan="$isAdmin ?? false ? 6 : 5"
                 compact="true"
                 ariaLabel="{{ __('Licenses table') }}"
@@ -214,10 +253,10 @@
                             </td>
                         @endif
                         <td class="table-cell table-cell-fit">
-                            <span class="table-title font-mono text-sm">{{ $license->getPrivilegeTextAttribute() }}</span>
+                            <span class="table-title font-mono text-sm">{{ __($license->getPrivilegeTextAttribute()) }}</span>
                         </td>
                         <td class="table-cell table-cell-fit">
-                            <x-status-badge :status="$licenseBadgeStatuses[$license->status->value] ?? 'default'" :text="$license->getStatusTextAttribute()" />
+                            <x-status-badge :status="$licenseBadgeStatuses[$license->status->value] ?? 'default'" :text="__($license->getStatusTextAttribute())" />
                         </td>
                         <td class="table-cell table-cell-fit">
                             <div class="table-stack table-stack-tight">

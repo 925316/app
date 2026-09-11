@@ -20,6 +20,43 @@
     @endphp
 
     <div class="ops-page" data-page="devices-manage">
+        @php
+            // The manage route already gates on an active license, so step 01 is always done here.
+            $funnelHasDevice = $currentDevice !== null;
+        @endphp
+
+        <section class="dash-section" aria-label="{{ __('Your next step') }}" data-funnel-mini>
+            <div class="dash-section__head">
+                <div>
+                    <p class="dash-section__eyebrow">{{ __('Your next step') }}</p>
+                    <h2 class="dash-section__title">{{ $funnelHasDevice ? __('Download the client') : __('Bind a device') }}</h2>
+                </div>
+            </div>
+
+            <div class="dash-funnel">
+                <div class="dash-funnel__step is-done">
+                    <span class="dash-funnel__index">01</span>
+                    <p class="dash-funnel__name">{{ __('Activate a key') }}</p>
+                    <p class="dash-funnel__hint">{{ __('Paste the key from your purchase to unlock the product') }}</p>
+                </div>
+                <div class="dash-funnel__step {{ $funnelHasDevice ? 'is-done' : 'is-next' }}">
+                    <span class="dash-funnel__index">02</span>
+                    <p class="dash-funnel__name">{{ __('Bind a device') }}</p>
+                    <p class="dash-funnel__hint">{{ __('One device at a time - sign in on the client and it binds automatically') }}</p>
+                </div>
+                <div class="dash-funnel__step {{ $funnelHasDevice ? 'is-next' : '' }}">
+                    <span class="dash-funnel__index">03</span>
+                    <p class="dash-funnel__name">{{ __('Download the client') }}</p>
+                    <p class="dash-funnel__hint">{{ __('Grab the latest stable build from Packages') }}</p>
+                    @if ($funnelHasDevice)
+                        <a href="{{ route('packages.index') }}" class="btn btn-primary btn-sm gap-2 self-start">
+                            {{ __('Download') }}
+                        </a>
+                    @endif
+                </div>
+            </div>
+        </section>
+
         <section class="ops-panel" aria-label="{{ __('Currently bound device') }}">
             @if ($currentDevice)
                 <div class="flex flex-wrap items-start justify-between gap-4">
@@ -69,8 +106,8 @@
                     </div>
                 </div>
 
-                <p class="ops-panel__meta">
-                    {{ __('You have not bound any device to your account yet. Use the form below to register a single device without changing the current validation or ownership behavior.') }}
+                <p class="ops-panel__meta" data-funnel-empty>
+                    {{ __('No device bound yet - bind below, then grab the latest stable build from Packages') }}
                 </p>
             @endif
         </section>
@@ -172,6 +209,10 @@
                     </p>
                 </div>
             @endif
+
+            <p class="ops-panel__meta" data-funnel-hwid-hint>
+                <a href="{{ route('help') }}#help-devices-heading" class="table-link">{{ __('Learn how HWID resets work') }}</a>
+            </p>
         </section>
     </div>
 </x-app-sidebar-layout>

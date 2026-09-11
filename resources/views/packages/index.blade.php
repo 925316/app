@@ -23,6 +23,9 @@
         $showDevStats = Auth::user()->hasTesterAccess();
         $latestStable = $stats['latest_stable'] ?? null;
         $hasChannelFilter = filled(request('channel'));
+        $latestStableVirusLinks = $latestStable && filled($latestStable->virus_detection_url)
+            ? array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', (string) $latestStable->virus_detection_url))))
+            : [];
     @endphp
 
     <div class="ops-page" data-page="packages-index">
@@ -34,6 +37,50 @@
             @endif
             <x-ops-metric :label="__('Latest Stable')" :value="$latestStable?->version ?? __('None')" />
         </section>
+
+        @if (! Auth::user()->isAdmin())
+            <section class="dash-section" aria-label="{{ __('Latest Stable Release') }}" data-funnel-latest>
+                <div class="dash-section__head">
+                    <div>
+                        <p class="dash-section__eyebrow">{{ __('Your next step') }}</p>
+                        <h2 class="dash-section__title">{{ __('Download the client') }}</h2>
+                    </div>
+                </div>
+
+                @if ($latestStable)
+                    <article class="ops-panel" data-funnel-download-card>
+                        <div class="ops-panel__head">
+                            <h3 class="ops-panel__title">{{ __('Version') }} {{ $latestStable->version }}</h3>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <x-status-badge status="active" :text="__('Stable')" />
+                                @if (count($latestStableVirusLinks) > 0)
+                                    <x-status-badge status="verified" :text="__('Links available')" />
+                                @endif
+                            </div>
+                        </div>
+
+                        <p class="ops-panel__meta">
+                            {{ __('Released at') }} {{ $latestStable->created_at ? $latestStable->created_at->format('Y-m-d H:i') : __('Unknown') }}
+                        </p>
+
+                        @if (! ($canDownload ?? false))
+                            <p class="ops-panel__meta">{{ __('Download Requires Valid License') }}</p>
+                        @endif
+
+                        <div class="form-actions-cluster justify-start">
+                            @if (($canDownload ?? false) && $latestStable->id)
+                                <a href="{{ route('packages.download', ['release' => $latestStable->id]) }}" class="btn btn-primary btn-sm">{{ __('Download Package') }}</a>
+                            @endif
+                            <a href="{{ route('packages.show', $latestStable) }}" class="btn btn-secondary btn-sm">{{ __('Details') }}</a>
+                        </div>
+                    </article>
+                @else
+                    <article class="ops-panel" data-funnel-download-card>
+                        <p class="ops-panel__meta">{{ __('No stable releases available yet.') }}</p>
+                    </article>
+                @endif
+            </section>
+        @endif
 
         @if (Auth::user()->isAdmin())
             <section class="ops-workspace" data-packages-admin-panel aria-label="{{ __('All package releases') }}">
