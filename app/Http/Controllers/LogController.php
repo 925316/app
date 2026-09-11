@@ -109,6 +109,11 @@ class LogController extends Controller
 
         return view('logs.show', [
             'log' => $log,
+            'eventLevels' => [
+                0 => 'Info',
+                1 => 'Warning',
+                2 => 'Error',
+            ],
         ]);
     }
 

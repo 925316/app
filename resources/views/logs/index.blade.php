@@ -51,7 +51,7 @@
                             name="event_level"
                             :label="__('Event Level')"
                             :value="request('event_level')"
-                            :options="['' => __('All Levels')] + collect($eventLevels)->mapWithKeys(fn ($optionLabel, $optionValue) => [(string) $optionValue => $optionLabel])->all()"
+                            :options="['' => __('All Levels')] + collect($eventLevels)->mapWithKeys(fn ($optionLabel, $optionValue) => [(string) $optionValue => __($optionLabel)])->all()"
                         />
                     </div>
 
@@ -111,7 +111,7 @@
                                 <x-filter-badge :label="__('Type:').' '.request('event_type')" color="blue" :removeUrl="request()->fullUrlWithQuery(['event_type' => null])" />
                             @endif
                             @if (filled(request('event_level')))
-                                <x-filter-badge :label="__('Level:').' '.($eventLevels[(int) request('event_level')] ?? request('event_level'))" color="yellow" :removeUrl="request()->fullUrlWithQuery(['event_level' => null])" />
+                                <x-filter-badge :label="__('Level:').' '.__($eventLevels[(int) request('event_level')] ?? 'Unknown')" color="yellow" :removeUrl="request()->fullUrlWithQuery(['event_level' => null])" />
                             @endif
                             @if (filled(request('account_id')))
                                 @php $selectedAccount = $accounts->firstWhere('id', (int) request('account_id')); @endphp
@@ -151,7 +151,7 @@
                             <x-status-badge :status="$eventBadge" :text="$log->event_type" />
                         </td>
                         <td class="table-cell table-cell-fit">
-                            <span class="table-meta">{{ $eventLevels[$log->event_level] ?? __('Unknown') }}</span>
+                            <span class="table-meta">{{ __($eventLevels[$log->event_level] ?? 'Unknown') }}</span>
                         </td>
                         <td class="table-cell">
                             <span class="table-title table-truncate table-truncate-md text-sm" title="{{ $log->account?->username ?? __('System') }}">{{ $log->account?->username ?? __('System') }}</span>

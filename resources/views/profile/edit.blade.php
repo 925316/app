@@ -46,7 +46,7 @@ $initials = collect(explode(' ', $user->username ?? 'U'))
             <div>
                 <div class="ops-kv">
                     <span class="ops-kv__label">{{ __('Member since') }}</span>
-                    <span class="ops-kv__value">{{ $user->created_at->format('M d, Y') }} · {{ $user->created_at->diffForHumans() }}</span>
+                    <span class="ops-kv__value">{{ $user->created_at->format('Y-m-d') }} · {{ $user->created_at->diffForHumans() }}</span>
                 </div>
             </div>
         </section>

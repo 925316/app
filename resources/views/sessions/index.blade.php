@@ -56,7 +56,7 @@
                             name="status"
                             :label="__('Status')"
                             :value="$currentFilters['status']"
-                            :options="collect($statusOptions)->mapWithKeys(fn ($optionLabel, $optionValue) => [(string) $optionValue => $optionLabel])->all()"
+                            :options="collect($statusOptions)->mapWithKeys(fn ($optionLabel, $optionValue) => [(string) $optionValue => __($optionLabel)])->all()"
                         />
                     </div>
 
@@ -80,8 +80,8 @@
                             :label="__('Direction')"
                             :value="$currentFilters['direction']"
                             :options="[
-                                'desc' => __('Desc'),
-                                'asc' => __('Asc'),
+                                'desc' => __('Descending'),
+                                'asc' => __('Ascending'),
                             ]"
                         />
                     </div>
@@ -119,7 +119,7 @@
                                 @endphp
 
                                 @if ($statusLabel)
-                                    <x-filter-badge :label="__('Status:').' '.$statusLabel" color="blue" :removeUrl="request()->fullUrlWithQuery(['status' => null])" />
+                                    <x-filter-badge :label="__('Status:').' '.__($statusLabel)" color="blue" :removeUrl="request()->fullUrlWithQuery(['status' => null])" />
                                 @endif
                             @endif
 
@@ -135,7 +135,7 @@
                                     $sortLabel = match ($currentFilters['sort']) {
                                         'last_heartbeat_at' => __('Last Heartbeat'),
                                         'created_at' => __('Created'),
-                                        default => ucfirst((string) $currentFilters['sort']),
+                                        default => __((string) ucfirst((string) $currentFilters['sort'])),
                                     };
 
                                     $directionLabel = $currentFilters['direction'] === 'asc' ? __('Ascending') : __('Descending');

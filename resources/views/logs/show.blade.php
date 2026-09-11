@@ -18,11 +18,7 @@
             default => 'danger',
         };
 
-        $eventLevelLabel = match ($log->event_level) {
-            0 => __('Info'),
-            1 => __('Warning'),
-            default => __('Error'),
-        };
+        $eventLevelLabel = __(($eventLevels ?? [0 => 'Info', 1 => 'Warning', 2 => 'Error'])[$log->event_level] ?? 'Unknown');
 
         $logDetailsJson = $log->details ? json_encode($log->details, JSON_PRETTY_PRINT) : null;
         $logRawJson = json_encode($log->toArray(), JSON_PRETTY_PRINT);
