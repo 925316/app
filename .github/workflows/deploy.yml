@@ -75,9 +75,15 @@ jobs:
 
         # Sync code, never touching server-local state (.env, logs, signing keys)
         rsync -az --delete \
+          --exclude ".git/" \
           --exclude ".env" \
+          --exclude ".env.*" \
+          --exclude "node_modules/" \
+          --exclude "database/*.sqlite" \
           --exclude "storage/logs/" \
+          --exclude "storage/framework/" \
           --exclude "storage/app/keys/" \
+          --exclude "storage/app/testing-keys/" \
           ./ "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH/"
 
         # Zero-downtime-ish release steps on the server
