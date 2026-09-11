@@ -15,6 +15,14 @@ Route::get('/', function () {
     return view('welcome');
 });
 
+Route::get('/guide', function () {
+    return view('guide');
+})->name('guide');
+
+Route::get('/help', function () {
+    return view('help');
+})->name('help');
+
 // Admin-only routes — registered first so static paths take precedence over
 // the dynamic resource routes registered in the general auth group below.
 Route::middleware(['auth', 'verified', 'admin'])->group(function () {

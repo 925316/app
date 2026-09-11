@@ -172,8 +172,11 @@
                     </span>
                 </div>
 
-                <div class="landing-toggle-shell inline-flex items-center rounded-full p-1.5">
-                    <x-dark-mode-toggle />
+                <div class="flex flex-wrap items-center gap-3">
+                    <x-landing-topnav current="home" />
+                    <div class="landing-toggle-shell inline-flex items-center rounded-full p-1.5">
+                        <x-dark-mode-toggle />
+                    </div>
                 </div>
             </header>
 
@@ -216,10 +219,7 @@
 
                     <dl class="mt-8 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
                         @foreach ($heroHighlights as $highlight)
-                            <div class="landing-panel-soft rounded-2xl p-4">
-                                <dt class="text-xs uppercase tracking-[0.12em] text-[rgb(var(--landing-muted))]">{{ $highlight['title'] }}</dt>
-                                <dd class="mt-2 text-sm leading-6 text-[rgb(var(--landing-ink))]">{{ $highlight['description'] }}</dd>
-                            </div>
+                            <x-landing-highlight :title="$highlight['title']" :description="$highlight['description']" />
                         @endforeach
                     </dl>
                 </div>
@@ -319,22 +319,13 @@
 
             <section id="systems" class="landing-section-anchor landing-fade-up mt-10 lg:mt-12" style="animation-delay: 250ms;"
                 aria-labelledby="systems-heading">
-                <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-                    <div class="max-w-2xl">
-                        <p class="text-xs font-semibold uppercase tracking-[0.2em] text-[rgb(var(--landing-glow))]">{{ __('Core Features') }}</p>
-                        <h2 id="systems-heading" class="landing-display mt-3 text-4xl font-semibold leading-tight sm:text-5xl">{{ __('Four tools. One home.') }}</h2>
-                    </div>
-                    <p class="max-w-xl text-sm leading-7 text-[rgb(var(--landing-muted))] sm:text-right">{{ __('Everything you need to manage your license: key status, device binding, downloads, and your activity history.') }}</p>
-                </div>
+                <x-landing-section-head :kicker="__('Core Features')" :title="__('Four tools. One home.')" titleId="systems-heading"
+                    :description="__('Everything you need to manage your license: key status, device binding, downloads, and your activity history.')" />
 
                 <div class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                     @foreach ($systemSurfaces as $surface)
-                        <article class="landing-panel rounded-3xl p-5">
-                            <p class="text-xs uppercase tracking-[0.14em] text-[rgb(var(--landing-muted))]">{{ $surface['axis'] }}</p>
-                            <p class="landing-display mt-2 text-3xl font-semibold">{{ $surface['title'] }}</p>
-                            <p class="mt-2 text-sm leading-6 text-[rgb(var(--landing-muted))]">{{ $surface['description'] }}</p>
-                            <p class="mt-4 text-xs uppercase tracking-[0.14em] text-[rgb(var(--landing-glow))]">{{ $surface['meta'] }}</p>
-                        </article>
+                        <x-landing-feature-card :kicker="$surface['axis']" :title="$surface['title']"
+                            :description="$surface['description']" :meta="$surface['meta']" />
                     @endforeach
                 </div>
             </section>
@@ -349,33 +340,15 @@
                         <p class="mt-4 text-sm leading-7 text-[rgb(var(--landing-muted))] sm:text-base">{{ __('Register, activate, download - the whole journey is self-service, and every step keeps your license secure.') }}</p>
                         <dl class="mt-6 grid gap-3 sm:grid-cols-2">
                             @foreach ($controlHighlights as $highlight)
-                                <div class="landing-panel-soft rounded-2xl p-4">
-                                    <dt class="text-xs uppercase tracking-[0.12em] text-[rgb(var(--landing-muted))]">{{ $highlight['title'] }}</dt>
-                                    <dd class="mt-2 text-sm leading-6 text-[rgb(var(--landing-ink))]">{{ $highlight['description'] }}</dd>
-                                </div>
+                                <x-landing-highlight :title="$highlight['title']" :description="$highlight['description']" />
                             @endforeach
                         </dl>
                     </div>
                     <div class="grid gap-3 sm:grid-cols-2">
                         @foreach ($controlSequenceSteps as $step)
-                            <div
-                                @class([
-                                    'landing-panel-soft rounded-2xl p-4',
-                                    $step['span'] ?? null,
-                                ])>
-                                <p class="text-xs uppercase tracking-[0.12em] text-[rgb(var(--landing-muted))]">{{ $step['label'] }}</p>
-                                <p @class([
-                                    'mt-2 text-sm leading-6',
-                                    'text-[rgb(var(--landing-ink))]' => $step['showProgress'] ?? false,
-                                ])>{{ $step['description'] }}</p>
-
-                                @if ($step['showProgress'] ?? false)
-                                    <div class="landing-progress-track mt-3 h-2 rounded-full">
-                                        <div class="landing-rainbow-bar h-2 w-11/12 rounded-full"></div>
-                                    </div>
-                                    <p class="mt-2 text-xs text-[rgb(var(--landing-muted))]">{{ $step['meta'] }}</p>
-                                @endif
-                            </div>
+                            <x-landing-step :label="$step['label']" :description="$step['description']"
+                                :meta="$step['meta'] ?? null" :span="$step['span'] ?? null"
+                                :showProgress="$step['showProgress'] ?? false" />
                         @endforeach
                     </div>
                 </div>
@@ -397,12 +370,8 @@
 
                     <div class="grid gap-3">
                         @foreach ($trustProtocolCards as $card)
-                            <article class="landing-panel-soft rounded-[1.8rem] p-5 sm:p-6">
-                                <p class="text-xs font-semibold uppercase tracking-[0.18em] text-[rgb(var(--landing-glow))]">{{ $card['label'] }}</p>
-                                <h3 class="landing-display mt-3 text-3xl font-semibold leading-tight">{{ $card['title'] }}</h3>
-                                <p class="mt-3 text-sm leading-7 text-[rgb(var(--landing-ink))] sm:text-base">{{ $card['description'] }}</p>
-                                <p class="mt-4 text-xs uppercase tracking-[0.14em] text-[rgb(var(--landing-muted))]">{{ $card['meta'] }}</p>
-                            </article>
+                            <x-landing-trust-card :label="$card['label']" :title="$card['title']"
+                                :description="$card['description']" :meta="$card['meta']" />
                         @endforeach
                     </div>
                 </div>
@@ -410,22 +379,13 @@
 
             <section id="workflow" class="landing-section-anchor landing-fade-up mt-10 lg:mt-12" style="animation-delay: 360ms;"
                 aria-labelledby="workflow-heading">
-                <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-                    <div class="max-w-2xl">
-                        <p class="text-xs font-semibold uppercase tracking-[0.2em] text-[rgb(var(--landing-glow))]">{{ __('Who uses this?') }}</p>
-                        <h2 id="workflow-heading" class="landing-display mt-3 text-4xl font-semibold leading-tight sm:text-5xl">{{ __('Customers self-serve; staff keep oversight.') }}</h2>
-                    </div>
-                    <p class="max-w-xl text-sm leading-7 text-[rgb(var(--landing-muted))] sm:text-right">{{ __('Routine actions are self-service for customers, while administrators stay available for anything that needs a human.') }}</p>
-                </div>
+                <x-landing-section-head :kicker="__('Who uses this?')" :title="__('Customers self-serve; staff keep oversight.')" titleId="workflow-heading"
+                    :description="__('Routine actions are self-service for customers, while administrators stay available for anything that needs a human.')" />
 
                 <div class="mt-6 grid gap-3 lg:grid-cols-2">
                     @foreach ($workflowTracks as $track)
-                        <article class="landing-panel rounded-2xl p-6">
-                            <p class="text-xs font-semibold uppercase tracking-[0.18em] text-[rgb(var(--landing-glow))]">{{ $track['label'] }}</p>
-                            <h3 class="landing-display mt-3 text-3xl font-semibold leading-tight">{{ $track['title'] }}</h3>
-                            <p class="mt-3 text-sm leading-7 text-[rgb(var(--landing-muted))] sm:text-base">{{ $track['description'] }}</p>
-                            <p class="mt-4 text-xs uppercase tracking-[0.14em] text-[rgb(var(--landing-ink))]">{{ $track['meta'] }}</p>
-                        </article>
+                        <x-landing-track-card :label="$track['label']" :title="$track['title']"
+                            :description="$track['description']" :meta="$track['meta']" />
                     @endforeach
                 </div>
             </section>
