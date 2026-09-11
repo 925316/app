@@ -35,14 +35,12 @@
     border-color: rgb(var(--color-success) / 0.24);
 }
 
-/* Red: revoked / blocked / error / restricted roles */
+/* Red: revoked / blocked / error */
 .badge-danger,
 .badge-error,
 .badge-inactive,
 .badge-suspended,
-.badge-expired,
-.badge-tester,
-.badge-staff {
+.badge-expired {
     color: rgb(var(--color-danger));
     background: rgb(var(--color-danger) / 0.12);
     border-color: rgb(var(--color-danger) / 0.24);
@@ -57,9 +55,11 @@
     border-color: rgb(var(--color-warning) / 0.24);
 }
 
-/* Brand: informational / release channels */
+/* Brand: informational / release channels / access roles */
 .badge-info,
 .badge-standard,
+.badge-tester,
+.badge-staff,
 .badge-latest {
     color: rgb(var(--color-brand));
     background: rgb(var(--color-brand) / 0.12);
@@ -79,6 +79,11 @@
 
 /* Neutral gray: inactive / expired / historical */
 .badge-historical,
+.badge-none,
+.badge-unknown,
+.badge-unused,
+.badge-revoked,
+.badge-upgraded,
 .badge-default {
     color: rgb(var(--color-text-muted));
     background: rgb(var(--color-surface-card-muted));
