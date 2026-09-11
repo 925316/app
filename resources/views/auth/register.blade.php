@@ -1,6 +1,6 @@
 <x-guest-layout>
     <div class="space-y-8" data-page="auth-register">
-        <x-auth-header title="{{ __('Create Account') }}" :subtitle="__('Join us today and get started')" />
+        <x-auth-header title="{{ __('Create your account to redeem a key') }}" :subtitle="__('Register, verify your email, then activate the key from your purchase.')" />
 
         <x-auth-card>
             <form method="POST" action="{{ route('register') }}" class="form-stack" data-auth-form="register">
@@ -45,6 +45,12 @@
                     {{ __('Already have an account?') }}
                     <a href="{{ route('login') }}" class="form-link font-medium">
                         {{ __('Sign in here') }}
+                    </a>
+                </p>
+                <p class="form-note mt-2 text-sm">
+                    {{ __('New to redemption?') }}
+                    <a href="{{ route('guide') }}" class="form-link font-medium">
+                        {{ __('Read the redemption guide') }}
                     </a>
                 </p>
             </div>

@@ -1,6 +1,6 @@
 <x-guest-layout>
     <div class="space-y-8" data-page="auth-verify-email">
-        <x-auth-header title="{{ __('Verify Your Email') }}" :subtitle="__('Please verify your email address to get started')" />
+        <x-auth-header title="{{ __('Verify your email to redeem your key') }}" :subtitle="__('Confirm your email, then activate the key from your purchase.')" />
 
         <x-auth-card>
             <div class="form-stack" data-auth-form="verify-email">
@@ -38,6 +38,15 @@
                         {{ __('Log Out') }}
                     </x-secondary-button>
                 </form>
+            </div>
+
+            <div class="auth-card-shell-footer text-center" data-auth-footer>
+                <p class="form-note text-sm">
+                    {{ __('New to redemption?') }}
+                    <a href="{{ route('guide') }}" class="form-link font-medium">
+                        {{ __('Read the redemption guide') }}
+                    </a>
+                </p>
             </div>
         </x-auth-card>
     </div>

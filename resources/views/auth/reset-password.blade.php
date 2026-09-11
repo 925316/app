@@ -1,6 +1,6 @@
 <x-guest-layout>
     <div class="space-y-8" data-page="auth-reset-password">
-        <x-auth-header title="{{ __('Reset Password') }}" :subtitle="__('Set a new password for your account')" />
+        <x-auth-header title="{{ __('Set a new password to manage your license') }}" :subtitle="__('Choose a new password, then sign back in to activate keys and download releases.')" />
 
         <x-auth-card>
             <form method="POST" action="{{ route('password.store') }}" class="form-stack" data-auth-form="reset-password">
@@ -40,6 +40,12 @@
                     {{ __('Remember your password?') }}
                     <a href="{{ route('login') }}" class="form-link font-medium">
                         {{ __('Sign in here') }}
+                    </a>
+                </p>
+                <p class="form-note mt-2 text-sm">
+                    {{ __('New to redemption?') }}
+                    <a href="{{ route('guide') }}" class="form-link font-medium">
+                        {{ __('Read the redemption guide') }}
                     </a>
                 </p>
             </div>

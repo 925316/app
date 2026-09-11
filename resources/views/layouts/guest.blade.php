@@ -28,6 +28,9 @@
 
     <main id="guest-content" class="guest-shell" aria-label="{{ __('Guest content') }}">
         <div class="guest-shell__frame scanline-texture">
+            <div class="mb-2 flex justify-center">
+                <x-visitor-nav />
+            </div>
             <div class="auth-shell-stack page-load-stagger">
                 {{ $slot }}
             </div>

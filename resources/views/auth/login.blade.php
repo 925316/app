@@ -1,6 +1,6 @@
 <x-guest-layout>
     <div class="space-y-8" data-page="auth-login">
-        <x-auth-header title="{{ __('Welcome Back') }}" :subtitle="__('Sign in to your account to continue')" />
+        <x-auth-header title="{{ __('Sign in to manage your license') }}" :subtitle="__('Activate keys, bind devices, and download releases after signing in.')" />
 
         <x-auth-card :showStatus="true">
             <form method="POST" action="{{ route('login') }}" class="form-stack" data-auth-form="login">
@@ -45,6 +45,12 @@
                     {{ __("Don't have an account?") }}
                     <a href="{{ route('register') }}" class="form-link font-medium">
                         {{ __('Sign up for free') }}
+                    </a>
+                </p>
+                <p class="form-note mt-2 text-sm">
+                    {{ __('New to redemption?') }}
+                    <a href="{{ route('guide') }}" class="form-link font-medium">
+                        {{ __('Read the redemption guide') }}
                     </a>
                 </p>
             </div>
